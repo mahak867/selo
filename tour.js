@@ -51,6 +51,13 @@
     var side, top;
     if (below >= ch + GAP + EDGE) { side = 'below'; top = rect.bottom + GAP; }
     else if (above >= ch + GAP + EDGE) { side = 'above'; top = rect.top - GAP - ch; }
+    else if (vw - (rect.left + rect.width) >= cw + 24 + EDGE || rect.left >= cw + 24 + EDGE) {
+      // A tall target with room beside it: put the card next to it, so nothing in the target is covered.
+      side = vw - (rect.left + rect.width) >= cw + 24 + EDGE ? 'right' : 'left';
+      left = side === 'right' ? rect.left + rect.width + 24 : rect.left - 24 - cw;
+      top = Math.max(EDGE, Math.min((rect.top + rect.bottom) / 2 - ch / 2, vh - ch - EDGE));
+      return { left: left, top: top, width: cw, side: side, arrow: null };
+    }
     else { side = 'dock'; top = vh - ch - EDGE; }
     var arrowX = Math.max(left + 22, Math.min(cx, left + cw - 22));
     var arrow = null;

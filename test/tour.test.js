@@ -61,6 +61,8 @@ test('caption card always stays inside the screen, on desktop and phone', () => 
             assert.ok(p.top >= 0 && p.top + ch <= vh, `y off screen at ${vw}x${vh}`);
             if (p.side === 'below') assert.ok(p.top >= rect.bottom, 'card covers the target');
             if (p.side === 'above') assert.ok(p.top + ch <= rect.top, 'card covers the target');
+            if (p.side === 'right') assert.ok(p.left >= rect.left + rect.width, 'card covers the target');
+            if (p.side === 'left') assert.ok(p.left + p.width <= rect.left, 'card covers the target');
             if (p.arrow) assert.ok(p.arrow.x >= p.left && p.arrow.x <= p.left + p.width, 'arrow leaves the card');
           }
         }
@@ -78,6 +80,9 @@ test('arrow points up from a card below the target and down from a card above it
   assert.strictEqual(above.arrow.dir, 'down');
   const dock = Tour.place({ top: 40, bottom: 790, left: 10, width: 1260 }, 1280, 800, 200);
   assert.strictEqual(dock.side, 'dock');
+  const side = Tour.place({ top: 70, bottom: 700, left: 112, width: 660 }, 1280, 720, 220);
+  assert.strictEqual(side.side, 'right', 'a tall narrow target gets its card beside it');
+  assert.ok(side.left >= 772 && side.left + side.width <= 1268);
 });
 
 test('auto-play stays long enough to read each caption and finishes in under three minutes', () => {
