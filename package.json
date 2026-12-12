@@ -1,0 +1,8 @@
+{
+  "name": "selo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Selo: a guard for Goa's land records. Concept prototype for Goa Buildathon '27.",
+  "scripts": { "test": "node --test test/engine.test.js" },
+  "license": "UNLICENSED"
+}

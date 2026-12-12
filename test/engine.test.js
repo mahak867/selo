@@ -1,0 +1,199 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
+const Selo = require('../engine.js');
+const data = require('../data.js');
+
+const ledger = Selo.buildLedger(data);
+const ctx = Selo.context(data, ledger);
+const forged = data.deeds['DEED-ILH-77-33'];
+
+test('sha256 matches node:crypto', () => {
+  for (const s of ['', 'abc', 'Selo seals Livro 77', 'x'.repeat(1000), 'Assinaram vendedor, comprador e testemunhas. ²']) {
+    assert.equal(Selo.sha256(s), crypto.createHash('sha256').update(s).digest('hex'));
+  }
+});
+
+test('hmac matches node:crypto', () => {
+  assert.equal(Selo.hmac('key', 'message'), crypto.createHmac('sha256', 'key').update('message').digest('hex'));
+  const longKey = 'k'.repeat(100);
+  assert.equal(Selo.hmac(longKey, 'm'), crypto.createHmac('sha256', longKey).update('m').digest('hex'));
+});
+
+test('merkle root of one leaf is its leaf hash', () => {
+  assert.equal(Selo.merkleRoot(['a']), Selo.leafHash('a'));
+});
+
+test('inclusion proofs verify for every leaf of odd and even trees', () => {
+  for (const n of [1, 2, 3, 5, 8, 13]) {
+    const d = Array.from({ length: n }, (_, i) => 'page-' + i);
+    const root = Selo.merkleRoot(d);
+    for (let i = 0; i < n; i++) assert.ok(Selo.verifyInclusionProof(d[i], i, n, Selo.inclusionProof(d, i), root), `n=${n} i=${i}`);
+  }
+});
+
+test('inclusion proof fails for altered page', () => {
+  const d = ['a', 'b', 'c', 'd', 'e'];
+  const root = Selo.merkleRoot(d);
+  assert.equal(Selo.verifyInclusionProof('X', 2, 5, Selo.inclusionProof(d, 2), root), false);
+});
+
+test('consistency proofs verify for all prefix sizes', () => {
+  const d = Array.from({ length: 11 }, (_, i) => 'p' + i);
+  for (let m = 1; m <= 11; m++) {
+    for (let n = m; n <= 11; n++) {
+      const p = Selo.consistencyProof(d, m, n);
+      assert.ok(Selo.verifyConsistencyProof(m, n, Selo.merkleRoot(d.slice(0, m)), Selo.merkleRoot(d.slice(0, n)), p), `m=${m} n=${n}`);
+    }
+  }
+});
+
+test('consistency fails when an old leaf is rewritten', () => {
+  const d = Array.from({ length: 9 }, (_, i) => 'p' + i);
+  const oldRoot = Selo.merkleRoot(d.slice(0, 4));
+  const t = d.slice(); t[1] = 'forged';
+  const p = Selo.consistencyProof(t, 4, 9);
+  assert.equal(Selo.verifyConsistencyProof(4, 9, oldRoot, Selo.merkleRoot(t), p), false);
+});
+
+test('ledger publishes one signed head per sealing day', () => {
+  const days = ledger.heads.map((h) => h.day);
+  assert.deepEqual(days, ['2019-03-02', '2019-07-18', '2021-05-10', '2024-02-12']);
+  for (const h of ledger.heads) assert.ok(Selo.verifyHeadSignature(h, data.demoKey));
+  assert.equal(Selo.latestHead(ledger).size, ledger.entries.length);
+});
+
+test('a forged head signature is rejected', () => {
+  const h = Object.assign({}, Selo.latestHead(ledger), { root: '00'.repeat(32) });
+  assert.equal(Selo.verifyHeadSignature(h, data.demoKey), false);
+});
+
+test('genuine page verifies as sealed with a valid inclusion proof', () => {
+  const r = Selo.verifyInclusion(ledger, { office: 'Cartorio Notarial de Salcete', livro: 41, folio: 12, content: data.pageContent('Cartorio Notarial de Salcete', 41, 12) });
+  assert.equal(r.verdict, 'sealed');
+  assert.equal(r.sealedOn, '2019-03-02');
+  assert.ok(r.proofValid);
+});
+
+test('forged Livro 77 folio 33 is caught as replaced after 2019 sealing', () => {
+  const fp = data.forgedPage;
+  const r = Selo.verifyInclusion(ledger, fp);
+  assert.equal(r.verdict, 'replaced');
+  assert.equal(r.bookDigitisedOn, '2019-07-18');
+  assert.equal(r.sealedOn, '2024-02-12');
+  assert.equal(r.earlierSeal.day, '2019-07-18');
+  assert.ok(r.proofValid);
+});
+
+test('unsealed page is unknown', () => {
+  const r = Selo.verifyInclusion(ledger, { office: 'Cartorio Notarial das Ilhas', livro: 500, folio: 1, content: 'nothing' });
+  assert.equal(r.verdict, 'unknown');
+  assert.equal(r.included, false);
+});
+
+test('published heads are consistent with each other', () => {
+  const h = ledger.heads;
+  for (let i = 0; i < h.length - 1; i++) assert.ok(Selo.verifyConsistency(ledger, h[i], h[h.length - 1]).ok);
+});
+
+test('rewrite attempt fails consistency against the published 2019 head', () => {
+  const r = Selo.rewriteDemo(ledger, data);
+  assert.equal(r.rewrittenDay, '2019-07-18');
+  assert.equal(r.consistencyOk, false);
+  assert.equal(r.signatureOk, false);
+  assert.ok(r.attackerRootDiffers);
+});
+
+test('watch matches Lydia by ULPIN and Maria by village and survey', () => {
+  const alerts = Selo.matchNotices(data.notices, data.watchlist);
+  const lydia = alerts.find((a) => a.owner === 'Lydia Menezes');
+  const maria = alerts.find((a) => a.owner === 'Maria Fernandes');
+  assert.equal(lydia.notice.mutationNo, 'MUT-2026-SAL-1187');
+  assert.equal(lydia.matchedBy, 'ULPIN');
+  assert.equal(maria.matchedBy, 'village and survey number');
+  assert.match(lydia.message, /hearing on 2026-12-29/);
+});
+
+test('watch does not match a neighbouring survey number', () => {
+  const alerts = Selo.matchNotices(data.notices, data.watchlist);
+  assert.equal(alerts.filter((a) => a.notice.survey === '112/4').length, 0);
+  assert.equal(alerts.filter((a) => a.owner === 'Anil Kamat').length, 0);
+  assert.equal(alerts.length, 2);
+});
+
+test('ULPIN mismatch beats a matching survey number', () => {
+  const wl = [{ id: 'X', name: 'Test', livesIn: '-', parcels: [{ ulpin: 'GA00XXXX', taluka: 'Salcete', village: 'Benaulim', survey: '112/3', name: 'T' }] }];
+  assert.equal(Selo.matchNotices(data.notices, wl).length, 0);
+});
+
+test('anachronisms flag rupias in 1960, Panaji and Forms I and XIV', () => {
+  const ids = Selo.anachronisms(forged).map((f) => f.id).sort();
+  assert.deepEqual(ids, ['currency', 'forms', 'place']);
+});
+
+test('currency rule respects the 1 January 1959 escudo switch', () => {
+  const base = { original: 'pelo preço de mil rupias', translation: '' };
+  assert.equal(Selo.anachronisms(Object.assign({}, base, { date: '1958-12-31' })).length, 0);
+  assert.equal(Selo.anachronisms(Object.assign({}, base, { date: '1959-01-01' }))[0].id, 'currency');
+  const esc = { original: 'nove mil escudos', translation: '' };
+  assert.equal(Selo.anachronisms(Object.assign({}, esc, { date: '1957-05-01' }))[0].id, 'currency');
+  assert.equal(Selo.anachronisms(Object.assign({}, esc, { date: '1961-03-09' })).length, 0);
+});
+
+test('forged deed returns seven findings and a Hold', () => {
+  const r = Selo.checkDeed(forged, ctx);
+  assert.equal(r.findings.length, 7);
+  assert.equal(r.verdict, 'Hold');
+  assert.equal(r.risk, 100);
+  assert.deepEqual(r.findings.map((f) => f.id).sort(), ['civil', 'currency', 'forms', 'index', 'ledger', 'place', 'translation-area']);
+});
+
+test('every finding points to words that exist in the cited document', () => {
+  const r = Selo.checkDeed(forged, ctx);
+  for (const f of r.findings) {
+    assert.ok(f.evidence.length > 0, f.id);
+    for (const e of f.evidence) {
+      if (e.doc === 'original' || e.doc === 'translation') {
+        const text = e.doc === 'original' ? forged.original : forged.translation;
+        assert.ok(e.start >= 0, `${f.id} quote missing: ${e.quote}`);
+        assert.equal(text.slice(e.start, e.end), e.quote);
+      }
+    }
+  }
+});
+
+test('genuine deeds proceed and the survey slip goes to review', () => {
+  assert.equal(Selo.checkDeed(data.deeds['DEED-SAL-41-12'], ctx).verdict, 'Proceed');
+  assert.equal(Selo.checkDeed(data.deeds['DEED-ILH-12-04'], ctx).verdict, 'Proceed');
+  const r = Selo.checkDeed(data.deeds['DEED-BAR-90-07'], ctx);
+  assert.equal(r.verdict, 'Review');
+  assert.deepEqual(r.findings.map((f) => f.id), ['translation-survey']);
+});
+
+test('desk queue is sorted by risk and holding needs one click, release needs two officers', () => {
+  const q = Selo.deskQueue(data, ctx);
+  assert.equal(q[0].mutationNo, 'MUT-2026-SAL-1187');
+  assert.deepEqual(q.map((x) => x.verdict), ['Hold', 'Review', 'Proceed', 'Proceed']);
+  const desk = Selo.createDesk(q, () => '2026-12-12T10:00:00Z');
+  desk.hold('MUT-2026-SAL-1187', 'OFF-1', 'Seven findings');
+  assert.equal(desk.state('MUT-2026-SAL-1187').status, 'Held');
+  desk.requestRelease('MUT-2026-SAL-1187', 'OFF-1');
+  assert.throws(() => desk.approveRelease('MUT-2026-SAL-1187', 'OFF-1'), /second officer/);
+  desk.approveRelease('MUT-2026-SAL-1187', 'OFF-2');
+  assert.equal(desk.state('MUT-2026-SAL-1187').status, 'Released');
+  assert.equal(desk.log.length, 3);
+  assert.throws(() => desk.requestRelease('MUT-2026-SAL-1192', 'OFF-1'), /held/);
+});
+
+test('objection draft cites the mutation, every finding and leaves the signature blank', () => {
+  const owner = data.watchlist[0];
+  const notice = data.notices[0];
+  const r = Selo.checkDeed(forged, ctx);
+  const o = Selo.draftObjection(owner, notice, r, { date: '2026-12-12' });
+  assert.match(o.body, /MUT-2026-SAL-1187/);
+  assert.match(o.body, /Mamlatdar of Salcete/);
+  assert.equal(o.findings, 7);
+  for (let i = 1; i <= 7; i++) assert.match(o.body, new RegExp('\\n' + i + '\\. '));
+  assert.match(o.body, /Signature: _+/);
+});
