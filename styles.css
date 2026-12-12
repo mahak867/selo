@@ -48,7 +48,7 @@ h3 { font-size: 18px; margin: 0 0 8px; }
 .principle { display: inline-block; margin: 4px 0 0; padding: 6px 12px; border-left: 4px solid var(--cobalt); background: #EEF3FB; font-weight: 600; }
 
 .steps { list-style: none; padding: 0; margin: 20px 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
-.step { display: grid; gap: 6px; height: 100%; padding: 16px; background: #fff; border: 1px solid var(--line); border-radius: 12px; text-decoration: none; color: var(--ink); }
+.step { display: grid; align-content: start; gap: 6px; height: 100%; padding: 16px; background: #fff; border: 1px solid var(--line); border-radius: 12px; text-decoration: none; color: var(--ink); }
 .step:hover { border-color: var(--cobalt); }
 .num { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--cobalt); color: #fff; font-weight: 700; }
 .st { font-weight: 700; font-size: 17px; }

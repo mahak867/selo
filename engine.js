@@ -381,7 +381,7 @@
     var a1 = parseArea(deed.areaOriginal, 'pt'), a2 = parseArea(deed.areaTranslation, 'en');
     if (a1 !== null && a2 !== null && a1 !== a2) {
       out.push(finding('translation-area', 'original vs translation', 'medium', 'Translation changes the area',
-        'The Portuguese original says ' + a1 + ' square metres; the certified translation says ' + a2 + '. A translation that enlarges the plot tenfold widens what the mutation would hand over.',
+        'The Portuguese original says ' + a1.toLocaleString('en-IN') + ' square metres; the certified translation says ' + a2.toLocaleString('en-IN') + ' square metres. A translation that enlarges the plot tenfold widens what the mutation would hand over.',
         [locate('original', deed.original, deed.areaOriginal), locate('translation', deed.translation, deed.areaTranslation)]));
     }
     if (normSurvey(deed.surveyOriginal) !== normSurvey(deed.surveyTranslation)) {
@@ -421,7 +421,7 @@
       var partiesMatch = deed.signers.every(function (s) { return idx.parties.indexOf(s) !== -1; });
       if (!partiesMatch || idx.date !== deed.date) {
         findings.push(finding('index', 'archive index', 'high', 'Book index lists a different deed at this folio',
-          'The index of ' + cite + ' records a ' + idx.kind + ' between ' + idx.parties.join(' and ') + ' dated ' + idx.date +
+          'The index of ' + cite + ' records an ' + idx.kind + ' between ' + idx.parties.join(' and ') + ' dated ' + idx.date +
           ', not a deed between ' + deed.signers.join(' and ') + ' dated ' + deed.date + '.',
           [locate('original', o, cite), { doc: 'index', quote: idx.kind + ': ' + idx.parties.join(' / ') + ', ' + idx.date, start: -1, end: -1 }]));
       }

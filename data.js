@@ -165,7 +165,7 @@
 
   // Archive book index (what the Livro's own index says each folio holds).
   var archiveIndex = {
-    'Cartorio Notarial das Ilhas|77|33': { kind: 'Escritura de aforamento', parties: ['Caetano Pereira', 'Rosa Gomes'], date: '1958-11-02' },
+    'Cartorio Notarial das Ilhas|77|33': { kind: 'Escritura de aforamento (lease deed)', parties: ['Caetano Pereira', 'Rosa Gomes'], date: '1958-11-02' },
     'Cartorio Notarial das Ilhas|12|4': { kind: 'Escritura de doacao', parties: ['Ganesh Naik', 'Sunil Naik'], date: '1957-10-02' },
     'Cartorio Notarial de Salcete|41|12': { kind: 'Escritura de compra e venda', parties: ['Pedro Gomes', 'Joao Gomes'], date: '1955-06-21' },
     'Cartorio Notarial de Bardez|90|7': { kind: 'Escritura de partilha', parties: ['Caetano Fernandes', 'Maria Fernandes'], date: '1961-03-09' }

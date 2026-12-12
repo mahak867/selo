@@ -155,7 +155,7 @@
           h('tbody', null, queue.map(function (q) {
             var st = desk.state(q.mutationNo);
             var action;
-            if (st.status === 'Pending') action = h('button', { type: 'button', class: 'btn small' + (q.verdict === 'Hold' ? ' danger' : ''), onclick: function () { act(function () { desk.hold(q.mutationNo, actingOfficer, q.result.findings.length + ' findings'); }); }, text: 'Hold' });
+            if (st.status === 'Pending') action = h('button', { type: 'button', class: 'btn small' + (q.verdict === 'Hold' ? ' danger' : ''), onclick: function () { act(function () { desk.hold(q.mutationNo, actingOfficer, q.result.findings.length + ' findings'); }); }, text: 'Place hold' });
             else if (st.status === 'Held') action = h('button', { type: 'button', class: 'btn small ghost', onclick: function () { act(function () { desk.requestRelease(q.mutationNo, actingOfficer); }); }, text: 'Request release' });
             else if (st.status === 'Release requested') action = h('button', { type: 'button', class: 'btn small ghost', onclick: function () { act(function () { desk.approveRelease(q.mutationNo, actingOfficer); }); }, text: 'Approve release' });
             else action = h('span', { text: 'Released' });
@@ -194,7 +194,7 @@
     return [
       section('Seal ledger: pages that cannot be swapped quietly', 'Each scanned archive page gets a fingerprint in an append-only Merkle log. Every day the log publishes a signed tree head. Anyone holding an old head can check the log only grew.', [
         h('div', { class: 'scroll' }, h('table', null, [
-          h('thead', null, h('tr', null, ['Day', 'Pages sealed', 'Tree head', 'Signature'].map(function (t) { return h('th', { scope: 'col', text: t }); }))),
+          h('thead', null, h('tr', null, ['Day', 'Log size (pages)', 'Tree head', 'Signature'].map(function (t) { return h('th', { scope: 'col', text: t }); }))),
           h('tbody', null, heads.map(function (hd) {
             return h('tr', null, [h('td', { text: hd.day }), h('td', { text: String(hd.size) }), h('td', { class: 'mono', text: short(hd.root) }), h('td', { text: S.verifyHeadSignature(hd, ledger.key) ? 'valid' : 'invalid' })]);
           }))
