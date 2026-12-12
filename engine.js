@@ -317,6 +317,41 @@
     return alerts;
   }
 
+  // Alert text in the owner's language. Konkani and Marathi are drafts for a native speaker to check.
+  // Person and firm names stay in Latin script, as they appear on the notice.
+  var PLACES = {
+    'Benaulim': { gom: 'बाणावली', mr: 'बाणावली' }, 'Salcete': { gom: 'सासश्टी', mr: 'सासष्टी' },
+    'Margao': { gom: 'मडगांव', mr: 'मडगाव' }, 'Bardez': { gom: 'बार्देस', mr: 'बार्देश' },
+    'Mapusa': { gom: 'म्हापशें', mr: 'म्हापसा' }, 'Assagao': { gom: 'आसगांव', mr: 'आसगाव' },
+    'Colva': { gom: 'कोलवा', mr: 'कोलवा' }, 'Tiswadi': { gom: 'तिसवाडी', mr: 'तिसवाडी' },
+    'Panaji': { gom: 'पणजी', mr: 'पणजी' }, 'Taleigao': { gom: 'ताळगांव', mr: 'ताळगाव' }
+  };
+  var NATURES = {
+    'Sale': { gom: 'विक्री', mr: 'विक्री' }, 'Inheritance': { gom: 'वारसो', mr: 'वारसा' },
+    'Partition': { gom: 'वांटणी', mr: 'वाटणी' }
+  };
+  var ALERT_LANGS = [
+    { code: 'en', label: 'English' }, { code: 'gom', label: 'कोंकणी' }, { code: 'mr', label: 'मराठी' }
+  ];
+  function place(name, lang) { return (PLACES[name] && PLACES[name][lang]) || name; }
+
+  function alertMessage(a, lang) {
+    var n = a.notice, p = a.parcel;
+    if (!lang || lang === 'en') return a.message;
+    var city = (String(n.office).split(',')[1] || '').trim();
+    var nature = (NATURES[n.nature] && NATURES[n.nature][lang]) || n.nature;
+    var where = p.name + ', ' + (lang === 'mr' ? 'सर्व्हे क्र. ' : 'सर्वे क्र. ') + n.survey + ', ' + place(n.village, lang) + ', ' + place(n.taluka, lang);
+    if (lang === 'mr') {
+      return 'सेलो सूचना (' + a.owner + '): तुमच्या जमिनीवर (' + where + ') फेरफार अर्ज ' + n.mutationNo + ' दाखल झाला आहे. प्रकार: ' + nature +
+        '. अर्जदार: ' + n.applicant + '. ' + n.hearingOn + ' रोजी मामलेदार, ' + place(n.taluka, lang) + ' (' + place(city, lang) + ') यांच्यासमोर होणाऱ्या सुनावणीत तुम्ही हरकत घेऊ शकता. HOLD असे उत्तर दिल्यास सेलो तुमची हरकत तयार करेल.';
+    }
+    if (lang === 'gom') {
+      return 'सेलो सुचोवणी (' + a.owner + '): तुमच्या जमनीचेर (' + where + ') फेरफाराचो अर्ज ' + n.mutationNo + ' दाखल जाला. प्रकार: ' + nature +
+        '. अर्जदार: ' + n.applicant + '. ' + n.hearingOn + ' तारखेर ' + place(n.taluka, lang) + ' मामलेदार (' + place(city, lang) + ') हांचे मुखार जावपी सुनावणेंत तुमी हरकत घेवंक शकतात. HOLD अशी जाप दिल्यार सेलो तुमची हरकत तयार करतलो.';
+    }
+    return a.message;
+  }
+
   // ---------- Verify: deed forensics ----------
   var RULES = {
     escudoFrom: '1959-01-01',        // escudo replaced the rupia (1 rupia = 6 escudos) for accounting from 1 Jan 1959
@@ -546,7 +581,7 @@
     verifyConsistencyProof: function (m, n, r1, r2, proofHex) { return verifyConsistencyProof(m, n, fromHex(r1), fromHex(r2), proofHex.map(fromHex)); },
     RULES: RULES,
     anachronisms: anachronisms,
-    matchNotices: matchNotices,
+    matchNotices: matchNotices, alertMessage: alertMessage, alertLangs: ALERT_LANGS,
     context: context,
     checkDeed: checkDeed,
     deskQueue: deskQueue,

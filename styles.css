@@ -168,3 +168,33 @@ select { font: 15px var(--sans); padding: 8px; border-radius: 8px; border: 1.5px
   th:nth-child(2), td:nth-child(2) { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+
+/* Form X notice */
+.formx { max-width: 640px; margin: 4px 0 8px; padding: 22px 24px; background: #FFFDF6; border: 1px solid #D9CFB4; border-radius: 4px; font-family: var(--serif); box-shadow: 0 1px 0 #EDE6D2; }
+.formx p { margin: 0; }
+.fx-form { text-align: center; font-weight: 700; letter-spacing: .12em; }
+.fx-rule { text-align: center; font-size: 14px; color: var(--muted); }
+.fx-office { text-align: center; margin-top: 10px !important; }
+.fx-head { text-align: center; font-weight: 700; text-decoration: underline; margin: 10px 0 !important; }
+.fx-meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; margin-bottom: 10px !important; }
+.fx-body { text-align: justify; }
+.fx-to-h { margin-top: 10px !important; font-weight: 700; }
+.fx-to { margin: 2px 0 0; padding-left: 22px; }
+.fx-sign { text-align: right; margin-top: 14px !important; font-style: italic; }
+.fx-served { margin-top: 14px !important; padding-top: 10px; border-top: 1px dashed #D9CFB4; font: 14px/1.5 var(--sans); color: var(--muted); }
+.fx-served strong { color: var(--laterite); }
+.fine { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
+
+/* Alert languages */
+.langs { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+.lang { border: 1.5px solid var(--cobalt); background: #fff; color: var(--cobalt); border-radius: 999px; padding: 5px 14px; font: 600 14px var(--sans); cursor: pointer; }
+.lang.on { background: var(--cobalt); color: #fff; }
+.phone .msg[lang] { font-family: 'Noto Sans Devanagari', 'Mangal', 'Kohinoor Devanagari', var(--sans); line-height: 1.7; }
+
+/* Auto-play control in the tour */
+.tour-play { border: 0; background: none; color: var(--cobalt); font: 600 14px var(--sans); padding: 6px 4px; cursor: pointer; }
+.tour-play[aria-pressed="true"] { color: var(--laterite); }
+.tour-progress { height: 3px; background: var(--line); border-radius: 2px; margin: 0 0 10px; overflow: hidden; }
+.tour-progress span { display: block; height: 100%; width: 0; background: var(--amber); }
+.hero-cta .btn.ghost { margin-left: 8px; }
+@media (max-width: 640px) { .formx { padding: 16px; } .hero-cta .btn.ghost { margin: 8px 0 0; } }

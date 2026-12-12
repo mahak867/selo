@@ -79,3 +79,15 @@ test('arrow points up from a card below the target and down from a card above it
   const dock = Tour.place({ top: 40, bottom: 790, left: 10, width: 1260 }, 1280, 800, 200);
   assert.strictEqual(dock.side, 'dock');
 });
+
+test('auto-play stays long enough to read each caption and finishes in under three minutes', () => {
+  let total = 0;
+  for (const s of Tour.steps) {
+    const ms = Tour.dwell(s);
+    assert.ok(ms >= 5000 && ms <= 12000, s.title);
+    assert.ok(ms >= s.text.split(/\s+/).length * 250, s.title + ' is shown for less than 250 ms a word');
+    total += ms;
+  }
+  assert.ok(total < 180000, 'auto-play takes ' + total + ' ms');
+  assert.match(appSrc, /'data-tour-start': 'auto'/);
+});

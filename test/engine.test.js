@@ -197,3 +197,25 @@ test('objection draft cites the mutation, every finding and leaves the signature
   for (let i = 1; i <= 7; i++) assert.match(o.body, new RegExp('\\n' + i + '\\. '));
   assert.match(o.body, /Signature: _+/);
 });
+
+test('alerts read in Konkani and Marathi with the same facts', () => {
+  const a = Selo.matchNotices(data.notices, data.watchlist).find((x) => x.owner === 'Lydia Menezes');
+  assert.equal(Selo.alertMessage(a, 'en'), a.message);
+  assert.deepStrictEqual(Selo.alertLangs.map((l) => l.code), ['en', 'gom', 'mr']);
+  for (const lang of ['gom', 'mr']) {
+    const m = Selo.alertMessage(a, lang);
+    assert.match(m, /[ऀ-ॿ]/, lang + ' has Devanagari');
+    for (const fact of ['MUT-2026-SAL-1187', '2026-12-29', '112/3', 'Sunvista Realty LLP', 'HOLD', 'बाणावली', 'मामलेदार']) assert.ok(m.includes(fact), lang + ' misses ' + fact);
+    assert.ok(!/Benaulim|Salcete|Margao/.test(m), lang + ' leaves a place name untranslated');
+  }
+  assert.ok(Selo.alertMessage(a, 'gom').includes('मडगांव') && Selo.alertMessage(a, 'mr').includes('मडगाव'));
+});
+
+test('the Form X notice for Lydia\'s mutation names who was served and how', () => {
+  const n = data.notices[0];
+  assert.equal(n.mutationNo, 'MUT-2026-SAL-1187');
+  assert.ok(n.formX && n.formX.noticeNo.includes('1187'));
+  assert.ok(n.formX.issuedOn <= n.hearingOn);
+  assert.ok(n.formX.servedBy.some((s) => /notice board/.test(s)) && n.formX.servedBy.some((s) => /Registered Post AD/.test(s)));
+  assert.ok(n.formX.to.some((t) => /Benaulim/.test(t)), 'the posted copy goes to Goa, not Lisbon');
+});

@@ -11,8 +11,12 @@
       text: 'Goa\'s land-grab cases ran on forged Portuguese-era deeds and owners who lived abroad. Follow one fictional owner, Lydia Menezes, through Selo.' },
     { route: '#/watch', target: ['[data-tour="watch-row"]'], title: 'A notice nobody abroad would see',
       text: 'Sunvista Realty LLP has applied to mutate survey 112/3 in Benaulim. Lydia owns it but lives in Lisbon, and the notice is only posted in Goa.' },
+    { route: '#/watch', target: ['[data-tour="form-x"]'], title: 'The official notice went to Benaulim',
+      text: 'The Mamlatdar\'s Form X notice was pinned on the office board and posted to an address in Benaulim. Lydia lives in Lisbon, so it never reaches her.' },
     { route: '#/watch', target: ['[data-tour="alert"]'], title: 'Watch: Lydia hears in time',
       text: 'Selo matched the notice to Lydia\'s parcel by its ULPIN and sends her the hearing date while there is still time to object.' },
+    { route: '#/watch', press: '[data-tour="lang-gom"]', target: ['[data-tour="alert"]'], title: 'In Konkani or Marathi too',
+      text: 'The same alert reads in Konkani or Marathi, so an owner\'s family in Goa can act on it as well.' },
     { route: '#/verify', target: ['[data-tour="verdict"]'], title: 'Verify: the deed behind the claim',
       text: 'Sunvista relies on a 1960 Portuguese deed. Selo reads the original and its certified translation and returns Hold: risk 100, 7 findings.' },
     { route: '#/verify', target: ['[data-tour="finding-index"]'], title: 'The archive tells another story',
@@ -34,6 +38,9 @@
   ];
 
   var GAP = 44, EDGE = 12, PAD = 8;
+
+  // How long auto-play stays on a step: long enough to read the caption.
+  function dwell(step) { return Math.max(5000, Math.min(12000, 3000 + 55 * step.text.length)); }
 
   // Where the caption card goes for a target rect in a viewport. Pure, so it can be tested.
   function place(rect, vw, vh, ch) {
@@ -61,8 +68,8 @@
 
   function mount(doc, win) {
     var reduced = win.matchMedia && win.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var idx = -1, current = null, opener = null, frame = 0, token = 0;
-    var shade, spot, pointer, card, count, title, text, back, next, skip;
+    var idx = -1, current = null, opener = null, frame = 0, token = 0, playing = false, timer = 0;
+    var shade, spot, pointer, card, count, title, text, back, next, skip, play, progress, fill;
 
     function el(tag, cls, txt) { var e = doc.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; }
     function px(n) { return Math.round(n) + 'px'; }
@@ -79,13 +86,17 @@
       count = el('p', 'tour-count');
       title = el('h2', 'tour-title'); title.id = 'tour-title';
       text = el('p', 'tour-text'); text.id = 'tour-text'; text.setAttribute('aria-live', 'polite');
+      progress = el('div', 'tour-progress'); progress.setAttribute('aria-hidden', 'true'); progress.hidden = true;
+      fill = el('span'); progress.appendChild(fill);
+      play = el('button', 'tour-play', 'Auto-play'); play.type = 'button'; play.setAttribute('aria-pressed', 'false');
       var bar = el('div', 'tour-bar');
       skip = el('button', 'tour-skip', 'Skip tour'); skip.type = 'button';
       back = el('button', 'btn ghost small', 'Back'); back.type = 'button';
       next = el('button', 'btn small', 'Next'); next.type = 'button';
-      var navs = el('span', 'tour-navs'); navs.appendChild(back); navs.appendChild(next);
+      var navs = el('span', 'tour-navs'); navs.appendChild(play); navs.appendChild(back); navs.appendChild(next);
       bar.appendChild(skip); bar.appendChild(navs);
-      [count, title, text, bar].forEach(function (c) { card.appendChild(c); });
+      [progress, count, title, text, bar].forEach(function (c) { card.appendChild(c); });
+      play.addEventListener('click', function () { setPlaying(!playing); });
       skip.addEventListener('click', stop);
       back.addEventListener('click', function () { go(idx - 1); });
       next.addEventListener('click', function () { if (idx >= STEPS.length - 1) stop(); else go(idx + 1); });
@@ -98,7 +109,7 @@
       else if (e.key === 'ArrowRight' && !e.target.matches('select, input, textarea')) { e.preventDefault(); next.click(); }
       else if (e.key === 'ArrowLeft' && idx > 0) { e.preventDefault(); go(idx - 1); }
       else if (e.key === 'Tab') {
-        var f = [skip, back, next].filter(function (b) { return !b.disabled; });
+        var f = [skip, play, back, next].filter(function (b) { return !b.disabled; });
         var i = f.indexOf(doc.activeElement);
         if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
         else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
@@ -126,6 +137,33 @@
     }
     function schedule() { if (!frame) frame = win.requestAnimationFrame(layout); }
 
+    function disarm() {
+      if (timer) { win.clearTimeout(timer); timer = 0; }
+      if (fill) { fill.style.transition = 'none'; fill.style.width = '0'; }
+    }
+    function arm() {
+      disarm();
+      if (!playing || idx < 0) return;
+      var ms = dwell(STEPS[idx]);
+      if (!reduced) {
+        void fill.offsetWidth;
+        fill.style.transition = 'width ' + ms + 'ms linear';
+        fill.style.width = '100%';
+      }
+      timer = win.setTimeout(function () {
+        timer = 0;
+        if (idx >= STEPS.length - 1) setPlaying(false);
+        else go(idx + 1);
+      }, ms);
+    }
+    function setPlaying(on) {
+      playing = !!on;
+      play.textContent = playing ? 'Pause' : 'Auto-play';
+      play.setAttribute('aria-pressed', playing ? 'true' : 'false');
+      progress.hidden = !playing;
+      if (playing) arm(); else disarm();
+    }
+
     function find(step) {
       for (var i = 0; i < step.target.length; i++) { var e = doc.querySelector(step.target[i]); if (e) return e; }
       return null;
@@ -141,6 +179,7 @@
     function go(i) {
       if (i < 0 || i >= STEPS.length) return;
       idx = i;
+      disarm();
       var my = ++token, step = STEPS[i];
       count.textContent = 'Step ' + (i + 1) + ' of ' + STEPS.length;
       title.textContent = step.title;
@@ -161,15 +200,16 @@
           var y = win.scrollY + r.top - scrollTargetTop(r.height, win.innerHeight, ch);
           win.scrollTo({ top: Math.max(0, y), behavior: reduced ? 'auto' : 'smooth' });
           layout();
-          win.setTimeout(schedule, reduced ? 0 : 450);
+          win.setTimeout(function () { schedule(); if (my === token) arm(); }, reduced ? 0 : 450);
           next.focus({ preventScroll: true });
         });
       });
     }
 
-    function start(from) {
+    function start(from, auto) {
       if (!card) build();
       if (idx >= 0) return;
+      playing = false;
       opener = from || doc.activeElement;
       doc.body.appendChild(shade); doc.body.appendChild(spot); doc.body.appendChild(pointer); doc.body.appendChild(card);
       doc.documentElement.classList.add('touring');
@@ -177,12 +217,14 @@
       doc.addEventListener('keydown', onKey, true);
       win.addEventListener('scroll', schedule, { passive: true });
       win.addEventListener('resize', schedule);
+      setPlaying(!!auto);
       go(0);
     }
 
     function stop() {
       if (idx < 0) return;
       idx = -1; token++; current = null;
+      playing = false; disarm();
       [shade, spot, pointer, card].forEach(function (n) { if (n.parentNode) n.parentNode.removeChild(n); });
       doc.documentElement.classList.remove('touring');
       setInert(false);
@@ -194,13 +236,14 @@
 
     doc.addEventListener('click', function (e) {
       var b = e.target.closest && e.target.closest('[data-tour-start]');
-      if (b) { e.preventDefault(); start(b); }
+      if (b) { e.preventDefault(); start(b, b.getAttribute('data-tour-start') === 'auto'); }
     });
-    if (/[?&]tour\b/.test(win.location.search)) win.setTimeout(function () { start(doc.querySelector('[data-tour-start]')); }, 0);
+    var q = win.location.search.match(/[?&]tour(?:=([^&]*))?/);
+    if (q) win.setTimeout(function () { start(doc.querySelector('[data-tour-start]'), q[1] === 'auto'); }, 0);
     return { start: start, stop: stop };
   }
 
-  var api = { steps: STEPS, place: place, scrollTargetTop: scrollTargetTop, mount: mount };
+  var api = { steps: STEPS, place: place, scrollTargetTop: scrollTargetTop, dwell: dwell, mount: mount };
   if (typeof document !== 'undefined' && typeof window !== 'undefined') api.instance = mount(document, window);
   return api;
 });

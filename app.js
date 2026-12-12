@@ -49,7 +49,7 @@
         h('h1', { text: 'A guard for Goa\'s land records' }),
         h('p', { class: 'lede', text: 'Goa\'s land-grab cases ran on forged Portuguese-era deeds, pages slipped into archive books and owners who lived abroad and never saw the notice. Selo watches for owners who can\'t, checks old deeds the way an expert would, and seals archive pages in a public log so a swapped page shows.' }),
         h('p', { class: 'principle', text: 'Selo flags, holds and explains. People decide title.' }),
-        h('p', { class: 'hero-cta' }, [h('button', { type: 'button', class: 'btn big', 'data-tour-start': '', text: 'Start the guided demo' }), h('span', { class: 'sd', text: ' About two minutes, twelve steps.' })])
+        h('p', { class: 'hero-cta' }, [h('button', { type: 'button', class: 'btn big', 'data-tour-start': '', text: 'Start the guided demo' }), h('button', { type: 'button', class: 'btn big ghost', 'data-tour-start': 'auto', text: 'Play it for me' }), h('span', { class: 'sd', text: ' About two and a half minutes, fourteen steps.' })])
       ]),
       h('ol', { class: 'steps' }, steps.map(function (s) {
         return h('li', null, h('a', { href: s[3], class: 'step' }, [h('span', { class: 'num', text: s[0] }), h('span', { class: 'st', text: s[1] }), h('span', { class: 'sd', text: s[2] })]));
@@ -83,11 +83,59 @@
           }))
         ]))
       ]),
+      formX(lydia.notice),
       section('The message Lydia gets in Lisbon', 'Matched by ' + lydia.matchedBy + '. Survey 112/4 next door is not matched.', [
-        h('div', { class: 'phone', 'data-tour': 'alert' }, [h('p', { class: 'from', text: 'Selo' }), h('p', { class: 'msg', text: lydia.message })]),
+        phone(lydia),
         next('#/verify', 'See what Selo found in the deed')
       ])
     ];
+  }
+
+  // The Mamlatdar's own notice, laid out after Form X, with where its copies went.
+  function formX(n) {
+    var f = n.formX;
+    var body = 'Whereas ' + n.applicant + ' has reported the acquisition of rights by ' + n.nature.toLowerCase() + ' in respect of the land known as Bata Bhat, ' +
+      'survey No. ' + n.survey + ' of village ' + n.village + ', taluka ' + n.taluka + ', and the same has been entered in the Register of Mutations (' + f.register + ') ' +
+      'as mutation ' + n.mutationNo + ', notice is hereby given to the persons named below and to all persons interested in the said land that ' +
+      'any objection to this mutation may be made in person or in writing before the undersigned at the hearing fixed on ' + n.hearingOn + ' at ' + f.hearingAt + ' in the ' + f.hearingPlace + '.';
+    return section('The notice itself: Form X', 'The registering office\'s Form XIII intimation starts the mutation. The Mamlatdar then sends a Form X notice to everyone with an interest in the land (rule 10 of the 1969 Record of Rights Rules). Lydia\'s copy went by post to an address in Benaulim.', [
+      h('div', { class: 'formx', 'data-tour': 'form-x' }, [
+        h('p', { class: 'fx-form', text: 'FORM X' }),
+        h('p', { class: 'fx-rule', text: '(See rule 10)' }),
+        h('p', { class: 'fx-office', text: 'Office of the ' + n.office }),
+        h('p', { class: 'fx-head', text: 'Notice of mutation' }),
+        h('p', { class: 'fx-meta' }, [h('span', { text: 'No. ' + f.noticeNo }), h('span', { text: 'Date: ' + f.issuedOn })]),
+        h('p', { class: 'fx-body', text: body }),
+        h('p', { class: 'fx-to-h', text: 'To:' }),
+        h('ol', { class: 'fx-to' }, f.to.map(function (t) { return h('li', { text: t }); })),
+        h('p', { class: 'fx-sign', text: f.signedBy }),
+        h('p', { class: 'fx-served' }, ['Served: ' + f.servedBy.join('; ') + '. ', h('strong', { text: 'Lydia lives in Lisbon, so neither copy reaches her.' })])
+      ]),
+      h('p', { class: 'fine', text: 'Layout follows Form X of the 1969 Rules. The wording is illustrative and every name and number here is fictional.' })
+    ]);
+  }
+
+  // The alert on Lydia's phone, in English, Konkani or Marathi.
+  var alertLang = 'en';
+  function phone(a) {
+    var msg = h('p', { class: 'msg', text: S.alertMessage(a, alertLang), lang: alertLang === 'en' ? null : alertLang });
+    var tabs = h('div', { class: 'langs', role: 'group', 'aria-label': 'Alert language' }, S.alertLangs.map(function (l) {
+      return h('button', {
+        type: 'button', class: 'lang' + (l.code === alertLang ? ' on' : ''), 'aria-pressed': l.code === alertLang ? 'true' : 'false',
+        lang: l.code === 'en' ? null : l.code, 'data-tour': l.code === 'gom' ? 'lang-gom' : null, text: l.label,
+        onclick: function () {
+          alertLang = l.code;
+          msg.textContent = S.alertMessage(a, l.code);
+          if (l.code === 'en') msg.removeAttribute('lang'); else msg.setAttribute('lang', l.code);
+          Array.prototype.forEach.call(tabs.children, function (b) { var on = b === this; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }, this);
+        }
+      });
+    }));
+    return h('div', { class: 'phone-wrap' }, [
+      tabs,
+      h('div', { class: 'phone', 'data-tour': 'alert' }, [h('p', { class: 'from', text: 'Selo' }), msg]),
+      h('p', { class: 'fine', text: 'Konkani and Marathi texts are drafts for a native speaker to check before any real use.' })
+    ]);
   }
 
   // ---------- Verify ----------

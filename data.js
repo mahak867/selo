@@ -44,7 +44,17 @@
       mutationNo: 'MUT-2026-SAL-1187', form: 'Form XIII', taluka: 'Salcete', village: 'Benaulim',
       survey: '112/3', ulpin: 'GA22SL07B1123Q', applicant: 'Sunvista Realty LLP',
       respondent: 'Heirs of Francisco Xavier Menezes', nature: 'Sale',
-      postedOn: '2026-11-28', hearingOn: '2026-12-29', office: 'Mamlatdar of Salcete, Margao'
+      postedOn: '2026-11-28', hearingOn: '2026-12-29', office: 'Mamlatdar of Salcete, Margao',
+      // The Mamlatdar's notice to interested persons, laid out after Form X (rule 10 of the
+      // Goa, Daman and Diu Land Revenue (Record of Rights and Register of Cultivators) Rules, 1969).
+      // Wording is illustrative; every name and number is fictional.
+      formX: {
+        noticeNo: 'MAM/SAL/MUT/1187/2026', issuedOn: '2026-11-28', register: 'Form IX, entry 1187',
+        hearingAt: '11:00', hearingPlace: 'Mamlatdar\'s Office, Margao',
+        to: ['Heirs of Francisco Xavier Menezes, H. No. 214, Benaulim, Salcete (address in the record of rights)', 'All other persons interested in the land'],
+        servedBy: ['One copy displayed on the Mamlatdar\'s notice board', 'Registered Post AD to each address in the record of rights'],
+        signedBy: 'Mamlatdar of Salcete'
+      }
     },
     {
       mutationNo: 'MUT-2026-SAL-1188', form: 'Form XIII', taluka: 'Salcete', village: 'Benaulim',
