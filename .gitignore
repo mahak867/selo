@@ -2,3 +2,7 @@ node_modules/
 .DS_Store
 *.log
 .vercel
+tools/deck/*.pptx
+tools/deck/*.pdf
+tools/deck/qr.png
+*.mp4
