@@ -1,9 +1,9 @@
 import subprocess, json, os
-# Builds Selo_demo.mp4 from 1280x720 screenshots of each guided-demo step. Set FRAMES_DIR and the frame names below before running.
+# Builds Selo_demo.mp4 from 1280x720 screenshots of the 14 guided-demo steps,
+# saved as frames/step01.jpg to frames/step14.jpg (or set FRAMES_DIR).
 from PIL import Image, ImageDraw, ImageFont
 import qrcode
-P='/tmp/claude-tool-results/4f2c2764-8b67-5fe4-8d59-a05cc7d2165b/mcp-remote-browser-blob-'
-frames=['1797079216790-a8gd7n-92d6614a','1797079225617-uejmoe-ff826bea','1797079233768-4z8ppj-8ad2c815','1797079241070-dg0h6g-2647f7e8','1797079248888-2tqo74-888e5c7e','1797079257066-vvq0rj-875c7979','1797079338832-4hul7k-2156e479','1797079345236-6o6nbi-b279570d','1797079351690-hjgf8q-472ab27c','1797079357855-kkscp6-e8c23eb8','1797079364246-wn1kx7-7838abb3','1797079370551-dsry0o-0fe64f7b','1797079382630-4jq9co-bf52a221','1797079388055-9x9fge-d981b744']
+FRAMES=os.environ.get('FRAMES_DIR','frames')
 dw=[10.81,10.7,11.03,9.71,8.17,10.48,10.15,8.445,7.895,8.72,10.645,9.875,10.645,10.37]
 NAVY=(27,43,77); INK=(30,41,59); MUTED=(90,104,128); BG=(246,247,251); GOLD=(201,138,20)
 serif=lambda s: ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf',s)
@@ -29,7 +29,7 @@ q=qrcode.make('https://selo-chi.vercel.app/?tour=1',box_size=10,border=2).conver
 im.paste(q,(900,170))
 d.text((915,465),'Scan for the guided demo',font=sans(20),fill=MUTED)
 im.save('end.png')
-clips=[('title.png',4.5)]+[(P+f+'.jpg',t) for f,t in zip(frames,dw)]+[('end.png',7)]
+clips=[('title.png',4.5)]+[(os.path.join(FRAMES,'step%02d.jpg'%(i+1)),t) for i,t in enumerate(dw)]+[('end.png',7)]
 X=0.5
 args=['ffmpeg','-y']
 for f,t in clips: args+=['-loop','1','-t',str(t),'-i',f]
