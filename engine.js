@@ -445,7 +445,7 @@
         'Two sources say the capital stopped being called Nova Goa in May 1947; others give a later date. Treat this as a prompt to look closer, nothing more.',
         [locate('original', o, 'Nova Goa')], 'novaGoa'));
     }
-    var form = /Formul[áa]rios? (?:I e XIV|XIV|IX|X)\b/.exec(o);
+    var form = /Formul[áa]rios? (?:[I1l] e X[I1l]V|XIV|IX|X)\b/.exec(o);
     if (form && d < RULES.landRevenueFormsFrom) {
       var ev = [locate('original', o, form[0])];
       if (t.indexOf('Forms I and XIV') !== -1) ev.push(locate('translation', t, 'Forms I and XIV'));
