@@ -103,16 +103,15 @@ text(s, 8.75, 5.45, 4.1, 0.9, 'Concept prototype. The demo uses fictional people
 s = prs.slides.add_slide(BLANK)
 frame(s, 2, 'Goa\'s land grabs ran on forged deeds and absent owners')
 stats = [
-    ('₹1,500 cr+', 'of property attached by the Enforcement Directorate in Goa land-grab cases', 'ThePrint, 29 Dec 2025'),
-    ('51 FIRs', 'lodged by the Goa SIT, with more than 100 people charged and 15 charge sheets filed', 'ThePrint, 29 Dec 2025'),
-    ('622 pages', 'in the Justice V.K. Jadhav Commission report, accepted by the Goa Cabinet in January 2024', 'The Goan, 22 Dec 2024'),
+    ('₹1,268.63 cr', 'the value of 19 land parcels attached by the Enforcement Directorate', 'Navhind Times, 2 Dec 2025'),
+    ('622 pages', 'in the Justice V.K. Jadhav Commission report on land grabbing', 'The Goan, 22 Dec 2024'),
 ]
 for i, (big, small, src) in enumerate(stats):
-    x = 0.65 + i * 4.13
-    card(s, x, 1.65, 3.93, 2.05)
-    text(s, x + 0.25, 1.8, 3.5, 0.75, big, size=36, font=HEAD, bold=True, color=COB)
-    text(s, x + 0.25, 2.58, 3.5, 0.8, small, size=13.5, color=INK, spacing=1.08)
-    text(s, x + 0.25, 3.35, 3.5, 0.3, src, size=10.5, color=MUTED)
+    x = 0.65 + i * 6.2
+    card(s, x, 1.65, 6.0, 2.05)
+    text(s, x + 0.25, 1.8, 5.5, 0.75, big, size=36, font=HEAD, bold=True, color=COB)
+    text(s, x + 0.25, 2.58, 5.5, 0.8, small, size=13.5, color=INK, spacing=1.08)
+    text(s, x + 0.25, 3.35, 5.5, 0.3, src, size=10.5, color=MUTED)
 text(s, 0.65, 3.95, 6, 0.4, 'How it worked', size=17, font=HEAD, bold=True, color=INK)
 bul = [
     'Forged Portuguese-era notarial deeds were slipped into the records of the Department of Archives, with the alleged help of officials (Jadhav Commission findings, as reported).',
@@ -125,7 +124,7 @@ text(s, 8.6, 4.25, 4.1, 2.2, [
     (('The gap', {'bold': True, 'size': 17, 'color': WHITE, 'font': HEAD}),),
     (('No one watches the mutation notice for the owner abroad. No one checks a 1960 deed against what was possible in 1960. No one can prove an archive page was not swapped.', {'color': WHITE}),)
 ], size=14, spacing=1.15)
-text(s, 0.65, 6.95, 12.3, 0.4, 'Sources: ThePrint, "Rs 1,500 crore & counting: How ancestral lands were grabbed in Goa", 29 Dec 2025. The Goan, "Land grabbing probe report pointed to a criminal nexus", 22 Dec 2024.', size=9.5, color=MUTED)
+text(s, 0.65, 6.95, 12.3, 0.4, 'Sources: Navhind Times, "ED attaches 19 land parcels worth Rs 1,268.63 crore", 2 Dec 2025. The Goan, "Land grabbing probe report pointed to a criminal nexus", 22 Dec 2024.', size=9.5, color=MUTED)
 
 # ---------- 3. Solution ----------
 s = prs.slides.add_slide(BLANK)
@@ -200,14 +199,14 @@ for i, (t, d) in enumerate(imp):
     rect(s, 7.2, y + 0.08, 0.36, 0.36, fill=MOSS, shape=MSO_SHAPE.OVAL)
     text(s, 7.75, y, 5.1, 1.05, [((t, {'bold': True, 'color': INK}),), ((d, {'color': MUTED, 'size': 12.5}),)], size=14.5, spacing=1.08)
 card(s, 7.2, 5.55, 5.65, 0.95, fill=INK)
-text(s, 7.45, 5.6, 5.2, 0.85, [(('In the demo: ', {'bold': True, 'color': WHITE}), ('7 findings on the forged deed, none on the genuine deeds, and the rewrite of the log is rejected.', {'color': WHITE}))], size=13.5, anchor=MSO_ANCHOR.MIDDLE)
+text(s, 7.45, 5.6, 5.2, 0.85, [(('In the demo: ', {'bold': True, 'color': WHITE}), ('7 findings on the forged deed, one translation slip on a genuine deed, and the rewrite of the log is rejected.', {'color': WHITE}))], size=13.5, anchor=MSO_ANCHOR.MIDDLE)
 
 # ---------- 6. Tech stack ----------
 s = prs.slides.add_slide(BLANK)
 frame(s, 6, 'Tech stack')
 cols = [
     ('Prototype, live now', MOSS, [
-        ('Engine', 'Plain JavaScript, no dependencies, 24 automated tests'),
+        ('Engine', 'Plain JavaScript, no dependencies, covered by automated tests'),
         ('Seal ledger', 'SHA-256 Merkle log in the RFC 6962 shape, inclusion and consistency proofs'),
         ('Interface', 'Hash-routed single page in plain DOM, works on phones'),
         ('Hosting', 'Vercel static site with a strict Content Security Policy'),
@@ -236,7 +235,7 @@ text(s, 0.65, 6.85, 12.2, 0.4, 'The prototype runs on synthetic records; a real 
 s = prs.slides.add_slide(BLANK)
 frame(s, 7, 'Implementation plan')
 phases = [
-    ('Now', 'Prototype', 'Engine, checks, desk, seal ledger and objection drafting, with 32 tests, a live demo and a guided tour.', MOSS, 'Done'),
+    ('Now', 'Prototype', 'Engine, checks, desk, seal ledger and objection drafting, with automated tests, a live demo and a guided tour.', MOSS, 'Done'),
     ('Months 1-3', 'Watch pilot', 'One taluka. Owners register parcels by ULPIN; Selo reads the notice feed and sends alerts.', COB, 'Planned'),
     ('Months 3-6', 'Seal the archive', 'Fingerprint pages already digitised and publish a signed tree head every day.', COB, 'Planned'),
     ('Months 6-12', 'Desk and verify', 'Risk queue and two-officer release in Mamlatdar offices; forensic referrals for held deeds.', COB, 'Planned'),
