@@ -227,6 +227,8 @@ test('every hearing is still ahead whenever the demo is opened', () => {
 
 test('forms are flagged up to the day the land code took effect', () => {
   const d = { original: 'nos Formulários I e XIV', translation: '' };
+  assert.equal(Selo.anachronisms({ ...d, date: '1969-09-03' })[0].severity, 'high');
+  assert.equal(Selo.anachronisms({ ...d, date: '1969-09-04' })[0].severity, 'medium', 'the Code was published but not yet in force');
   assert.equal(Selo.anachronisms({ ...d, date: '1971-02-28' })[0].id, 'forms');
   assert.equal(Selo.anachronisms({ ...d, date: '1971-03-01' }).length, 0);
 });
@@ -242,7 +244,9 @@ test('weak evidence never holds a deed on its own', () => {
 
 test('sums owed in metropolitan Portugal may be in escudos before 1959', () => {
   assert.equal(Selo.anachronisms({ original: 'pagos em Lisboa mil escudos', translation: '', date: '1950-01-01' }).length, 0);
-  assert.equal(Selo.anachronisms({ original: 'pelo preço de mil escudos', translation: '', date: '1950-01-01' })[0].severity, 'high');
+  assert.equal(Selo.anachronisms({ original: 'Pagos em Lisboa, Rua Augusta n. 5, mil escudos', translation: '', date: '1950-01-01' }).length, 0);
+  assert.equal(Selo.anachronisms({ original: 'pelo preço de mil escudos', translation: '', date: '1950-01-01' })[0].severity, 'medium');
+  assert.equal(Selo.anachronisms({ original: 'morador em Lisboa, vende pelo preço de mil escudos', translation: '', date: '1950-01-01' })[0].severity, 'medium');
 });
 
 test('later codes, offices and laws are flagged only before their dates', () => {
@@ -258,4 +262,49 @@ test('later codes, offices and laws are flagged only before their dates', () => 
 
 test('every finding says how sure it is and what else could explain it', () => {
   for (const f of Selo.checkDeed(forged, ctx).findings) assert.ok(f.basis && f.basis.confidence && f.basis.exceptions, f.id);
+});
+
+// Each of these once turned a genuine 1955 deed into a Hold.
+test('innocent details never hold a genuine deed', () => {
+  const base = data.deeds['DEED-SAL-41-12'];
+  const check = (extra, change, c) => Selo.checkDeed({ ...base, original: base.original + ' ' + extra, ...change }, c || ctx);
+  for (const line of ['A área total é de 403 100 metros quadrados.', 'Conforme o Formulário X da repartição.', 'Recebeu mil escudos em Porto, Portugal continental.', 'Pagos em Lisboa, Rua Augusta n. 5, mil escudos.', 'Área em Goa 403 100 metros.']) {
+    assert.equal(check(line).verdict, 'Proceed', line);
+  }
+  assert.equal(check('Procuração registada no Sub-Registrar de Bombaim.').verdict, 'Review');
+  assert.equal(check('', { signers: ['João Gomes', 'Pedro Gomes'] }).verdict, 'Proceed', 'accents are not a mismatch');
+  const namesake = { ...ctx, civilDeaths: [{ name: 'Pedro Gomes', died: '1950-01-01', place: 'Mapusa', record: 'Obito no. 1/1950' }] };
+  assert.equal(check('', {}, namesake).verdict, 'Review', 'a death in the same name may be a namesake');
+});
+
+test('a finding can hold a deed only if the check behind it is high confidence', () => {
+  const texts = ['mil rupias', 'mil escudos', 'Panaji', 'Nova Goa', 'Formulários I e XIV', 'Reino de Portugal', 'Goa 403001', 'ULPIN', 'Sub-Registrar', 'Decreto n.º 42.565', 'Governo de Goa, Damão e Diu', 'Mamlatdar'];
+  const found = [...Selo.checkDeed(forged, ctx).findings];
+  for (const date of ['1950-01-01', '1959-06-01', '1970-01-01']) for (const original of texts) found.push(...Selo.anachronisms({ original, translation: '', date }));
+  assert.ok(found.length > 20);
+  for (const f of found) if (f.severity === 'high') assert.equal(f.basis.confidence, 'high', f.id);
+});
+
+test('capitals, line breaks and split accents do not hide a word', () => {
+  const ids = (original, date = '1960-05-01') => Selo.checkDeed({ ...data.deeds['DEED-SAL-41-12'], original, date }, ctx).findings.map((f) => f.id);
+  assert.ok(ids('MIL RUPIAS').includes('currency'));
+  assert.ok(ids('cidade de PANAJI').includes('place'));
+  assert.ok(ids('nos Formulários\nI e XIV').includes('forms'));
+  assert.ok(ids('nos Formulários I e XIV'.normalize('NFD')).includes('forms'));
+});
+
+test('rupees are normal again once India makes them legal tender', () => {
+  const at = (date) => Selo.anachronisms({ original: 'mil rupias', translation: '', date }).length;
+  assert.equal(at('1961-12-28'), 1);
+  assert.equal(at('1961-12-29'), 0);
+});
+
+test('the letter leaves out weak findings and admits innocent explanations', () => {
+  const r = Selo.checkDeed(forged, ctx);
+  const weak = { ...r, findings: [...r.findings, { id: 'x', severity: 'low', title: 'Weak hint', explanation: '', evidence: [] }] };
+  const o = Selo.draftObjection(data.watchlist[0], data.notices[0], weak);
+  assert.equal(o.findings, 7);
+  assert.ok(!o.body.includes('Weak hint'));
+  assert.match(o.body, /innocent explanation/);
+  assert.ok(!/swapped/.test(o.body));
 });

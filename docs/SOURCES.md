@@ -4,7 +4,8 @@ Opened on 22 Dec 2026 unless marked. "Not opened" must not be used in the deck.
 
 | Fact | Status | Source |
 |---|---|---|
-| Land Revenue Code main sections in force 1 Mar 1971 | Opened | Official compilation, linked in `SOURCES.forms` |
+| Land Revenue Code: assent 31 Jul 1969, published 4 Sep 1969 (Series I No. 23), sections 4 to 198 in force 1 Mar 1971 | Opened | Official compilation, linked in `SOURCES.forms` |
+| Indian rupee legal tender in Goa from 29 Dec 1961; escudo withdrawn 15 May 1962 | Opened, medium (Wikipedia, citing an RBI bulletin we have not opened) | [Portuguese Indian escudo](https://en.wikipedia.org/wiki/Portuguese_Indian_escudo) |
 | Escudo as unit of account from 1 Jan 1959 | Opened, medium-high | Wikipedia, Portuguese Indian escudo; RBI confirms the year |
 | Nova Goa renamed May 1947 | Opened, medium; order not found; sources conflict | Goa Tourism PDF |
 | When Panaji became official | Not found | |
