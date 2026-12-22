@@ -65,7 +65,7 @@ def frame(s, n, title):
     rect(s, 0, 0, 0.32, 7.5, fill=COB)
     for i in range(15):
         rect(s, 0.1, 0.18 + i * 0.5, 0.12, 0.12, fill=WHITE, shape=MSO_SHAPE.DIAMOND)
-    text(s, 0.65, 0.3, 9, 0.3, 'SELO  ·  GOA BUILDATHON \'27  ·  TEAM GIT PUSH', size=10.5, color=COB, bold=True)
+    text(s, 0.65, 0.3, 9, 0.3, 'SELO  ·  GOA BUILDATHON \'27  ·  TEAM ZERO TRUST ISSUES', size=10.5, color=COB, bold=True)
     text(s, 12.1, 0.3, 0.9, 0.3, str(n) + ' / ' + str(TOTAL), size=10.5, color=MUTED, align=PP_ALIGN.RIGHT)
     if title:
         text(s, 0.65, 0.62, 12.2, 0.95, title, size=30, font=HEAD, bold=True, color=INK)
@@ -93,7 +93,7 @@ text(s, 0.85, 2.95, 7.6, 0.7, 'A guard for Goa\'s land records', size=30, font=H
 text(s, 0.85, 3.8, 7.3, 1.3, 'Selo watches land records for owners who can\'t, checks Portuguese-era deeds the way an expert would, and seals archive pages in a public log so a swapped page shows.', size=17, color=MUTED, spacing=1.15)
 rect(s, 0.85, 5.25, 0.06, 1.15, fill=COB)
 text(s, 1.05, 5.2, 7.4, 1.3, [
-    (('Team Git push', {'bold': True, 'size': 17}),),
+    (('Team Zero Trust Issues', {'bold': True, 'size': 17}),),
     'Chennai Institute of Technology, Chennai',
     'Mahak Fahad Koradan (lead)  ·  Annika Meril  ·  Roshini Ramkrishnan  ·  Kanish Karthikeyan'
 ], size=14, color=INK, spacing=1.2)
@@ -304,5 +304,5 @@ flow = ['Watch: Lydia in Lisbon is alerted', 'Verify: 7 findings in the deed', '
 text(s, 8.85, 4.9, 3.8, 2.0, [((str(i + 1) + '  ', {'bold': True, 'color': COB}), (f, {})) for i, f in enumerate(flow)], size=12.5, spacing=1.15)
 text(s, 0.65, 7.0, 12.2, 0.35, 'Concept prototype. Every person, firm and record in the demo is fictional; Selo is not used by the Government of Goa.', size=10, color=MUTED)
 
-prs.save('Selo_GitPush_GoaBuildathon27.pptx')
+prs.save('Selo_ZeroTrustIssues_GoaBuildathon27.pptx')
 print('saved')
