@@ -38,10 +38,10 @@
   // ---------- Home ----------
   function home() {
     var steps = [
-      ['1', 'Watch', 'A mutation notice is posted for Lydia Menezes\'s land in Benaulim. She lives in Lisbon and would never see it. Selo matches it by ULPIN and messages her with the hearing date.', '#/watch'],
-      ['2', 'Verify', 'The mutation rests on a 1960 Portuguese deed. Selo reads the original and its translation and finds 7 problems, each pointing to the exact words.', '#/verify'],
+      ['1', 'Watch', 'A mutation notice is posted for Lydia Menezes\'s land in Benaulim. She lives in Lisbon and would never see it. Selo matches it by ULPIN and prepares her alert with the hearing date.', '#/watch'],
+      ['2', 'Verify', 'The mutation rests on a 1960 Portuguese deed. Selo checks the original against its translation and finds 7 problems, each pointing to the exact words.', '#/verify'],
       ['3', 'Desk', 'The Deputy Mamlatdar sees it at the top of the queue with a Hold verdict. One click holds it. Releasing it would need a second officer.', '#/desk'],
-      ['4', 'Seal ledger', 'Livro 77 was sealed in 2019. Folio 33 first appears in 2024. The public log proves the page was swapped, and a rewrite of the log fails.', '#/ledger'],
+      ['4', 'Seal ledger', 'Livro 77 was sealed in 2019. Folio 33 first appears in 2024. The log shows the page changed after sealing, and a rewrite of the log is caught.', '#/ledger'],
       ['5', 'Objection', 'Selo drafts Lydia\'s objection to the Mamlatdar with every finding, ready for her to sign and file.', '#/objection']
     ];
     return [
@@ -72,7 +72,7 @@
     alerts.forEach(function (a) { matched[a.notice.mutationNo] = a.owner; });
     var lydia = alerts.filter(function (a) { return a.owner === 'Lydia Menezes'; })[0];
     return [
-      section('Watch: notices nobody abroad would see', 'Selo reads the public mutation notices (Form XIII) posted for each taluka and checks every one against owners who asked to be watched. This demo uses synthetic notices; a real deployment would take the state\'s own feed and never solve a captcha.', [
+      section('Watch: notices nobody abroad would see', 'Selo reads the public mutation notices (Form XIII) posted for each taluka and checks every one against owners who asked to be watched. Goa\'s land records portal already offers alerts by survey number. It tells you a notice exists; Selo tells you why it is suspicious and what to file. This demo uses synthetic notices.', [
         h('div', { class: 'scroll' }, h('table', null, [
           h('thead', null, h('tr', null, ['Mutation', 'Village, taluka', 'Survey', 'Applicant', 'Hearing', 'Watched owner'].map(function (t) { return h('th', { scope: 'col', text: t }); }))),
           h('tbody', null, D.notices.map(function (n) {
@@ -174,18 +174,30 @@
           h('article', { class: 'doc' }, [h('h3', { text: 'Certified translation' }), h('p', null, highlighted(deed.translation, 'translation', r.findings))])
         ])
       ]),
-      section('Findings', r.findings.length ? 'Select a finding to mark its words in the deed.' : 'No problems found. The deed matches the index, its page matches the 2019 seal, and its dates, money and names fit the period.', [
+      section('Findings', r.findings.length ? 'Select a finding to mark its words in the deed.' : 'No problems found. The deed matches the index, its page matches its first seal, and its dates, money and names fit the period.', [
         h('ol', { class: 'findings' }, r.findings.map(function (f) {
           return h('li', { class: 'finding sev-' + f.severity + (activeFinding === f.id ? ' active' : ''), 'data-tour': 'finding-' + f.id }, [
             h('button', { type: 'button', class: 'ftitle', 'aria-pressed': activeFinding === f.id ? 'true' : 'false', onclick: function () { activeFinding = activeFinding === f.id ? null : f.id; render(); }, text: f.title }),
             h('p', { class: 'fmeta', text: f.check + ' · ' + f.severity }),
             h('p', { text: f.explanation }),
+            basis(f.basis),
             h('ul', { class: 'ev' }, f.evidence.map(function (e) { return h('li', null, [h('span', { class: 'evdoc', text: e.doc }), ' ', h('q', { text: e.quote })]); }))
           ]);
         })),
         r.verdict === 'Hold' ? next('#/desk', 'Send to the officer\'s desk') : null
       ])
     ];
+  }
+
+  // Why a rule can be trusted, and what else could explain the match.
+  function basis(b) {
+    if (!b) return null;
+    return h('details', { class: 'basis' }, [
+      h('summary', { text: 'Source and exceptions' }),
+      h('p', { text: 'Confidence in this check: ' + b.confidence + '.' + (b.date ? ' Key date: ' + b.date + '.' : '') }),
+      h('p', { text: 'Could also be explained by: ' + b.exceptions }),
+      b.source ? h('p', null, h('a', { href: b.source, target: '_blank', rel: 'noopener noreferrer', text: 'Open the source' })) : null
+    ]);
   }
 
   // ---------- Desk ----------
@@ -199,7 +211,7 @@
       section('Desk: the officer\'s queue', 'Sorted by risk. Holding a mutation is one click. Releasing a held mutation needs a second officer, so no single person can wave a forged deed through.', [
         h('p', { class: 'field' }, [h('label', { for: 'officer', text: 'Acting as ' }), sel]),
         msg,
-        h('div', { class: 'scroll' }, h('table', null, [
+        h('div', { class: 'scroll' }, h('table', { class: 'desk' }, [
           h('thead', null, h('tr', null, ['Mutation', 'Applicant', 'Risk', 'Verdict', 'Status', 'Action'].map(function (t) { return h('th', { scope: 'col', text: t }); }))),
           h('tbody', null, queue.map(function (q) {
             var st = desk.state(q.mutationNo);
@@ -212,9 +224,9 @@
             return h('tr', { 'data-tour': lydiaRow ? 'desk-row' : null }, [
               h('td', null, [h('a', { href: '#/verify?deed=' + q.deedId, text: q.mutationNo }), h('div', { class: 'sub', text: q.notice.village + ', ' + q.notice.taluka + ' · ' + q.notice.nature })]),
               h('td', { text: q.notice.applicant }),
-              h('td', null, h('span', { class: 'risk', text: String(q.risk) })),
-              h('td', null, badge(q.verdict)),
-              h('td', { text: st.status + (st.heldBy ? ' by ' + officerName(st.heldBy).split(',')[0] : '') }),
+              h('td', { 'data-label': 'Risk' }, h('span', { class: 'risk', text: String(q.risk) })),
+              h('td', { 'data-label': 'Verdict' }, badge(q.verdict)),
+              h('td', { 'data-label': 'Status', text: st.status + (st.heldBy ? ' by ' + officerName(st.heldBy).split(',')[0] : '') }),
               h('td', null, action)
             ]);
           }))
@@ -255,14 +267,14 @@
         resultBox('Folio 32: genuine', genuine, true),
         resultBox('Folio 33: the deed Sunvista relies on', forged, false)
       ]),
-      section('What if an insider rewrites the 2019 seal?', 'The attacker changes the 2019 fingerprint of folio 33 to match the forged sheet and rebuilds the log.', [
+      section('What if an insider rewrites the 2019 seal?', 'The insider holds the signing key, changes the 2019 fingerprint of folio 33 to match the forged sheet, and re-signs the whole log.', [
         h('button', { type: 'button', class: 'btn danger', 'data-tour': 'rewrite-btn', onclick: function () { rewrite = S.rewriteDemo(ledger, D); render(); }, text: 'Try the rewrite' }),
         rewrite ? h('div', { class: 'proof bad', role: 'status', 'data-tour': 'rewrite-result' }, [
-          h('h3', { text: 'Rewrite rejected' }),
+          h('h3', { text: 'Rewrite caught' }),
           h('p', { text: rewrite.explanation }),
           h('ul', { class: 'plain' }, [
             h('li', { text: 'Consistency with the ' + rewrite.publishedHead.day + ' head (' + rewrite.publishedHead.size + ' pages): ' + (rewrite.consistencyOk ? 'passes' : 'fails') }),
-            h('li', { text: 'Signature on the rebuilt head: ' + (rewrite.signatureOk ? 'valid' : 'invalid, the attacker does not hold the signing key') }),
+            h('li', { text: 'Signature on the rebuilt head: ' + (rewrite.signatureOk ? 'valid, because the insider holds the key. A signature alone would not catch this.' : 'invalid') }),
             h('li', { class: 'mono', text: 'published ' + short(rewrite.publishedHead.root) + '  vs  rebuilt ' + short(rewrite.attackerHead.root) })
           ])
         ]) : null,

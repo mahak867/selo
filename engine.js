@@ -260,7 +260,9 @@
     return { ok: ok, proof: proof.map(hex), oldSize: oldHead.size, newSize: newHead.size };
   }
 
-  // An insider rewrites the 2019 seal of Livro 77 folio 33 to match the forged sheet.
+  // An insider who also holds the signing key rewrites the 2019 seal of Livro 77 folio 33
+  // to match the forged sheet. The new head is validly signed, so only an older head kept
+  // by someone else exposes the rewrite.
   function rewriteDemo(ledger, data) {
     var fp = data.forgedPage;
     var key = pageKey(fp.office, fp.livro, fp.folio);
@@ -271,7 +273,7 @@
       if (e.index === target.index) c.pageHash = forgedHash;
       return c;
     });
-    var rebuilt = headsFor(tampered, 'attacker-has-no-key');
+    var rebuilt = headsFor(tampered, ledger.key);
     var published = ledger.heads.filter(function (h) { return h.day === target.day; })[0];
     var latestPublished = latestHead(ledger);
     var attackerLatest = rebuilt.heads[rebuilt.heads.length - 1];
@@ -286,7 +288,7 @@
       consistencyOk: consistent,
       signatureOk: verifyHeadSignature(attackerLatest, ledger.key),
       explanation: consistent ? 'Rewrite went unnoticed.' :
-        'The rewritten log no longer extends the tree head published on ' + published.day + ', so every auditor holding that head rejects it.'
+        'The rewritten log does not extend the tree head published on ' + published.day + '. Anyone who kept that head can prove the past was changed, even though the new signature is valid.'
     };
   }
 
@@ -353,11 +355,39 @@
   }
 
   // ---------- Verify: deed forensics ----------
+  // Every period rule carries its date, a source that was opened, how sure we are and what could
+  // legitimately explain a match. A finding means "does not fit its date", never "forged".
   var RULES = {
-    escudoFrom: '1959-01-01',        // escudo replaced the rupia (1 rupia = 6 escudos) for accounting from 1 Jan 1959
-    liberation: '1961-12-19',
-    escudoWithdrawn: '1962-05-15',   // escudo withdrawn from circulation from 15 May 1962
-    landRevenueFormsFrom: '1969-01-01' // Forms I and XIV belong to the post-1968 Land Revenue Code record of rights
+    escudoFrom: '1959-01-01',
+    escudoWithdrawn: '1962-05-15',
+    novaGoaRenamed: '1947-05-22',
+    liberation: '1961-12-20',
+    decree42565: '1959-10-08',
+    registrationAct: '1965-11-01',
+    landRevenueFormsFrom: '1971-03-01',
+    pinCode: '1972-08-15',
+    ulpin: '2020-10-01',
+    republic: '1910-10-05'
+  };
+
+  var LRC = 'https://cdnbbsr.s3waas.gov.in/s371e09b16e21f7b6919bbfc43f6a5b2f0/uploads/2022/08/2022082326.pdf';
+  var SOURCES = {
+    index: { confidence: 'high', exceptions: 'An indexing mistake in the book itself. Compare the full index page.' },
+    ledger: { confidence: 'high', exceptions: 'A documented re-scan or repair of the page. Sealing cannot show a swap made before the first scan.' },
+    civil: { confidence: 'medium', exceptions: 'A namesake. Compare parents, spouse and address before relying on this.' },
+    rupias: { date: RULES.escudoFrom, source: 'https://en.wikipedia.org/wiki/Portuguese_Indian_escudo', confidence: 'medium', exceptions: 'Deeds may recite older debts, rents or prices in rupias, and no cut-off date for the rupia was found.' },
+    escudos: { date: RULES.escudoFrom, source: 'https://en.wikipedia.org/wiki/Portuguese_Indian_escudo', confidence: 'medium', exceptions: 'Sums owed in metropolitan Portugal, or later deeds that recite an older price.' },
+    panaji: { source: 'https://pt.wikipedia.org/wiki/Pangim', confidence: 'medium', exceptions: 'Later notes, stamps or translations. The order that made the name official was not found.' },
+    novaGoa: { date: RULES.novaGoaRenamed, source: 'https://goatourism.gov.in/wp-content/uploads/2019/09/Goapuri-Goa-Velha.pdf', confidence: 'low', exceptions: 'Habit. Sources disagree on when the name ended, and the 1947 order was not found.' },
+    forms: { date: RULES.landRevenueFormsFrom, source: LRC, confidence: 'high', exceptions: 'A later annex or stamp added to an older deed.' },
+    pin: { date: RULES.pinCode, source: 'https://en.wikipedia.org/wiki/Postal_Index_Number', confidence: 'high', exceptions: 'A later cover note or stamp.' },
+    ulpin: { date: RULES.ulpin, source: 'https://en.wikipedia.org/wiki/Unique_Land_Parcel_Identification_Number', confidence: 'high', exceptions: 'A later annex.' },
+    registration: { date: RULES.registrationAct, source: 'https://www.casemine.com/judgement/in/56e669b5607dba6b534351ba', confidence: 'high', exceptions: 'Later re-registration, or a deed made in British India.' },
+    decree: { date: RULES.decree42565, source: 'https://www.casemine.com/judgement/in/56e669b5607dba6b534351ba', confidence: 'high', exceptions: 'None known for a deed dated before the decree.' },
+    indianState: { date: RULES.liberation, source: 'https://api.sci.gov.in/supremecourt/2008/32704/32704_2008_13_1501_16758_Judgement_13-Sep-2019.pdf', confidence: 'high', exceptions: 'A later endorsement.' },
+    mamlatdar: { date: '1966-11-21', source: 'https://www.latestlaws.com/wp-content/uploads/2015/07/Goa-Daman-and-Diu-Mamlatdars-Court-Act-1966.pdf', confidence: 'low', exceptions: 'The office or word may be older than the 1966 Act.' },
+    monarchy: { date: RULES.republic, source: 'https://en.wikipedia.org/wiki/5_October_1910_revolution', confidence: 'medium', exceptions: 'Recitals of older deeds, old stationery, or news arriving late.' },
+    translation: { confidence: 'high', exceptions: 'A typing slip in the translation. The original governs.' }
   };
 
   function locate(doc, text, phrase) {
@@ -365,41 +395,72 @@
     return { doc: doc, quote: phrase, start: i, end: i === -1 ? -1 : i + phrase.length };
   }
 
-  function finding(id, check, severity, title, explanation, evidence) {
-    return { id: id, check: check, severity: severity, title: title, explanation: explanation, evidence: evidence };
+  // Find a name in a text whatever accents either side uses, and return it as the text spells it.
+  function plain(s) { return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+  function locateName(doc, text, name) {
+    var map = [], flat = '';
+    for (var i = 0; i < text.length; i++) { var p = plain(text[i]); for (var j = 0; j < p.length; j++) { flat += p[j]; map.push(i); } }
+    var target = plain(name), at = flat.indexOf(target);
+    if (at === -1) return { doc: doc, quote: name, start: -1, end: -1 };
+    var start = map[at], end = map[at + target.length - 1] + 1;
+    return { doc: doc, quote: text.slice(start, end), start: start, end: end };
   }
+
+  function finding(id, check, severity, title, explanation, evidence, basis) {
+    return { id: id, check: check, severity: severity, title: title, explanation: explanation, evidence: evidence, basis: SOURCES[basis || id] || null };
+  }
+
+  // Words that did not exist yet on the deed's own date. Checked in the Portuguese original only.
+  var TOO_EARLY = [
+    { id: 'pin', check: 'postal codes', severity: 'high', before: RULES.pinCode, re: /\b403\s?\d{3}\b/, title: 'Uses a PIN code before PIN codes existed', why: 'PIN codes began on 15 August 1972.' },
+    { id: 'ulpin', check: 'parcel numbers', severity: 'high', before: RULES.ulpin, re: /\bULPIN\b/, title: 'Cites a ULPIN before ULPINs existed', why: 'The Unique Land Parcel Identification Number was announced in October 2020.' },
+    { id: 'registration', check: 'laws and offices', severity: 'high', before: RULES.registrationAct, re: /Sub-?Registrar|Sub-?Registador|Indian Registration Act/i, title: 'Names Indian registration before it applied in Goa', why: 'The Registration Act came into force in Goa on 1 November 1965.' },
+    { id: 'decree', check: 'laws and offices', severity: 'high', before: RULES.decree42565, re: /Decreto(?:-Lei)?\s+n\.?\s?[ºo°]\s?42[.\s]?565/i, title: 'Cites Decree 42565 before it was issued', why: 'The land registration decree is dated 8 October 1959.' },
+    { id: 'indianState', check: 'laws and offices', severity: 'high', before: RULES.liberation, re: /Government of Goa, Daman|Governo de Goa, Dam[ãa]o e Diu|Territ[óo]rio da Uni[ãa]o de Goa/i, title: 'Names the Indian administration before it existed', why: 'Portuguese rule in Goa ended in December 1961.' },
+    { id: 'mamlatdar', check: 'laws and offices', severity: 'low', before: '1961-12-20', re: /\bMamlatdar\b/i, title: 'Names a Mamlatdar in a Portuguese-era original', why: 'Portuguese deeds normally name the administrador do concelho. The Mamlatdar\'s Court Act dates from 1966.' }
+  ];
 
   function anachronisms(deed) {
     var out = [];
-    var d = deed.date, o = deed.original, t = deed.translation;
+    var d = deed.date, o = deed.original, t = deed.translation, year = d.slice(0, 4);
     var rupia = /rupias/.exec(o), escudo = /escudos/.exec(o);
     if (rupia && d >= RULES.escudoFrom && d < RULES.escudoWithdrawn) {
-      out.push(finding('currency', 'currency', 'high', 'Paid in rupias after the escudo replaced them',
-        'The deed is dated ' + d + ' but prices the land in rupias. Portuguese India moved its accounts from the rupia to the escudo on 1 January 1959, so a notary writing in 1959 to 1961 would state escudos.',
-        [locate('original', o, rupia[0])]));
+      out.push(finding('currency', 'currency', 'medium', 'Priced in rupias after the escudo took over',
+        'The deed is dated ' + d + ' but states money in rupias. Portuguese India counted in escudos from 1 January 1959. Check whether this is the price or an older sum being recited.',
+        [locate('original', o, rupia[0])], 'rupias'));
     }
-    if (escudo && (d < RULES.escudoFrom || d >= RULES.escudoWithdrawn)) {
-      out.push(finding('currency', 'currency', 'high', 'Escudos outside the years they were legal money',
-        'The deed is dated ' + d + ' but prices the land in escudos, which were used in Goa only from 1959 until May 1962.',
-        [locate('original', o, escudo[0])]));
+    var sentence = escudo ? o.slice(o.lastIndexOf('. ', escudo.index) + 1, (o.indexOf('. ', escudo.index) + 1 || o.length + 1) - 1) : '';
+    if (escudo && !/metr[óo]pole|Lisboa/i.test(sentence) && (d < RULES.escudoFrom || d >= RULES.escudoWithdrawn)) {
+      out.push(finding('currency', 'currency', d < RULES.escudoFrom ? 'high' : 'medium', 'Escudos outside the years Goa used them',
+        'The deed is dated ' + d + ' but states money in escudos. Goa counted in escudos from 1959, and they were withdrawn in May 1962.',
+        [locate('original', o, escudo[0])], 'escudos'));
     }
     if (d < RULES.liberation && o.indexOf('Panaji') !== -1) {
-      out.push(finding('place', 'place names', 'medium', 'Capital named Panaji in a Portuguese-era deed',
-        'A Portuguese notary in ' + d.slice(0, 4) + ' would write Nova Goa or Pangim. Panaji is the name used after 1961.',
-        [locate('original', o, 'Panaji')]));
+      out.push(finding('place', 'place names', 'medium', 'Capital named Panaji in a Portuguese-era original',
+        'Portuguese documents called the city Pangim, or Nova Goa in earlier decades. "Panaji" came into official use later.',
+        [locate('original', o, 'Panaji')], 'panaji'));
     }
-    if (d >= RULES.escudoWithdrawn && o.indexOf('Nova Goa') !== -1) {
-      out.push(finding('place', 'place names', 'medium', 'Nova Goa named in a post-1961 deed',
-        'The capital stopped being called Nova Goa after 1961.', [locate('original', o, 'Nova Goa')]));
+    if (d >= RULES.novaGoaRenamed && o.indexOf('Nova Goa') !== -1) {
+      out.push(finding('place', 'place names', 'low', 'Nova Goa named after 1947',
+        'Two sources say the capital stopped being called Nova Goa in May 1947; others give a later date. Treat this as a prompt to look closer, nothing more.',
+        [locate('original', o, 'Nova Goa')], 'novaGoa'));
     }
-    var formPt = o.indexOf('Formulários I e XIV') !== -1 ? 'Formulários I e XIV' : null;
-    if (formPt && d < RULES.landRevenueFormsFrom) {
-      var ev = [locate('original', o, formPt)];
+    var form = /Formul[áa]rios? (?:I e XIV|XIV|IX|X)\b/.exec(o);
+    if (form && d < RULES.landRevenueFormsFrom) {
+      var ev = [locate('original', o, form[0])];
       if (t.indexOf('Forms I and XIV') !== -1) ev.push(locate('translation', t, 'Forms I and XIV'));
       out.push(finding('forms', 'land code forms', 'high', 'Cites Forms I and XIV before they existed',
-        'Forms I and XIV are the record of rights under the Goa Land Revenue Code of 1968, which applied from 1969. A ' + d.slice(0, 4) + ' deed cannot refer to them.',
-        ev));
+        'These forms belong to the Goa land revenue code, whose main sections took effect on 1 March 1971. A deed made in ' + year + ' could not refer to them.', ev));
     }
+    var crown = /Reino de Portugal|Sua Majestade (?:El-Rei|o Rei)/i.exec(o);
+    if (crown && d > RULES.republic) {
+      out.push(finding('monarchy', 'laws and offices', 'medium', 'Names the monarchy after the Republic',
+        'Portugal became a republic on 5 October 1910, but this ' + year + ' deed refers to the crown.', [locate('original', o, crown[0])]));
+    }
+    TOO_EARLY.forEach(function (r) {
+      var m = d < r.before ? r.re.exec(o) : null;
+      if (m) out.push(finding(r.id, r.check, r.severity, r.title, r.why + ' The deed is dated ' + d + '.', [locate('original', o, m[0])]));
+    });
     return out;
   }
 
@@ -417,12 +478,12 @@
     if (a1 !== null && a2 !== null && a1 !== a2) {
       out.push(finding('translation-area', 'original vs translation', 'medium', 'Translation changes the area',
         'The Portuguese original says ' + a1.toLocaleString('en-IN') + ' square metres; the certified translation says ' + a2.toLocaleString('en-IN') + ' square metres. A translation that enlarges the plot tenfold widens what the mutation would hand over.',
-        [locate('original', deed.original, deed.areaOriginal), locate('translation', deed.translation, deed.areaTranslation)]));
+        [locate('original', deed.original, deed.areaOriginal), locate('translation', deed.translation, deed.areaTranslation)], 'translation'));
     }
     if (normSurvey(deed.surveyOriginal) !== normSurvey(deed.surveyTranslation)) {
       out.push(finding('translation-survey', 'original vs translation', 'medium', 'Translation gives a different survey number',
         'The original names survey ' + deed.surveyOriginal + '; the translation says ' + deed.surveyTranslation + '. This may be a typing slip, but the mutation must follow the original.',
-        [locate('original', deed.original, deed.surveyOriginal), locate('translation', deed.translation, deed.surveyTranslation)]));
+        [locate('original', deed.original, deed.surveyOriginal), locate('translation', deed.translation, deed.surveyTranslation)], 'translation'));
     }
     return out;
   }
@@ -479,10 +540,9 @@
       var death = ctx.civilDeaths.filter(function (r) { return r.name === s; })[0];
       if (death && death.died < deed.date) {
         var years = parseInt(deed.date.slice(0, 4), 10) - parseInt(death.died.slice(0, 4), 10);
-        var nameInDeed = o.indexOf(s) !== -1 ? s : s.replace('Jose', 'José');
-        findings.push(finding('civil', 'civil death records', 'high', s + ' signed ' + years + ' years after his recorded death',
-          death.record + ' records the death of ' + s + ' at ' + death.place + ' on ' + death.died + '. The deed has him appearing before the notary on ' + deed.date + '.',
-          [locate('original', o, nameInDeed), { doc: 'civil', quote: death.record + ', died ' + death.died, start: -1, end: -1 }]));
+        findings.push(finding('civil', 'civil death records', 'high', s + ' signed ' + years + ' years after a recorded death in that name',
+          death.record + ' records the death of ' + s + ' at ' + death.place + ' on ' + death.died + '. The deed has someone of that name appearing before the notary on ' + deed.date + '.',
+          [locateName('original', o, s), { doc: 'civil', quote: death.record + ', died ' + death.died, start: -1, end: -1 }]));
       }
     });
 
@@ -579,7 +639,7 @@
     verifyInclusionProof: function (data, i, size, proofHex, rootHex) { return verifyInclusionProof(leafHash(data), i, size, proofHex.map(fromHex), fromHex(rootHex)); },
     consistencyProof: function (datas, m, n) { var h = datas.map(function (d) { return leafHash(d); }); return consistencyProof(h, m, n).map(hex); },
     verifyConsistencyProof: function (m, n, r1, r2, proofHex) { return verifyConsistencyProof(m, n, fromHex(r1), fromHex(r2), proofHex.map(fromHex)); },
-    RULES: RULES,
+    RULES: RULES, SOURCES: SOURCES,
     anachronisms: anachronisms,
     matchNotices: matchNotices, alertMessage: alertMessage, alertLangs: ALERT_LANGS,
     context: context,
