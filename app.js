@@ -177,10 +177,10 @@
       section('Findings', r.findings.length ? 'Select a finding to mark its words in the deed.' : 'No problems found. The deed matches the index, its page matches its first seal, and its dates, money and names fit the period.', [
         h('ol', { class: 'findings' }, r.findings.map(function (f) {
           return h('li', { class: 'finding sev-' + f.severity + (activeFinding === f.id ? ' active' : ''), 'data-tour': 'finding-' + f.id }, [
-            h('button', { type: 'button', class: 'ftitle', 'aria-pressed': activeFinding === f.id ? 'true' : 'false', onclick: function () { activeFinding = activeFinding === f.id ? null : f.id; render(); }, text: f.title }),
+            h('button', { type: 'button', class: 'ftitle', 'data-key': 'find-' + f.id, 'aria-pressed': activeFinding === f.id ? 'true' : 'false', onclick: function () { activeFinding = activeFinding === f.id ? null : f.id; render(); }, text: f.title }),
             h('p', { class: 'fmeta', text: f.check + ' · ' + f.severity }),
             h('p', { text: f.explanation }),
-            basis(f.basis),
+            basis(f),
             h('ul', { class: 'ev' }, f.evidence.map(function (e) { return h('li', null, [h('span', { class: 'evdoc', text: e.doc }), ' ', h('q', { text: e.quote })]); }))
           ]);
         })),
@@ -190,10 +190,11 @@
   }
 
   // Why a rule can be trusted, and what else could explain the match.
-  function basis(b) {
+  function basis(f) {
+    var b = f.basis;
     if (!b) return null;
-    return h('details', { class: 'basis' }, [
-      h('summary', { text: 'Source and exceptions' }),
+    return h('details', { class: 'basis', 'data-key': 'basis-' + f.id }, [
+      h('summary', null, ['Source and exceptions', h('span', { class: 'vh', text: ': ' + f.title })]),
       h('p', { text: 'Confidence in this check: ' + b.confidence + '.' + (b.date ? ' Key date: ' + b.date + '.' : '') }),
       h('p', { text: 'Could also be explained by: ' + b.exceptions }),
       b.source ? h('p', null, h('a', { href: b.source, target: '_blank', rel: 'noopener noreferrer', text: 'Open the source' })) : null
@@ -202,7 +203,7 @@
 
   // ---------- Desk ----------
   function desk_() {
-    var sel = h('select', { id: 'officer', onchange: function (e) { actingOfficer = e.target.value; render(); } }, D.officers.map(function (o) {
+    var sel = h('select', { id: 'officer', 'data-key': 'officer', onchange: function (e) { actingOfficer = e.target.value; render(); } }, D.officers.map(function (o) {
       return h('option', { value: o.id, selected: o.id === actingOfficer ? true : null, text: o.name + ', ' + o.role });
     }));
     var msg = h('p', { class: 'status', role: 'status', 'aria-live': 'polite' });
@@ -234,7 +235,7 @@
         desk.log.length ? h('div', { 'data-tour': 'audit' }, [h('h3', { text: 'Audit trail' }), h('ul', { class: 'plain log' }, desk.log.map(function (l) {
           return h('li', { text: l.at.replace('T', ' ').slice(0, 19) + ' · ' + l.mutationNo + ' · ' + l.action.replace('-', ' ') + ' · ' + officerName(l.officer) });
         }))]) : null,
-        next('#/ledger', 'See how the swapped page was caught')
+        next('#/ledger', 'See how the changed page was caught')
       ])
     ];
   }
@@ -249,7 +250,7 @@
       return h('div', { class: 'proof ' + (ok ? 'ok' : 'bad'), 'data-tour': ok ? 'ledger-genuine' : 'ledger-forged' }, [
         h('h3', { text: title }),
         h('p', { text: ok ? 'Sealed on ' + r.sealedOn + '. Inclusion proof of ' + r.proof.length + ' hashes checks out against today\'s signed head.' :
-          'Livro 77 was sealed on ' + r.bookDigitisedOn + '. This page matches only a seal from ' + r.sealedOn + '. The ' + r.earlierSeal.day + ' seal of folio 33 has a different fingerprint, so the sheet was swapped after sealing.' }),
+          'Livro 77 was sealed on ' + r.bookDigitisedOn + '. This page matches only a seal from ' + r.sealedOn + '. The ' + r.earlierSeal.day + ' seal of folio 33 has a different fingerprint, so the page image changed after it was sealed.' }),
         h('p', { class: 'mono', text: 'page fingerprint ' + short(r.pageHash) + (r.earlierSeal ? '   ·   2019 seal ' + short(r.earlierSeal.pageHash) : '') })
       ]);
     }
@@ -317,8 +318,16 @@
     var p = parse();
     var view = routes.hasOwnProperty(p.route) ? routes[p.route] : notFound;
     if (p.route !== 'verify' && p.route !== lastRoute) activeFinding = null;
+    // Drawing again must not close an open panel or lose the reader's place.
+    var same = p.route === lastRoute, focused = same && document.activeElement ? document.activeElement.getAttribute('data-key') : null;
+    var open = same ? Array.prototype.map.call(main.querySelectorAll('details[open][data-key]'), function (d) { return d.getAttribute('data-key'); }) : [];
     var nodes = view(p.params);
     main.replaceChildren.apply(main, nodes);
+    main.querySelectorAll('[data-key]').forEach(function (el) {
+      var k = el.getAttribute('data-key');
+      if (open.indexOf(k) !== -1) el.open = true;
+      if (focused && k === focused) el.focus({ preventScroll: true });
+    });
     document.querySelectorAll('nav a').forEach(function (a) {
       if (a.getAttribute('href') === '#/' + p.route) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
