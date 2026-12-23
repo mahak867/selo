@@ -1,0 +1,139 @@
+# The held-out benchmark
+
+How often does Selo flag a deed that does not fit its date, how often does it trouble a genuine one, and how
+often does it misread the page? This file fixes what every number means. It was committed before the real
+rules were run on any of these deeds.
+
+Everything here is synthetic. The people, holdings, prices and book numbers are invented; the villages and
+offices are real places. No page is a copy of a real deed, and each picture says so in its file name and
+metadata.
+
+## Why it is separate
+
+`bench/deeds.js` is the development set: the rules were tuned on it, so its scores prove nothing. The deeds in
+`bench/heldout/` were written apart from it, by an AI agent that had not opened the rules, their sources, the
+development deeds or the tests. It worked from its own research into what changed in Goa and when, and did not run
+the real rules on these deeds.
+
+The list of planted errors, with the date of each change and the sources opened, is in
+`bench/heldout/facts.js`. **Do not read it, or the by-kind table, while the rules can still change.** Once
+someone tunes the rules to this set it becomes a second development set, and a new one is needed.
+
+## The deeds
+
+| Group | Text | Also as pictures | What it is |
+|---|---|---|---|
+| Genuine, plain | 160 | 72 | Ordinary deeds, 1930 to 1970 |
+| Genuine, looks wrong | 176 | 88 | 22 unusual but correct details, 8 deeds each |
+| One clear error | 234 | 117 | 39 kinds of period error, 6 deeds each |
+| Several errors | 36 | 15 | Two or three clear errors in one deed |
+| Weak error | 54 | 18 | 6 kinds the author considers weak or disputed |
+| Careful forgery | 60 | 20 | Forged, with no period error at all |
+| **Total** | **720** | **330** | |
+
+- Six acts: sale, gift, partition, exchange, perpetual lease and quittance. Openings, order, abbreviations,
+  spelling, witnesses, proxies, boundaries, money and layout vary.
+- About a third of the clear errors sit within three years of the change, where they are hardest to see.
+- Ordinary genuine deeds also name courts, laws, licences and relatives abroad, correctly for their date, so a
+  mention alone gives nothing away.
+- Every deed with a planted error has a **genuine twin**: the same names, land and wording with that one detail
+  put right. Twins are used only to find out why a deed was flagged. They are not counted as genuine deeds.
+- Each picture has one of four levels of wear, dealt evenly within the genuine and within the forged pages:
+  **clean** (a flatbed scan), **aged** (yellowed, folded, fading ribbon), **worn** (damp rings, deep folds, faint
+  ink, print showing through, sometimes a torn corner or a hard photocopy) and **phone** (tilted, curled, shaded,
+  often compressed twice).
+
+## Two parts, never mixed
+
+- **Text**: the deed's exact words go through Selo's own field reader and rules. This measures the rules.
+- **Pictures**: the page goes through the real OCR, then the same rules. This measures what a user would get.
+  The same 330 deeds are also scored as text, so the loss from reading can be told apart from the loss from the rules.
+
+## What each word means
+
+Selo gives one of four verdicts: Hold, Review, Proceed (nothing found) or Unread (could not judge).
+
+| Term | Definition |
+|---|---|
+| Flagged | Verdict Hold or Review. |
+| Clear error | A deed from the groups "one clear error" and "several errors". |
+| **Recall** | Clear-error deeds that were flagged, out of all clear-error deeds. **Unread counts as missed.** |
+| Flagged for the right reason | Flagged, and at least one finding has an id that appears more often on the forged deed than on its genuine twin, both read as text. On pictures the same ids are used, so a finding caused only by a misreading does not count. |
+| **Precision** | Flagged deeds with a planted error (clear or weak), out of those plus all flagged genuine deeds. Careful forgeries are left out of both, since a flag on one is luck. |
+| **False alarm, Hold** | A genuine deed given Hold, out of all genuine deeds. The worst error Selo can make. |
+| **False alarm, Review** | A genuine deed given Review, out of all genuine deeds. Reported apart from Hold and never added in silently. |
+| **Could not judge** | Verdict Unread. On a genuine deed it is not a false alarm; on a forged deed it is a miss. Shown separately for both. |
+| Weak errors | Reported on their own line. They count in precision and not in recall. |
+| Careful forgeries | Reported on their own line. No period rule can catch them, so they are **misses**, and they count in "all forgeries of every sort". |
+| Several errors | Flagged once is caught. Whether each error was found is not measured. |
+
+Precision depends on how many forged deeds are in the pile, and this pile has far more than an office would
+see. The table therefore also works out precision for a pile where 1 deed in 20, 100 or 1000 has a clear error:
+`recall x rate / (recall x rate + false alarms x (1 - rate))`, with Hold and Review together.
+
+The 176 "looks wrong" deeds are deliberately over-represented, so the combined false-alarm rate should be worse
+than on ordinary deeds. Plain and unusual deeds are shown apart.
+
+### Reading a field
+
+For date, office, book, folio, area and survey number, when the deed states one:
+
+- **Right**: marked sure, and correct. Office is correct if it contains the name of the comarca or its town. Area
+  is correct if it is any area the deed states. A survey number counts only where the deed gives a survey or
+  plan number, not a tax roll number.
+- **Wrong while marked sure**: marked sure, and not correct. This is the harmful one.
+- **Not sure**: missing, or not marked sure, whether or not the guess was right.
+- **Sure of a value the deed does not state** is counted apart.
+
+For the parties: each principal party (not witnesses or neighbours) is **right** if a sure name equals theirs,
+ignoring accents, capitals and "Dona". Sure names that belong to nobody in the deed are counted as a share of
+all sure names.
+
+### Intervals
+
+Every share is printed as a count, a percentage and a 95% Wilson interval. With 3 pictures or 6 texts of a kind,
+the by-kind rows are only a guide to where to look; quote the totals. The intervals cover chance in drawing
+these deeds, not the difference between synthetic and real ones.
+
+## Running it
+
+```
+npm run bench                      the real run: everything, about 35 to 45 minutes with 6 jobs
+npm run bench -- --jobs 3          gentler on the computer; stop and start again freely
+npm run bench -- --text-only       rules on exact text only, under a minute. Not a result.
+npm run bench -- --quick           for CI: a small text set from a different seed, totals only. Not a result.
+```
+
+A run may be stopped at any time and started again; finished pages are kept in `bench/heldout/.work`.
+
+A real result is written to `bench/heldout/results/heldout.json` with a readable `heldout.md` beside it. That
+happens only if all of these hold: the real rules and the real OCR, the fixed seed and the full set, every page
+read, and no uncommitted change to a tracked file. Anything else is written to `bench/heldout/.work` as
+`NOT-A-RESULT-...`, starts with a warning, and keeps its numbers under `trialScores` instead of `scores`.
+
+Each real run adds a line to `bench/heldout/results/history.jsonl` with the commit and a fingerprint of the
+rules, and the table says how many real runs came before it. If the rules change after the first one, say so
+next to the number, or build a new set.
+
+## What this cannot show
+
+- These are invented deeds. Real ones have handwriting, stamps over text, marginal notes and wording this
+  generator does not have. We found no 1930 to 1970 Goan deed published online to compare with.
+- The errors come from one person's research. The mix is ours, not a record of how real forgeries are made.
+- The deeds were written by an AI agent. It worked apart from the rules, but may share blind spots with other AI
+  help used on them.
+- The Portuguese has not been checked by a native speaker or a notary.
+- A period error means "does not fit its date". It does not prove a forgery, and a careful forgery has none.
+- Selo may also compare a deed with its demo archive. The book and folio numbers here are invented, so a finding
+  from that comparison on a genuine deed counts as a false alarm; the table lists the findings behind them.
+
+## Style sources
+
+Read for the form and content of a notarial deed. No passage was copied.
+
+- [Código do Notariado](https://www.poderjudicial.pr/Documentos/EvaluacionFuncionNotarial/Republica-Portuguesa-Codigo-DO-NOTARIADO.pdf), articles 40 to 63, on what a deed must contain
+- [A 1720 deed of sale, transcribed in Fragmenta Historica 8](https://ceh.fcsh.unl.pt/pdf/rev/2020/52_FH8-Miguel%20Portela-5.pdf)
+- [A 1979 notarial certificate](https://vlex.pt/vid/31854148)
+- [A guide to Goan escrituras](https://1acre.in/guides/goa/escrituras-publicas-goa)
+
+The sources for each dated fact are listed in `bench/heldout/facts.js`.
