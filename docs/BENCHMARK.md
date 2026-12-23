@@ -98,13 +98,15 @@ these deeds, not the difference between synthetic and real ones.
 ## Running it
 
 ```
-npm run bench                      the real run: everything, about 35 to 45 minutes with 6 jobs
+npm run bench                      the real run: everything, 30 to 80 minutes with 6 jobs
 npm run bench -- --jobs 3          gentler on the computer; stop and start again freely
 npm run bench -- --text-only       rules on exact text only, under a minute. Not a result.
 npm run bench -- --quick           for CI: a small text set from a different seed, totals only. Not a result.
 ```
 
-A run may be stopped at any time and started again; finished pages are kept in `bench/heldout/.work`.
+A run may be stopped at any time and started again; finished pages are kept in `bench/heldout/.work`. At 30
+processor-seconds a page the 330 pictures take about 30 minutes with 6 jobs. The one page timed here took 89 on a
+busy computer, which would make it about 80. The run prints the time left as it goes.
 
 A real result is written to `bench/heldout/results/heldout.json` with a readable `heldout.md` beside it. That
 happens only if all of these hold: the real rules and the real OCR, rules identical to those frozen at commit
@@ -118,6 +120,14 @@ table says how many came before it. Commit that file with the result. To measure
 
 `node --test test/bench.test.js` checks the generator and the arithmetic without touching the rules. It also pins the
 fingerprint of the deeds, so nobody can change the set without a test failing.
+
+## Seen before the first real run
+
+The runner was tried with a made-up checker on 720 trial deeds from another seed, and on five trial pages. With
+exact text, Selo's field reader (as frozen) found no date, book number or folio in any trial deed, and it found none
+in the first five pages read by OCR either. It did return other fields, and a book number for a simpler phrase, so
+the runner is not the cause. The held-out deeds were already fixed by then and were not changed because of it. If
+the reader is changed after this, say so next to the result.
 
 ## What this cannot show
 
