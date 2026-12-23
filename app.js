@@ -240,7 +240,7 @@
   async function readPage(getBlob, sample) {
     var mine = scan = { phase: 'reading', sample: sample, confirmed: {}, again: function () { readPage(getBlob, sample); } };
     activeMark = null;
-    say('Reading the page. This usually takes about ten seconds.');
+    say('Reading the page. This can take up to half a minute.');
     render();
     try {
       var page = await toPage(await getBlob());
@@ -298,10 +298,15 @@
   }
 
   function pageView(s) {
-    var marks = [];
+    var marks = [], tags = [];
     function add(key, label, cls, boxes) {
       lineBoxes(boxes).forEach(function (b, i) {
-        var m = h('div', { class: 'box ' + cls + (activeMark === key ? ' on' : ''), onclick: function () { pickMark(key); } }, label && i === 0 ? h('span', { text: label }) : null);
+        var m = h('div', { class: 'box ' + cls + (activeMark === key ? ' on' : ''), onclick: function () { pickMark(key); } });
+        if (label && i === 0) {
+          var tag = h('div', { class: 'spot ' + cls + (activeMark === key ? ' on' : ''), text: label, onclick: function () { pickMark(key); } });
+          tag.at = (b[1] + b[3]) / 2 / s.read.height;
+          tags.push(tag);
+        }
         var pad = 5, w = s.read.width, t = s.read.height;
         m.style.left = 100 * (b[0] - pad) / w + '%'; m.style.top = 100 * (b[1] - pad) / t + '%';
         m.style.width = 100 * (b[2] - b[0] + 2 * pad) / w + '%'; m.style.height = 100 * (b[3] - b[1] + 2 * pad) / t + '%';
@@ -310,10 +315,24 @@
     }
     if (s.phase === 'done') {
       FIELDS.forEach(function (f) { var v = s.read[f[0]]; if (v && !v.sure && s.confirmed[f[0]] === undefined) add('field-' + f[0], null, 'doubt', v.boxes); });
-      s.result.findings.forEach(function (f, i) { add(f.id + i, String(i + 1), 'sev-' + f.severity, f.evidence[0].boxes || []); });
+      // Strongest last, so a shared box takes its colour.
+      s.result.findings.map(function (f, i) { return [f, i]; }).reverse().forEach(function (x) { add(x[0].id + x[1], String(x[1] + 1), 'sev-' + x[0].severity, x[0].evidence[0].boxes || []); });
     }
     if (s.canvas) { s.canvas.setAttribute('role', 'img'); s.canvas.setAttribute('aria-label', 'The scanned page'); }
-    return h('div', { class: 'page' + (s.phase === 'reading' ? ' reading' : '') }, [s.canvas || h('div', { class: 'blank' }), h('div', { class: 'marks', 'aria-hidden': 'true' }, marks)]);
+    return h('div', { class: 'sheet' + (tags.length ? ' numbered' : '') }, [
+      h('div', { class: 'gutter', 'aria-hidden': 'true' }, tags),
+      h('div', { class: 'page' + (s.phase === 'reading' ? ' reading' : '') }, [s.canvas || h('div', { class: 'blank' }), h('div', { class: 'marks', 'aria-hidden': 'true' }, marks)])
+    ]);
+  }
+  // Numbers sit beside the page, level with their line, and are moved down when two would touch.
+  function placeTags() {
+    var g = main.querySelector('.gutter'), next = 0;
+    if (!g) return;
+    Array.prototype.slice.call(g.children).sort(function (a, b) { return a.at - b.at || a.textContent - b.textContent; }).forEach(function (t) {
+      var top = Math.max(next, t.at * g.offsetHeight - t.offsetHeight / 2);
+      t.style.top = top + 'px';
+      next = top + t.offsetHeight + 2;
+    });
   }
 
   function fieldRow(s, key, label) {
@@ -366,7 +385,7 @@
       } });
     }
     var body = null;
-    if (busy) body = h('div', { class: 'scan' }, [pageView(s), h('div', null, h('p', { class: 'lede', text: 'Reading the page more than once and comparing the results. This usually takes about ten seconds.' }))]);
+    if (busy) body = h('div', { class: 'scan' }, [pageView(s), h('div', null, h('p', { class: 'lede', text: 'Reading the page four times and comparing the results. This can take up to half a minute.' }))]);
     else if (s.phase === 'error') body = h('div', { class: 'proof bad' }, [h('h3', { text: 'That page was not read' }), h('p', { text: s.error }), h('button', { type: 'button', class: 'btn small', onclick: s.again, text: 'Try again' })]);
     else if (s.phase === 'done') body = h('div', { class: 'scan' }, [pageView(s), h('div', null, scanResult(s))]);
     return [
@@ -513,6 +532,7 @@
     var open = same ? Array.prototype.map.call(main.querySelectorAll('details[open][data-key]'), function (d) { return d.getAttribute('data-key'); }) : [];
     var nodes = view(p.params);
     main.replaceChildren.apply(main, nodes);
+    placeTags();
     main.querySelectorAll('[data-key]').forEach(function (el) {
       var k = el.getAttribute('data-key');
       if (open.indexOf(k) !== -1) el.open = true;
@@ -525,6 +545,7 @@
     lastRoute = p.route;
   }
 
+  window.addEventListener('resize', placeTags);
   window.addEventListener('hashchange', function () { if (parse().route === 'verify') activeFinding = null; render(); });
   render();
 })();
