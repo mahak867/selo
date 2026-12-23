@@ -168,6 +168,7 @@
     return [
       section('Verify: reading the deed like an expert', 'Selo checks the Portuguese original and its certified translation. Each finding points to the words it is about.', [
         picker,
+        h('p', null, h('a', { href: '#/scan', text: 'Read a deed from a scan instead' })),
         h('div', { class: 'verdict', 'data-tour': 'verdict' }, [badge(r.verdict), h('span', { text: ' Risk ' + r.risk + ' of 100 · ' + r.findings.length + ' finding' + (r.findings.length === 1 ? '' : 's') + ' · ' + deed.office.replace('Cartorio', 'Cartório') + ', Livro ' + deed.livro + ', folha ' + deed.folio })]),
         h('div', { class: 'docs' }, [
           h('article', { class: 'doc' }, [h('h3', { text: 'Portuguese original' }), h('p', { lang: 'pt' }, highlighted(deed.original, 'original', r.findings))]),
@@ -187,6 +188,214 @@
         r.verdict === 'Hold' ? next('#/desk', 'Send to the officer\'s desk') : null
       ])
     ];
+  }
+
+  // ---------- Read a scan ----------
+  var SAMPLES = [
+    { file: 'forged-clean', label: 'Forged deed, clean page' },
+    { file: 'forged-worn', label: 'Forged deed, worn page' },
+    { file: 'forged-bad', label: 'Forged deed, badly worn' },
+    { file: 'genuine-worn', label: 'Genuine deed, worn page' }
+  ];
+  var FIELDS = [['office', 'Office'], ['livro', 'Book'], ['folio', 'Folio'], ['date', 'Date'], ['survey', 'Survey number'], ['area', 'Area']];
+  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  var PAGE_WIDTH = 1240;
+  var scan = { phase: 'idle' }, activeMark = null;
+
+  function say(text) { document.getElementById('live').textContent = text; }
+  function longDate(iso) { var p = iso.split('-'); return +p[2] + ' ' + MONTHS[p[1] - 1] + ' ' + p[0]; }
+  function shown(key, value) {
+    if (key === 'date') return longDate(value);
+    if (key === 'area') return value.toLocaleString('en-IN') + ' m²';
+    if (key === 'office') return value.replace(/^cartorio notarial/, 'Cartório Notarial').replace(/(^|\s)(d[aeo]s?)\s(\S)/, function (m, a, b, c) { return a + b + ' ' + c.toUpperCase(); });
+    return String(value);
+  }
+
+  // Draw the picture upright and no wider than the reader needs, so a phone photo uploads quickly.
+  async function toPage(blob) {
+    var bmp;
+    try { bmp = await createImageBitmap(blob, { imageOrientation: 'from-image' }); }
+    catch (e) { throw new Error('Selo could not open that file. Use a JPEG, PNG or WebP picture.'); }
+    var canvas = document.createElement('canvas');
+    canvas.width = Math.min(PAGE_WIDTH, bmp.width);
+    canvas.height = Math.round(bmp.height * canvas.width / bmp.width);
+    canvas.getContext('2d').drawImage(bmp, 0, 0, canvas.width, canvas.height);
+    var small = /^image\/(jpeg|png|webp)$/.test(blob.type) && bmp.width <= PAGE_WIDTH && blob.size < 1.5e6;
+    return { canvas: canvas, send: small ? blob : await new Promise(function (done) { canvas.toBlob(done, 'image/jpeg', 0.92); }) };
+  }
+
+  async function ask(blob) {
+    var stop = new AbortController(), timer = setTimeout(function () { stop.abort(); }, 60000);
+    try {
+      var res = await fetch('/api/read', { method: 'POST', headers: { 'Content-Type': blob.type }, body: blob, signal: stop.signal });
+      var body = await res.json().catch(function () { return {}; });
+      if (!res.ok || !body.read) { var err = new Error(body.error || 'The reading service did not answer.'); err.final = res.status === 422 || res.status === 413; throw err; }
+      return body.read;
+    } catch (e) {
+      if (e.name === 'AbortError' || e instanceof TypeError) throw new Error('The reading service did not answer.');
+      throw e;
+    } finally { clearTimeout(timer); }
+  }
+
+  async function readPage(getBlob, sample) {
+    var mine = scan = { phase: 'reading', sample: sample, confirmed: {}, again: function () { readPage(getBlob, sample); } };
+    activeMark = null;
+    say('Reading the page. This can take up to half a minute.');
+    render();
+    try {
+      var page = await toPage(await getBlob());
+      if (scan !== mine) return;
+      mine.canvas = page.canvas;
+      render();
+      try { mine.read = await ask(page.send); }
+      catch (e) {
+        if (!sample || e.final) throw e;
+        // Only the built-in samples have a stored reading, and it is always labelled as one.
+        var kept = await fetch('samples/recorded.json').then(function (r) { return r.json(); }).catch(function () { return null; });
+        if (!kept || !kept.reads[sample]) throw e;
+        mine.read = kept.reads[sample]; mine.recordedOn = kept.recordedOn;
+      }
+      if (scan !== mine) return;
+      judge(mine);
+    } catch (e) {
+      if (scan !== mine) return;
+      mine.phase = 'error'; mine.error = e instanceof TypeError ? 'Selo could not reach the server. Check your connection.' : e.message;
+      say(mine.error);
+    }
+    render();
+  }
+
+  // The same rules run on the server and here, so a person's correction can be applied at once.
+  function judge(s) {
+    s.result = S.checkScan(s.read, ctx, s.confirmed);
+    s.phase = 'done';
+    say(SCAN_VERDICT[s.result.verdict][0] + '. ' + s.result.findings.length + ' findings.');
+  }
+
+  var SCAN_VERDICT = {
+    Hold: ['Hold', 'At least one strong finding. An officer should look before this deed is relied on.'],
+    Review: ['Review', 'Something does not fit. Each point may have an innocent explanation.'],
+    Unread: ['Could not judge', 'Selo did not read enough of this page to say anything about it. Check the marked words, or try a sharper scan.'],
+    Proceed: ['Nothing found', 'No problem in the checks Selo could run on this page. That does not prove the deed is genuine.']
+  };
+
+  // One box for each line of a finding's words.
+  function lineBoxes(boxes) {
+    var out = [];
+    boxes.forEach(function (b) {
+      var last = out[out.length - 1];
+      if (last && b[0] >= last[0] && Math.min(b[3], last[3]) - Math.max(b[1], last[1]) > (b[3] - b[1]) / 2) { last[2] = Math.max(last[2], b[2]); last[1] = Math.min(last[1], b[1]); last[3] = Math.max(last[3], b[3]); }
+      else out.push(b.slice());
+    });
+    return out;
+  }
+
+  function pickMark(key) {
+    activeMark = activeMark === key ? null : key;
+    render();
+    var el = activeMark && document.querySelector('.box.on');
+    if (el) el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }
+
+  function pageView(s) {
+    var marks = [], tags = [];
+    function add(key, label, cls, boxes) {
+      lineBoxes(boxes).forEach(function (b, i) {
+        var m = h('div', { class: 'box ' + cls + (activeMark === key ? ' on' : ''), onclick: function () { pickMark(key); } });
+        if (label && i === 0) {
+          var tag = h('div', { class: 'spot ' + cls + (activeMark === key ? ' on' : ''), text: label, onclick: function () { pickMark(key); } });
+          tag.at = (b[1] + b[3]) / 2 / s.read.height;
+          tags.push(tag);
+        }
+        var pad = 5, w = s.read.width, t = s.read.height;
+        m.style.left = 100 * (b[0] - pad) / w + '%'; m.style.top = 100 * (b[1] - pad) / t + '%';
+        m.style.width = 100 * (b[2] - b[0] + 2 * pad) / w + '%'; m.style.height = 100 * (b[3] - b[1] + 2 * pad) / t + '%';
+        marks.push(m);
+      });
+    }
+    if (s.phase === 'done') {
+      FIELDS.forEach(function (f) { var v = s.read[f[0]]; if (v && !v.sure && s.confirmed[f[0]] === undefined) add('field-' + f[0], null, 'doubt', v.boxes); });
+      // Strongest last, so a shared box takes its colour.
+      s.result.findings.map(function (f, i) { return [f, i]; }).reverse().forEach(function (x) { add(x[0].id + x[1], String(x[1] + 1), 'sev-' + x[0].severity, x[0].evidence[0].boxes || []); });
+    }
+    if (s.canvas) { s.canvas.setAttribute('role', 'img'); s.canvas.setAttribute('aria-label', 'The scanned page'); }
+    return h('div', { class: 'sheet' + (tags.length ? ' numbered' : '') }, [
+      h('div', { class: 'gutter', 'aria-hidden': 'true' }, tags),
+      h('div', { class: 'page' + (s.phase === 'reading' ? ' reading' : '') }, [s.canvas || h('div', { class: 'blank' }), h('div', { class: 'marks', 'aria-hidden': 'true' }, marks)])
+    ]);
+  }
+  // Numbers sit beside the page, level with their line, and are moved down when two would touch.
+  function placeTags() {
+    var g = main.querySelector('.gutter'), next = 0;
+    if (!g) return;
+    Array.prototype.slice.call(g.children).sort(function (a, b) { return a.at - b.at || a.textContent - b.textContent; }).forEach(function (t) {
+      var top = Math.max(next, t.at * g.offsetHeight - t.offsetHeight / 2);
+      t.style.top = top + 'px';
+      next = top + t.offsetHeight + 2;
+    });
+  }
+
+  function fieldRow(s, key, label) {
+    var f = s.read[key], own = s.confirmed[key];
+    var state = own !== undefined ? 'checked by you' : !f || f.value === null ? 'not read' : f.sure ? 'read clearly' : 'not sure';
+    var value = own !== undefined ? own : f ? f.value : null;
+    var asks = { date: 'date', livro: 'number', folio: 'number' }[key];
+    var form = null;
+    if (asks && (state === 'not sure' || state === 'not read')) {
+      var input = h('input', { id: 'fix-' + key, type: asks, required: true, min: asks === 'number' ? '1' : null, value: value });
+      form = h('form', { class: 'fix', onsubmit: function (e) { e.preventDefault(); s.confirmed[key] = asks === 'number' ? +input.value : input.value; judge(s); render(); } }, [
+        h('label', { for: 'fix-' + key, text: 'Check it on the page' }), input, h('button', { class: 'btn small', type: 'submit', 'data-key': 'fix-' + key, text: 'Confirm' }),
+        f ? h('button', { class: 'btn small ghost', type: 'button', 'data-key': 'show-' + key, onclick: function () { pickMark('field-' + key); }, text: 'Show me' }) : null
+      ]);
+    }
+    return h('div', { class: 'row' }, [h('dt', { text: label }), h('dd', null, [h('span', { class: 'val', text: value === null ? '–' : shown(key, value) }), h('span', { class: 'state' + (/^not/.test(state) ? ' doubt' : ''), text: state }), form])]);
+  }
+
+  function scanResult(s) {
+    var r = s.result, v = SCAN_VERDICT[r.verdict];
+    return [
+      s.recordedOn ? h('p', { class: 'recorded', text: 'Recorded run. The reading service did not answer, so this is what it returned for this sample on ' + longDate(s.recordedOn) + '.' }) : null,
+      h('div', { class: 'verdict' }, [h('span', { class: 'badge v-' + r.verdict.toLowerCase(), text: v[0] }), h('span', { text: v[1] })]),
+      r.findings.length ? h('h3', { text: 'Findings' }) : null,
+      h('ol', { class: 'findings' }, r.findings.map(function (f, i) {
+        var key = f.id + i;
+        return h('li', { class: 'finding sev-' + f.severity + (activeMark === key ? ' active' : '') }, [
+          h('button', { type: 'button', class: 'ftitle', 'data-key': 'mark-' + key, 'aria-pressed': activeMark === key ? 'true' : 'false', onclick: function () { pickMark(key); }, text: (i + 1) + '. ' + f.title }),
+          h('p', { text: f.explanation }),
+          basis(f),
+          h('ul', { class: 'ev' }, f.evidence.map(function (e) { return h('li', null, [h('span', { class: 'evdoc', text: e.doc }), ' ', h('q', { text: e.quote })]); }))
+        ]);
+      })),
+      h('h3', { text: 'What Selo read' }),
+      h('dl', { class: 'read' }, FIELDS.map(function (f) { return fieldRow(s, f[0], f[1]); }).concat(h('div', { class: 'row' }, [
+        h('dt', { text: 'Names' }), h('dd', null, s.read.people.length ? s.read.people.map(function (p) { return h('div', null, [h('span', { class: 'val', text: p.value }), h('span', { class: 'state' + (p.sure ? '' : ' doubt'), text: p.sure ? 'read clearly' : 'not sure' })]); }) : h('span', { class: 'state doubt', text: 'not read' }))
+      ]))),
+      r.unread.length || r.skipped.length ? h('h3', { text: 'What Selo could not check' }) : null,
+      h('ul', { class: 'plain' }, r.unread.map(function (u) { return h('li', { text: u.title + ': possible, but the words were too faint to rely on.' }); })
+        .concat(r.skipped.map(function (k) { return h('li', { text: k.check + ': ' + k.why + '.' }); })))
+    ];
+  }
+
+  function scanView() {
+    var s = scan, busy = s.phase === 'reading';
+    var file = h('input', { id: 'scan-file', type: 'file', accept: 'image/jpeg,image/png,image/webp', disabled: busy, onchange: function (e) { var f = e.target.files[0]; if (f) readPage(function () { return Promise.resolve(f); }); } });
+    function sampleButton(x) {
+      return h('button', { type: 'button', class: 'chip' + (s.sample === x.file ? ' on' : ''), disabled: busy, 'data-key': 'sample-' + x.file, 'aria-pressed': s.sample === x.file ? 'true' : 'false', text: x.label, onclick: function () {
+        readPage(function () { return fetch('samples/' + x.file + '.jpg').then(function (r) { if (!r.ok) throw new TypeError(); return r.blob(); }); }, x.file);
+      } });
+    }
+    var body = null;
+    if (busy) body = h('div', { class: 'scan' }, [pageView(s), h('div', null, h('p', { class: 'lede', text: 'Reading the page four times and comparing the results. This can take up to half a minute.' }))]);
+    else if (s.phase === 'error') body = h('div', { class: 'proof bad' }, [h('h3', { text: 'That page was not read' }), h('p', { text: s.error }), h('button', { type: 'button', class: 'btn small', onclick: s.again, text: 'Try again' })]);
+    else if (s.phase === 'done') body = h('div', { class: 'scan' }, [pageView(s), h('div', null, scanResult(s))]);
+    return [
+      section('Read a scan', 'Selo reads a typed Portuguese deed from a picture, then runs its rules on the words it read. If a word is unclear, Selo says so instead of guessing. Handwriting is not supported.', [
+        h('div', { class: 'chips', role: 'group', 'aria-label': 'Try a synthetic deed' }, SAMPLES.map(sampleButton)),
+        h('p', { class: 'field' }, [h('label', { for: 'scan-file', text: 'Or choose a picture' }), file]),
+        h('p', { class: 'note', text: 'This is a prototype, so please do not send real documents. The picture is read on Selo\'s server and is not saved. The archive index, seals and death records it is compared with are fictional.' })
+      ]),
+      body ? h('section', { class: 'card', 'aria-busy': busy ? 'true' : null }, body) : null
+    ].filter(Boolean);
   }
 
   // Why a rule can be trusted, and what else could explain the match.
@@ -303,7 +512,7 @@
 
   function notFound() { return [section('Page not found', null, [next('#/', 'Back to the start')])]; }
 
-  var routes = { '': home, 'watch': watch, 'verify': verify, 'desk': desk_, 'ledger': ledgerView, 'objection': objection };
+  var routes = { '': home, 'watch': watch, 'verify': verify, 'scan': scanView, 'desk': desk_, 'ledger': ledgerView, 'objection': objection };
 
   function parse() {
     var raw = location.hash.replace(/^#\/?/, '');
@@ -323,6 +532,7 @@
     var open = same ? Array.prototype.map.call(main.querySelectorAll('details[open][data-key]'), function (d) { return d.getAttribute('data-key'); }) : [];
     var nodes = view(p.params);
     main.replaceChildren.apply(main, nodes);
+    placeTags();
     main.querySelectorAll('[data-key]').forEach(function (el) {
       var k = el.getAttribute('data-key');
       if (open.indexOf(k) !== -1) el.open = true;
@@ -335,6 +545,7 @@
     lastRoute = p.route;
   }
 
+  window.addEventListener('resize', placeTags);
   window.addEventListener('hashchange', function () { if (parse().route === 'verify') activeFinding = null; render(); });
   render();
 })();

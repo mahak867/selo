@@ -559,6 +559,37 @@
 
   var WEIGHT = { high: 40, medium: 15, low: 5 };
 
+  function indexMismatch(deed, idx, cite) {
+    return finding('index', 'archive index', 'high', 'Book index lists a different deed at this folio',
+      'The index of Livro ' + deed.livro + ', folha ' + deed.folio + ' records an ' + idx.kind + ' between ' + idx.parties.join(' and ') + ' dated ' + idx.date +
+      ', not a deed ' + (deed.signers.length ? 'between ' + deed.signers.join(' and ') : 'like this one') + (deed.date ? ' dated ' + deed.date : '') + '.',
+      [cite, { doc: 'index', quote: idx.kind + ': ' + idx.parties.join(' / ') + ', ' + idx.date, start: -1, end: -1 }]);
+  }
+
+  function sealReplaced(deed, inc, cite) {
+    return finding('ledger', 'seal ledger', 'high', 'Page first appears in ' + inc.sealedOn.slice(0, 4) + ', ' + (parseInt(inc.sealedOn, 10) - parseInt(inc.bookDigitisedOn, 10)) + ' years after its book was sealed',
+      'Livro ' + deed.livro + ' was digitised and sealed on ' + inc.bookDigitisedOn + '. The page now in the archive matches only a seal made on ' + inc.sealedOn +
+      '; the ' + inc.earlierSeal.day + ' seal of this folio has a different fingerprint, so the page image changed after it was sealed.',
+      [cite, { doc: 'ledger', quote: 'sealed ' + inc.earlierSeal.day + ': ' + inc.earlierSeal.pageHash.slice(0, 16) + '…  now: ' + inc.pageHash.slice(0, 16) + '…', start: -1, end: -1 }]);
+  }
+
+  function civilFinding(name, date, ctx, where) {
+    var death = ctx.civilDeaths.filter(function (r) { return sameName(r.name, name); })[0];
+    if (!death || death.died >= date) return null;
+    var years = parseInt(date.slice(0, 4), 10) - parseInt(death.died.slice(0, 4), 10);
+    return finding('civil', 'civil death records', 'medium', name + ' signed ' + years + ' years after a recorded death in that name',
+      death.record + ' records the death of ' + death.name + ' at ' + death.place + ' on ' + death.died + '. The deed has someone of that name appearing before the notary on ' + date + '.',
+      [where, { doc: 'civil', quote: death.record + ', died ' + death.died, start: -1, end: -1 }]);
+  }
+
+  function sum(findings) {
+    var has = function (sev) { return findings.some(function (f) { return f.severity === sev; }); };
+    return {
+      risk: Math.min(100, findings.reduce(function (n, f) { return n + WEIGHT[f.severity]; }, 0)),
+      verdict: has('high') ? 'Hold' : has('medium') ? 'Review' : 'Proceed'
+    };
+  }
+
   function checkDeed(deed, ctx) {
     var findings = [];
     var o = deed.original;
@@ -572,20 +603,14 @@
     } else {
       var partiesMatch = deed.signers.every(function (s) { return idx.parties.some(function (p) { return sameName(p, s); }); });
       if (!partiesMatch || idx.date !== deed.date) {
-        findings.push(finding('index', 'archive index', 'high', 'Book index lists a different deed at this folio',
-          'The index of ' + cite + ' records an ' + idx.kind + ' between ' + idx.parties.join(' and ') + ' dated ' + idx.date +
-          ', not a deed between ' + deed.signers.join(' and ') + ' dated ' + deed.date + '.',
-          [locate('original', o, cite), { doc: 'index', quote: idx.kind + ': ' + idx.parties.join(' / ') + ', ' + idx.date, start: -1, end: -1 }]));
+        findings.push(indexMismatch(deed, idx, locate('original', o, cite)));
       }
     }
 
     // 2. The page against the seal ledger
     var inc = verifyInclusion(ctx.ledger, { office: deed.office, livro: deed.livro, folio: deed.folio, content: ctx.archivePage(deed.office, deed.livro, deed.folio) });
     if (inc.verdict === 'replaced') {
-      findings.push(finding('ledger', 'seal ledger', 'high', 'Page first appears in ' + inc.sealedOn.slice(0, 4) + ', ' + (parseInt(inc.sealedOn, 10) - parseInt(inc.bookDigitisedOn, 10)) + ' years after its book was sealed',
-        'Livro ' + deed.livro + ' was digitised and sealed on ' + inc.bookDigitisedOn + '. The page now in the archive matches only a seal made on ' + inc.sealedOn +
-        '; the ' + inc.earlierSeal.day + ' seal of this folio has a different fingerprint, so the page image changed after it was sealed.',
-        [locate('original', o, cite), { doc: 'ledger', quote: 'sealed ' + inc.earlierSeal.day + ': ' + inc.earlierSeal.pageHash.slice(0, 16) + '…  now: ' + inc.pageHash.slice(0, 16) + '…', start: -1, end: -1 }]));
+      findings.push(sealReplaced(deed, inc, locate('original', o, cite)));
     } else if (inc.verdict === 'unknown') {
       findings.push(finding('ledger', 'seal ledger', 'medium', 'Page was never sealed',
         'No seal exists for this page, so it cannot be shown to predate the dispute.', [locate('original', o, cite)]));
@@ -593,22 +618,67 @@
 
     // 3. Signers against civil death records
     deed.signers.forEach(function (s) {
-      var death = ctx.civilDeaths.filter(function (r) { return sameName(r.name, s); })[0];
-      if (death && death.died < deed.date) {
-        var years = parseInt(deed.date.slice(0, 4), 10) - parseInt(death.died.slice(0, 4), 10);
-        findings.push(finding('civil', 'civil death records', 'medium', s + ' signed ' + years + ' years after a recorded death in that name',
-          death.record + ' records the death of ' + s + ' at ' + death.place + ' on ' + death.died + '. The deed has someone of that name appearing before the notary on ' + deed.date + '.',
-          [locate('original', o, s), { doc: 'civil', quote: death.record + ', died ' + death.died, start: -1, end: -1 }]));
-      }
+      var f = civilFinding(s, deed.date, ctx, locate('original', o, s));
+      if (f) findings.push(f);
     });
 
     // 4 and 5. Currency, place names and land code forms; then the translation
     findings = findings.concat(anachronisms(deed), translationChecks(deed));
 
-    var risk = Math.min(100, findings.reduce(function (sum, f) { return sum + WEIGHT[f.severity]; }, 0));
-    var verdict = findings.some(function (f) { return f.severity === 'high'; }) ? 'Hold' :
-      findings.some(function (f) { return f.severity === 'medium'; }) ? 'Review' : 'Proceed';
-    return { deedId: deed.id, findings: findings, risk: risk, verdict: verdict, inclusion: inc };
+    var s = sum(findings);
+    return { deedId: deed.id, findings: findings, risk: s.risk, verdict: s.verdict, inclusion: inc };
+  }
+
+  // ---------- Verify a scan ----------
+  // `read` is what OCR returned: the text, the place of every word and the fields, each marked sure or not.
+  // Words must be clear, and a second reading must show the same problem, before it counts as a finding.
+  // Whatever fails that is listed as unread. It never becomes a finding, and never a clean result.
+  var CLEAR = 50;
+
+  // `confirmed` holds values a person checked against the scan, such as { date: '1960-03-14' }.
+  function checkScan(read, ctx, confirmed) {
+    confirmed = confirmed || {};
+    var findings = [], unread = [], skipped = [];
+    function val(k) { return confirmed[k] !== undefined ? confirmed[k] : read[k] && read[k].sure ? read[k].value : null; }
+    function mark(start, end) {
+      var words = read.spans.filter(function (w) { return w.start < end && w.end > start; });
+      return { doc: 'scan', quote: read.text.slice(start, end), start: start, end: end, boxes: words.map(function (w) { return w.box; }), clear: words.length > 0 && words.every(function (w) { return w.confidence >= CLEAR; }) };
+    }
+    var date = val('date'), office = val('office'), livro = val('livro'), folio = val('folio');
+    var people = read.people.filter(function (p) { return p.sure; });
+
+    // The archive's index and seals, only for a book this demo holds
+    var keys = office && livro ? Object.keys(ctx.archiveIndex).filter(function (k) { var p = k.split('|'); return plain(p[0]) === plain(office) && +p[1] === livro; }) : [];
+    var key = keys.filter(function (k) { return +k.split('|')[2] === folio; })[0];
+    if (!office || !livro || !folio) skipped.push({ check: 'Archive index and seal ledger', why: 'the office, book or folio was not read clearly' });
+    else if (!key) skipped.push({ check: 'Archive index and seal ledger', why: 'the demo archive does not hold this page' });
+    else {
+      var idx = ctx.archiveIndex[key], deed = { office: key.split('|')[0], livro: livro, folio: folio, date: date, signers: people.map(function (p) { return p.value; }) };
+      var cite = mark((read.livro || read.folio || { start: 0 }).start, (read.folio || read.livro || { end: 0 }).end);
+      var known = people.some(function (p) { return idx.parties.some(function (q) { return sameName(p.value, q); }); });
+      if (date && idx.date !== date || people.length >= 2 && !known) findings.push(indexMismatch(deed, idx, cite));
+      else if (!date && people.length < 2) skipped.push({ check: 'Archive index', why: 'neither the date nor the names were read clearly' });
+      var inc = verifyInclusion(ctx.ledger, { office: deed.office, livro: livro, folio: folio, content: ctx.archivePage(deed.office, livro, folio) });
+      if (inc.verdict === 'replaced') findings.push(sealReplaced(deed, inc, cite));
+    }
+
+    if (!date) skipped.push({ check: 'Period words and death records', why: 'the date was not read clearly' });
+    else {
+      people.forEach(function (p) { var f = civilFinding(p.value, date, ctx, mark(p.start, p.end)); if (f) findings.push(f); });
+      var again = {};
+      read.others.forEach(function (t) { anachronisms({ date: date, original: t, translation: '' }).forEach(function (f) { (again[f.id] = again[f.id] || []).push(f); }); });
+      var seen = anachronisms({ date: date, original: read.text, translation: '' });
+      seen.forEach(function (f) {
+        f.evidence = f.evidence.map(function (e) { return mark(e.start, e.end); });
+        if (f.evidence[0].clear && again[f.id]) findings.push(f); else unread.push({ title: f.title, evidence: f.evidence });
+      });
+      // Two other readings agree on a problem the clearest one missed: say so, but do not count it.
+      Object.keys(again).forEach(function (id) {
+        if (again[id].length >= 2 && !seen.some(function (g) { return g.id === id; })) unread.push({ title: again[id][0].title, evidence: [] });
+      });
+    }
+    var s = sum(findings);
+    return { findings: findings, unread: unread, skipped: skipped, risk: s.risk, verdict: findings.length ? s.verdict : !date || unread.length ? 'Unread' : 'Proceed' };
   }
 
   // ---------- Desk ----------
@@ -704,6 +774,7 @@
     matchNotices: matchNotices, alertMessage: alertMessage, alertLangs: ALERT_LANGS,
     context: context,
     checkDeed: checkDeed,
+    checkScan: checkScan,
     deskQueue: deskQueue,
     createDesk: createDesk,
     buildLedger: buildLedger,
