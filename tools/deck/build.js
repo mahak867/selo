@@ -120,7 +120,7 @@ const arrow = (s, x1, y1, x2, y2, o = {}) => s.addShape(pres.ShapeType.line, { x
 // 4 Working proof -----------------------------------------------------------------------------
 {
   const s = content('Working prototype', 'It already reads a worn deed and explains the hold', 'Live test on 23 Dec 2026: about 15 seconds, all seven fields read. The deed, index, death record and seals are synthetic. Escudo and city name: Wikipedia; RBI confirms the escudo year.',
-    'Open https://selo-chi.vercel.app/?tour=1 for the guided demo. We quote no accuracy figure. A first text-only trial on unseen synthetic deeds shows the rules and reader still miss many errors, and a full measurement is part of the finale plan.');
+    'Open https://selo-chi.vercel.app/?tour=1 for the guided demo. We quote no accuracy figure. A first text-only trial on unseen synthetic deeds shows the rules and reader still miss most errors, and a full measurement is part of the finale plan.');
   const pw = 6.3, ph = pw * 889 / 1351;
   img(s, 'a_deed.png', M, 1.8, pw, ph, 'Synthetic worn deed with five numbered findings marked by the prototype');
   T(s, [{ text: 'What it could not read, it says. ', options: { bold: true } }, { text: 'Here Selo listed one more possible problem as "too faint to rely on" and did not count it.' }], { x: M + 0.32, y: 6.08, w: pw - 0.32, h: 0.6, fontSize: 14.5 });
