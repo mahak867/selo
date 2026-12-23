@@ -4,7 +4,7 @@ Written 23 Dec 2026 for team Zero Trust Issues. Every link was opened that day. 
 This file holds knowledge and order of work. It holds no code, no schema and no designs, because all of those must be made at the event.
 
 - **[NOTES]** marks a part that is only usable at the venue if the organisers allow notes. We found no rule on notes. Mahak is asking.
-  **If the answer is no:** leave this file at home, learn it before we travel, and write the plan again from memory in the first 20 minutes.
+  **If the answer is no:** leave this file at home, learn it before we travel, and write the plan again from memory in the first 20 minutes. Sections 5 and 8 happen before the event, so they still apply.
 - **[RESULT NEEDED]** marks a number that the backend, ledger or benchmark work must supply. Do not guess it.
 - Whatever the answer on notes, nobody opens the Round 1 repository at the venue.
 
@@ -14,8 +14,7 @@ This file holds knowledge and order of work. It holds no code, no schema and no 
 |---|---|---|
 | Fresh work | All code **and designs** must be made during the sprint. Public libraries, starter kits and design systems are fine. Core logic must be new. | [FAQ, Q7](https://goabuilds.com/faq) |
 | Penalty | Existing full-scale apps entered as fresh builds are disqualified. So are false commits or false authorship. | [Code of conduct](https://goabuilds.com/coc) |
-| Live checks | Confirmed: judges will look at live cloud logs or database entries during the 3-minute demo. | [Judging](https://goabuilds.com/judging) |
-| Red flags | Confirmed: fixed JSON shown as AI output, and an old repository with one bulk commit. | [Judging](https://goabuilds.com/judging) |
+| Checks | Confirmed: judges look at live logs or database entries during the demo. They mark down fixed JSON shown as AI output, and old repositories with one bulk commit. | [Judging](https://goabuilds.com/judging) |
 | Code freeze | 1:00 PM on day 2. Submit the repository, live link, **2-minute video** and track. Submit 20 minutes early. No sign-in wall on the live link. | [Timeline, stage 7](https://goabuilds.com/#timeline) |
 | Demo | 3:30 PM. **Only the top qualifying teams go on stage.** 3 minutes, then 2 minutes of questions. The microphone is cut at 3:00. | [Timeline, stage 8](https://goabuilds.com/#timeline), [Judging](https://goabuilds.com/judging) |
 
@@ -36,8 +35,7 @@ The [timeline](https://goabuilds.com/#timeline) says the rubric is shown at the 
 
 ## 1. What wins, by criterion
 
-Technical work and the demo are worth 45 to 50 points in both sets of weights. UX is worth 15 or 25, so it cannot be left to the last hour.
-What judges look at comes from [Judging](https://goabuilds.com/judging), in our words.
+Technical work and the demo are worth 45 or 50 points. UX is worth 15 or 25, so it cannot wait for the last hour. The second column restates [Judging](https://goabuilds.com/judging).
 
 | Criterion | What judges look at | What we show | Proof they can check themselves |
 |---|---|---|---|
@@ -77,22 +75,24 @@ release it, and nobody can quietly rewrite the record.*
 8. Timed witness visits. A person starts the witness by hand.
 9. Boxes drawn on the scan. Quote the words instead.
 
+We enter Open Innovation. Sponsor challenges are [optional extras](https://goabuilds.com/tracks). Take one only if it needs no new part.
+
 **Never cut:** real reading on the server, one sourced high-confidence rule, the hold row, the refused release, and "could not read".
 
-**How long each part takes to rebuild.** These are our estimates from reading the Round 1 code. Replace them with drill times.
+**Rebuild time, in person-hours.** Our estimates from reading the Round 1 code. Replace them with drill times.
 
-| Part | Person-hours | Where the time goes |
+| Part | Hours | Main risk |
 |---|---|---|
-| Reading and voting | 8 to 10 | Getting the reader and its language files to run on the free server |
-| Period and archive rules | 4 to 5 | Quotes that match real, badly read text |
-| Desk and two-officer release | 5 to 6 | Two approvals at the same moment |
-| Signed log and witness | 9 to 12 | Exact signing format and proof edge cases |
-| Screens | 8 to 12 | Phone layout and marks on the page |
-| Alert and letter | 2 to 3 | Wording |
-| Sample deeds, tests, deployment, video, submission | 8 to 11 | Left too late |
+| Reading and voting | 8 to 10 | The reader's language files on the free server |
+| Rules | 4 to 5 | Matching badly read words |
+| Desk and release | 5 to 6 | Two approvals at the same moment |
+| Signed log and witness | 9 to 12 | Exact signing format |
+| Screens | 8 to 12 | Phone layout |
+| Alert and letter | 2 to 3 | First to be cut |
+| Samples, tests, deployment, video, submission | 8 to 11 | Left too late |
 | **Total** | **44 to 59** | |
 
-Four people have about 106 person-hours at most before the freeze. After sleep, meals, mentors and joining work we expect about 50. So the cut list will be used.
+Four people have 106 person-hours at most before the freeze. After sleep, meals and joining work we expect about 50. The cut list will be used.
 
 ## 3. Hour by hour [NOTES]
 
@@ -104,38 +104,38 @@ Annika, Roshini and Kanish each take B, C or D after the January drills. Write t
 - **C, records: ________.** Database, hold and release, sealed log. C must not run the witness, because an insider must not control it.
 - **D, screens and story: ________.** Interface, phone, sample deeds, video, the demo laptop.
 
-Each role has a backup who has practised it: A and C cover each other, and so do B and D.
+Backups: A and D cover each other, and so do B and C. One of each pair is awake at all times. Nobody ever controls both the log and the witness.
 
 | Clock (hour) | A | B | C | D |
 |---|---|---|---|---|
 | 9:00 (0) | Check in with photo ID. Take seats near power. **No code yet.** | Same | Same | Same |
 | 10:30 (1.5) | Keynote. Write down the real rubric. Confirm when code may start. | Same | Same | Same |
 | Clock starts | Public repository. README says what is new and links Round 1. Empty page live. | Reader starts on the live server | Database made, first row | Page frame on a phone |
-| **13:00 (4) join** | Live page shows a database row. Lunch. | | | |
+| **13:00 (4) join** | **All:** live page shows a database row. Lunch. | | | |
 | 13:00 | Tests on every merge. Logs readable. | One page read on the live site | Save page, result and hold | Upload screen |
-| **15:00 (6) join** | Checkpoint 1 | | | |
+| **15:00 (6) join** | **All:** checkpoint 1 | | | |
 | 15:00 | Rule wording and sources | Fields and voting | Two-officer rule in the database | New sample deeds, result screen |
 | 18:00 (9) | Mentors. Show it running. Ask about the hardest open problem. | Same | Same | Same |
 | 18:30 | Witness, under A's own account | Two high-confidence rules | Sealed log and signed heads | Findings shown on the page |
-| **21:00 (12) join** | Checkpoint 2. First cut decision. | | | |
+| **21:00 (12) join** | **All:** checkpoint 2. First cut decision. | | | |
 | 21:00 | Witness against the real log | Wrong and missing readings | Log, then refused release on the live site | Phone path end to end |
 | 23:00 (14) | Works | **Sleeps to 3:30** | Works | **Sleeps to 3:30** |
-| **3:00 (18) join** | Checkpoint 3. Feature lock. A and C hand over to B and D at 3:30. | | | |
+| **3:00 (18) join** | **A and C:** checkpoint 3, feature lock. Hand over to B and D at 3:30. | | | |
 | 3:30 | **Sleeps to 8:00** | Strange uploads, reading time | **Sleeps to 8:00** | Look, type, contrast, phone |
-| **9:00 (24) join** | Checkpoint 4. Second cut decision. | | | |
+| **9:00 (24) join** | **All:** checkpoint 4. Second cut decision. | | | |
 | 9:30 | Submission text | Speed. No new rules. | Runs the accuracy check on pages B has never seen | Final polish, 60-second fallback clip |
 | 11:00 | Three full rehearsals together. Record the 2-minute video. | Same | Same | Same |
-| 12:15 (27.25) | **Last merge was 12:00. Hands off.** Check the live site on two phones. | | | |
-| 12:30 | Submit. Second person checks every link. Done by 12:40. | | | |
+| 12:00 (27) | **All:** last merge. Hands off. Check the live site on two phones. | | | |
+| 12:20 | Submits. Done by 12:40. | Checks every link signed out | | |
 | 13:00 (28) | Freeze. Speaker sleeps one hour. | Keeps the site awake | Watches the logs | Sets up the demo laptop |
 | 14:30 | Two rehearsals. Site warm. Fresh uploads made. | Same | Same | Same |
-| 15:30 (30.5) | Demos | | | |
+| 15:30 (30.5) | **All:** demos, if chosen | | | |
 
 **Commits.** Each person commits their own work from their own account every 20 to 40 minutes, with a plain message. Do not squash.
 False authorship is a [disqualifying offence](https://goabuilds.com/coc), so one person must not push everyone's work.
 Our Round 1 rule of a single author does not carry over.
 
-**Deployments.** The free plan allows [100 a day and one build at a time](https://vercel.com/docs/git). Four busy people can pass that. Deploy only from `main`.
+**Deployments.** The free plan allows [100 a day and one build at a time](https://vercel.com/docs/git). Four busy people can pass that. Deploy only from `main`. A merges, and D merges while A sleeps.
 
 **The demo.** D holds the demo laptop and drives. From 9:00 AM on day 2 nobody codes on it. Mahak speaks by default, as lead. Drill 7 decides who really speaks. B is the backup speaker.
 
@@ -143,18 +143,18 @@ Our Round 1 rule of a single author does not carry over.
 
 Do not reopen these at 3 AM.
 
-| Decision | Why | Measured result |
+| Decision | Why | Round 1 result |
 |---|---|---|
 | The server reads the page, not the phone | One place to fix, log and show to a judge | [RESULT NEEDED: seconds per page on the free server] |
 | Several readings vote on each field | In Round 1 the reader was sometimes sure and wrong, such as an extra digit on a book number | [RESULT NEEDED: held-out fields right, wrong and unread] |
 | Unclear means "could not read". Never a finding, never a clean result | Silence would look like approval | [RESULT NEEDED: genuine deeds wrongly held, held-out set] |
-| Rules decide. A model may only read or explain | A judge can check a rule and its source | None needed |
-| Only high-confidence rules can hold | Holding a genuine deed is our worst error | Same held-out number |
-| We say "does not fit its date", never "forged" | A careful forger can pass, and an honest deed can be odd | None needed |
+| Rules decide. A model may only read or explain | A judge can check a rule and its source | |
+| Only high-confidence rules can hold | Holding a genuine deed is our worst error | Same number as above |
+| We say "does not fit its date", never "forged" | A careful forger can pass, and an honest deed can be odd | |
 | The database enforces two different officers | A rule on the screen can be bypassed | [RESULT NEEDED: backend test, including two approvals at once] |
 | The log's witness lives outside, under another person's account | Database guards do not stop the database's owner | [RESULT NEEDED: ledger test with the real key stolen] |
-| Database near the server: Singapore for both | Neon lists [Singapore as its nearest region](https://neon.com/docs/introduction/regions), and Vercel [starts in Washington unless changed](https://vercel.com/docs/regions) | [RESULT NEEDED: time to save a hold] |
-| Shrink photos before sending | Vercel [refuses bodies over 4.5 MB](https://vercel.com/docs/functions/limitations) | None needed |
+| Server and database both in Singapore | [Neon has no region in India](https://neon.com/docs/introduction/regions), and Vercel [runs in Washington unless changed](https://vercel.com/docs/regions) | [RESULT NEEDED: time to save a hold] |
+| Shrink photos before sending | Vercel [refuses bodies over 4.5 MB](https://vercel.com/docs/functions/limitations) | |
 
 **Round 1 numbers describe Round 1 code.** The finale code is new, so measure it again at the event, on new pages, before quoting anything.
 
@@ -163,7 +163,7 @@ Public logs of this kind exist too (see [RIVALS.md](RIVALS.md)). Say "we found n
 
 ## 5. Rehearse before we travel
 
-Use throwaway repositories and delete them. Practice builds skill. Nothing from practice comes to the venue.
+Use throwaway repositories and delete them. Nothing from practice comes to the venue.
 We found no shortlist date, and the finale may be 15 days after the 31 December deadline. Start on 2 January without waiting for the result.
 
 | Drill | Time limit | Passes when |
@@ -178,24 +178,23 @@ We found no shortlist date, and the finale may be 15 days after the 31 December 
 | 8. Questions | 2 minutes | 15 hard questions. No answer over 20 seconds. No claim beyond our evidence. |
 | 9. Swap roles | 15 minutes | The backup makes and deploys a small change |
 
-Choose roles after drills 1 to 6. Run one 12-hour rehearsal with a real night shift in the second week of January.
+Choose roles after drills 1 to 6. Then run one 12-hour rehearsal with a real night shift, at least three days before we travel.
 
 ## 6. When things go wrong [NOTES]
 
 | Problem | What we do |
 |---|---|
-| No internet | Two phones on different networks as hotspots. A full local copy, with its own database, runs on the demo laptop from hour 24. Say it is local. |
+| No internet | Hotspots from two phones on different networks. From hour 24 a full local copy, with its own database, runs on the demo laptop. Say it is local. |
 | Vercel or Neon down | Switch to the local copy. Never fake a live response. |
-| Database asleep | Neon free [sleeps after 5 minutes, and this cannot be turned off](https://neon.com/docs/introduction/plans). B opens the site every 3 minutes from 3:00 PM. |
+| Database asleep | Neon free [sleeps after 5 minutes, and this cannot be turned off](https://neon.com/docs/introduction/plans). From 3:00 PM, B opens a page that reads the database every 3 minutes. |
 | Logs empty | Vercel free [keeps logs for 1 hour](https://vercel.com/docs/logs/runtime). Make fresh uploads at 2:30 PM and just before we go up. |
-| Free computing time used up | Vercel free includes [4 processor-hours a month](https://vercel.com/docs/plans/hobby). The Round 1 site uses the same allowance if it shares an account. Test reading on a laptop, not the live site. Check usage at hours 12 and 24. |
+| Free computing time used up | Vercel free includes [4 processor-hours a month](https://vercel.com/docs/plans/hobby). The Round 1 site uses the same allowance if it shares an account. Test reading on a laptop. Check usage at hours 12 and 24. |
 | Reading too slow | Our [stored Round 1 samples](../samples/recorded.json) took 14 to 29 seconds each on our machine. Start the read first and talk over it. Then use fewer readings, but never fewer than two, and re-check accuracy. |
-| Teammate ill | The backup takes the role. Drop the next two items on the cut list at once. If C is out, the witness moves to D. |
+| Teammate ill | The backup takes the role. Drop the next two items on the cut list at once. |
 | Judge uploads something strange | Blank, sideways, a selfie, a PDF, another language: a calm "could not read this" and no verdict. Rehearse all five. |
 | Judge offers a real deed | Decline politely, because it holds personal data. Offer our synthetic pages. |
-| Rival with the same idea | Do not attack it. Show what we found in no other project: Portuguese-era checks, two officers in the database, page scans sealed under an outside witness. |
+| Rival with the same idea | Do not attack it. Show what we saw in none of the [projects we read](RIVALS.md): Portuguese-era checks, two officers needed for a release, sealed page scans. |
 | Live demo fails | Reload once. Then the fallback clip, clearly called a recording, with its time. Judges [mark down teams who only play a video](https://goabuilds.com/judging). |
-| Notes are not allowed | See the top of this file. Sections 5 and 8 still apply, because they happen before the event. |
 | Our prototype counts as an existing project | Ask what would be acceptable and change scope. Do not guess and do not hide it. |
 
 ## 7. The 3-minute demo [NOTES]
@@ -217,7 +216,8 @@ If the read is not back by 0:50, do the hold on an earlier page that was read to
 Start the witness by hand. GitHub says timed runs [can be delayed or dropped](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows).
 
 Prepare for these questions: How often are you wrong? What if the first scan was already forged? Who pays? What did you build before this weekend?
-Did AI write this? Answer each one plainly and truthfully.
+Did AI write this? Could one person pick both officers? Answer each one plainly and truthfully. On the last: yes, in the demo, because the organisers want no sign-in wall.
+The rule we prove is that one account cannot do both steps. A real office would add its own sign-in.
 
 ## 8. Accounts to have ready
 
@@ -226,14 +226,14 @@ Set these up before travelling. **Create the projects, databases and keys at the
 | Account | Who | Check beforehand |
 |---|---|---|
 | GitHub, four accounts | Everyone | Two-step sign-in works offline. Commit email matches the account. |
-| GitHub, witness repository | A | Actions are [free for public repositories](https://docs.github.com/en/billing/concepts/product-billing/github-actions) |
-| Vercel, free | One owner, chosen now | The repository must be public. On the free plan, teammates' commits to a private one [do not deploy](https://vercel.com/docs/git). |
-| Neon, free | C, with A as second owner | Region choice. [Limits](https://neon.com/docs/introduction/plans) are 1 GB and 100 compute-hours per project. |
+| GitHub, witness repository | A, with D as backup | Actions are [free for public repositories](https://docs.github.com/en/billing/concepts/product-billing/github-actions) |
+| Vercel, free | One owner, chosen now | The free plan has [no team features](https://vercel.com/docs/plans/hobby), so the demo laptop signs in as the owner to show logs. Keep the repository public: teammates' commits to a private one [do not deploy](https://vercel.com/docs/git). |
+| Neon, free | C, with B as second owner. Not A, who runs the witness. | Region choice. [Limits](https://neon.com/docs/introduction/plans): 1 GB and 100 compute-hours per project. |
 | Video host | D | An unlisted link opens when signed out |
 | Unstop and organisers' chat | Mahak | Team of four is confirmed |
 | Password manager | Everyone | Shared vault works on all laptops |
 
-**Secrets we will need, by name only:** database connection, log signing key (C), witness signing key (A only).
+**Secrets we will need, by name only:** database connection, log signing key (C), witness signing key (A, never C or B).
 We need no paid service and no AI key for the core story.
 
 **Bring:** government photo ID, power strips and chargers ([home page FAQ](https://goabuilds.com/)), two phones with data, a mat and an eye mask.
