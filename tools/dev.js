@@ -5,8 +5,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const root = path.join(__dirname, '..');
 const { headers } = require('../vercel.json');
+const { PUBLIC } = require('./build.js');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.png': 'image/png', '.json': 'application/json' };
-const OPEN = /^\/(?:index\.html|(?:app|data|engine|tour)\.js|styles\.css|favicon\.svg|samples\/[\w.-]+)$/;
 
 http.createServer(async (req, res) => {
   const { pathname } = new URL(req.url, 'http://localhost');
@@ -15,7 +15,7 @@ http.createServer(async (req, res) => {
   res.json = (body) => { res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(body)); };
   if (pathname === '/api/read' && !process.env.SELO_API_DOWN) return require('../api/read.js')(req, res);
   const file = pathname === '/' ? '/index.html' : pathname;
-  if (!OPEN.test(file) || !fs.existsSync(root + file)) return res.status(404).json({ error: 'Not found' });
+  if (!PUBLIC.includes(file.slice(1)) || !fs.existsSync(root + file)) return res.status(404).json({ error: 'Not found' });
   res.setHeader('Content-Type', TYPES[path.extname(file)] || 'application/octet-stream');
   res.setHeader('Cache-Control', 'no-store');
   fs.createReadStream(root + file).pipe(res);

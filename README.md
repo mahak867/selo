@@ -28,7 +28,7 @@ npm test       # engine, tour, scan reading and API tests
 npm run dev    # local server with the scan reading API
 ```
 
-No build step. `engine.js` and `data.js` run in the browser and in Node with no dependencies; `api/read.js` reads scans on the server. The site is plain DOM with hash routes and a strict Content Security Policy (`vercel.json`).
+Vercel runs `npm run build`: every test must pass, then only the files listed in `tools/build.js` are published. A new page or script needs one line in that list. `engine.js` and `data.js` run in the browser and in Node with no dependencies; `api/read.js` reads scans on the server. The site is plain DOM with hash routes and a strict Content Security Policy (`vercel.json`).
 
 ## Prototype limits
 
