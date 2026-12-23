@@ -107,13 +107,17 @@ npm run bench -- --quick           for CI: a small text set from a different see
 A run may be stopped at any time and started again; finished pages are kept in `bench/heldout/.work`.
 
 A real result is written to `bench/heldout/results/heldout.json` with a readable `heldout.md` beside it. That
-happens only if all of these hold: the real rules and the real OCR, the fixed seed and the full set, every page
-read, and no uncommitted change to a tracked file. Anything else is written to `bench/heldout/.work` as
+happens only if all of these hold: the real rules and the real OCR, rules identical to those frozen at commit
+`129b358`, the fixed seed and the full set, every page read, and no uncommitted change to a tracked file. Anything else is written to `bench/heldout/.work` as
 `NOT-A-RESULT-...`, starts with a warning, and keeps its numbers under `trialScores` instead of `scores`.
 
-Each real run adds a line to `bench/heldout/results/history.jsonl` with the commit and a fingerprint of the
-rules, and the table says how many real runs came before it. If the rules change after the first one, say so
-next to the number, or build a new set.
+The result names the commit that last changed the rules and a fingerprint of every rule file the run loaded. Every
+run of the real rules on these deeds, complete or not, adds a line to `bench/heldout/results/history.jsonl`, and the
+table says how many came before it. Commit that file with the result. To measure newer rules, change `FROZEN` in
+`bench/run.js` in a commit of its own and say so next to the number, or build a new set.
+
+`node --test test/bench.test.js` checks the generator and the arithmetic without touching the rules. It also pins the
+fingerprint of the deeds, so nobody can change the set without a test failing.
 
 ## What this cannot show
 
