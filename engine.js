@@ -384,95 +384,138 @@
     forms: { date: RULES.landRevenueCodePublished, source: LRC, confidence: 'high', exceptions: 'A later annex or stamp added to an older deed.' },
     formsEarly: { date: RULES.landRevenueFormsFrom, source: LRC, confidence: 'medium', exceptions: 'The Code was already published, so someone may have used its form numbers early.' },
     pin: { date: RULES.pinCode, source: 'https://en.wikipedia.org/wiki/Postal_Index_Number', confidence: 'high', exceptions: 'A later cover note or stamp.' },
+    pinLike: { date: RULES.pinCode, source: 'https://en.wikipedia.org/wiki/Postal_Index_Number', confidence: 'medium', exceptions: 'Another six-digit number, such as a register entry or a measure.' },
     ulpin: { date: RULES.ulpin, source: 'https://en.wikipedia.org/wiki/Unique_Land_Parcel_Identification_Number', confidence: 'high', exceptions: 'A later annex.' },
     registration: { date: RULES.registrationAct, source: 'https://www.casemine.com/judgement/in/56e669b5607dba6b534351ba', confidence: 'medium', exceptions: 'A power of attorney or deed registered in Bombay or elsewhere in India, or later re-registration.' },
     decree: { date: RULES.decree42565, source: 'https://www.casemine.com/judgement/in/56e669b5607dba6b534351ba', confidence: 'high', exceptions: 'None known for a deed dated before the decree.' },
     indianState: { date: RULES.liberation, source: 'https://api.sci.gov.in/supremecourt/2008/32704/32704_2008_13_1501_16758_Judgement_13-Sep-2019.pdf', confidence: 'high', exceptions: 'A later endorsement.' },
+    indianStateLike: { date: RULES.liberation, source: 'https://api.sci.gov.in/supremecourt/2008/32704/32704_2008_13_1501_16758_Judgement_13-Sep-2019.pdf', confidence: 'medium', exceptions: 'A loose way of naming the three Portuguese territories together.' },
     mamlatdar: { date: '1966-11-21', source: 'https://www.latestlaws.com/wp-content/uploads/2015/07/Goa-Daman-and-Diu-Mamlatdars-Court-Act-1966.pdf', confidence: 'low', exceptions: 'The office or word may be older than the 1966 Act.' },
     monarchy: { date: RULES.republic, source: 'https://en.wikipedia.org/wiki/5_October_1910_revolution', confidence: 'medium', exceptions: 'Recitals of older deeds, old stationery, or news arriving late.' },
     translation: { confidence: 'high', exceptions: 'A typing slip in the translation. The original governs.' }
   };
 
+  // Rules match one plain copy of a text: no accents or capitals, single spaces, straight quotes.
+  // Each plain character remembers where it came from, so a quote is always cut from the text as written.
+  function flatten(text) {
+    var flat = '', from = [], to = [], gap = true;
+    for (var i = 0; i < text.length; i++) {
+      var c = text[i];
+      var code = text.charCodeAt(i);
+      if (code > 32 && code < 127 && code !== 96) { flat += code > 64 && code < 91 ? String.fromCharCode(code + 32) : c; from.push(i); to.push(i + 1); gap = false; continue; }
+      if (/[\u0300-\u036f]/.test(c)) { if (to.length) to[to.length - 1] = i + 1; continue; }
+      if (/\s/.test(c)) { if (!gap) { flat += ' '; from.push(i); to.push(i + 1); gap = true; } continue; }
+      var p = c === '°' ? 'o' : /[’‘´`]/.test(c) ? "'" : /[–—‑]/.test(c) ? '-' : c.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+      for (var j = 0; j < p.length; j++) { flat += p[j]; from.push(i); to.push(i + 1); gap = false; }
+    }
+    return { text: text, flat: flat, from: from, to: to };
+  }
+
+  function plain(s) { return flatten(String(s)).flat.trim(); }
+  function evidence(doc, f, start, end) {
+    var a = f.from[start], b = f.to[end - 1];
+    return { doc: doc, quote: f.text.slice(a, b), start: a, end: b };
+  }
+  // Point at a phrase wherever it is, whatever accents, capitals or line breaks either side uses.
   function locate(doc, text, phrase) {
-    var i = text.indexOf(phrase);
-    return { doc: doc, quote: phrase, start: i, end: i === -1 ? -1 : i + phrase.length };
+    var f = flatten(text), target = plain(phrase), at = f.flat.indexOf(target);
+    return at === -1 ? { doc: doc, quote: phrase, start: -1, end: -1 } : evidence(doc, f, at, at + target.length);
   }
 
-  // Find a name in a text whatever accents either side uses, and return it as the text spells it.
-  function plain(s) { return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
-  function locateName(doc, text, name) {
-    var map = [], flat = '';
-    for (var i = 0; i < text.length; i++) { var p = plain(text[i]); for (var j = 0; j < p.length; j++) { flat += p[j]; map.push(i); } }
-    var target = plain(name), at = flat.indexOf(target);
-    if (at === -1) return { doc: doc, quote: name, start: -1, end: -1 };
-    var start = map[at], end = map[at + target.length - 1] + 1;
-    return { doc: doc, quote: text.slice(start, end), start: start, end: end };
+  // Only a check we are highly confident in may hold a deed. This is the one place that decides it.
+  function finding(id, check, severity, title, explanation, ev, basis) {
+    var b = SOURCES[basis || id] || null;
+    if (severity === 'high' && !(b && b.confidence === 'high')) severity = 'medium';
+    return { id: id, check: check, severity: severity, title: title, explanation: explanation, evidence: ev, basis: b };
   }
 
-  function finding(id, check, severity, title, explanation, evidence, basis) {
-    return { id: id, check: check, severity: severity, title: title, explanation: explanation, evidence: evidence, basis: SOURCES[basis || id] || null };
+  // Clerks spelled one name many ways: Meneses or Menezes, D'Souza or DSouza. A letter or so apart is the same person.
+  function sameName(a, b) {
+    a = plain(a).replace(/['.]/g, ''); b = plain(b).replace(/['.]/g, '');
+    var row = [], i, j;
+    for (j = 0; j <= b.length; j++) row[j] = j;
+    for (i = 1; i <= a.length; i++) {
+      var prev = row[0]; row[0] = i;
+      for (j = 1; j <= b.length; j++) { var up = row[j]; row[j] = Math.min(up + 1, row[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = up; }
+    }
+    return row[b.length] <= Math.max(1, Math.floor(b.length / 8));
   }
-
-  function sameName(a, b) { return plain(a).replace(/\s+/g, ' ').trim() === plain(b).replace(/\s+/g, ' ').trim(); }
-
-  // A six-digit number is only a PIN code when it follows a place in Goa and is not a quantity.
-  var PIN = /\b(?:PIN(?:\s+code)?|Goa|Pangim|Panaji|Marg[ãa]o|Mapu[çs][áa]|Vasco(?:\s+da\s+Gama)?|Pond[áa]|Salcete|Bardez|Ilhas|Tiswadi|Benaulim|Colv[áa])[\s,.:–-]{1,3}403\s?\d{3}\b(?!\s*(?:m\b|m²|metros|rupias|escudos|r[ée]is))/i;
 
   // Words that did not exist yet on the deed's own date. Checked in the Portuguese original only.
+  // Patterns see plain text, so they need no accents, capitals or line breaks.
+  var PLACE = 'india|goa|pangim|panaji|margao|mapu[cs]a|vasco|gama|ponda|salcete|bardez|ilhas|tiswadi|mormugao|bicholim|sanguem|quepem|canacona|pernem|satari|benaulim|colva|assagao|taleigao|curtorim|aldona|saligao|chinchinim|calangute|candolim|anjuna|siolim|cortalim|sancoale|loutolim|raia|verna|majorda|betalbatim|navelim|cuncolim|assolna|velim|aquem|porvorim';
   var TOO_EARLY = [
-    { id: 'pin', check: 'postal codes', severity: 'high', before: RULES.pinCode, re: PIN, title: 'Uses a PIN code before PIN codes existed', why: 'PIN codes began on 15 August 1972.' },
-    { id: 'ulpin', check: 'parcel numbers', severity: 'high', before: RULES.ulpin, re: /\bULPIN\b/, title: 'Cites a ULPIN before ULPINs existed', why: 'The Unique Land Parcel Identification Number was announced in October 2020.' },
-    { id: 'registration', check: 'laws and offices', severity: 'medium', before: RULES.registrationAct, re: /Sub-?Registrar|Sub-?Registador|Indian Registration Act/i, title: 'Names Indian registration before it applied in Goa', why: 'The Registration Act came into force in Goa on 1 November 1965, although it already applied in Bombay and the rest of India.' },
-    { id: 'decree', check: 'laws and offices', severity: 'high', before: RULES.decree42565, re: /Decreto(?:-Lei)?\s+n\.?\s?[ºo°]\s?42[.\s]?565/i, title: 'Cites Decree 42565 before it was issued', why: 'The land registration decree is dated 8 October 1959.' },
-    { id: 'indianState', check: 'laws and offices', severity: 'high', before: RULES.liberation, re: /Government of Goa, Daman|Governo de Goa, Dam[ãa]o e Diu|Territ[óo]rio da Uni[ãa]o de Goa/i, title: 'Names the Indian administration before it existed', why: 'Portuguese rule in Goa ended in December 1961.' },
-    { id: 'mamlatdar', check: 'laws and offices', severity: 'low', before: '1961-12-20', re: /\bMamlatdar\b/i, title: 'Names a Mamlatdar in a Portuguese-era original', why: 'Portuguese deeds normally name the administrador do concelho. The Mamlatdar\'s Court Act dates from 1966.' }
+    { id: 'pin', check: 'postal codes', severity: 'high', before: RULES.pinCode, re: /\bpin\b(?: code)?(?: ?n\.? ?o?\.?)?[ ,.:-]{0,3}[1-9]\d{2} ?\d{3}\b/, title: 'Uses a PIN code before PIN codes existed', why: 'PIN codes began on 15 August 1972.' },
+    // Without the word PIN a six-digit number could be a measure or a register number, so this only asks for a look.
+    { id: 'pin', basis: 'pinLike', check: 'postal codes', severity: 'medium', before: RULES.pinCode, re: new RegExp('\\b(?:' + PLACE + ')[ ,.:()-]{1,4}403 ?\\d{3}(?= ?(?:[.,;)](?!\\d)|$))'), title: 'Has what looks like a PIN code', why: 'PIN codes began on 15 August 1972, and Goa\'s start with 403.' },
+    { id: 'ulpin', check: 'parcel numbers', severity: 'high', before: RULES.ulpin, re: /\bulpin\b/, title: 'Cites a ULPIN before ULPINs existed', why: 'The Unique Land Parcel Identification Number was announced in October 2020.' },
+    { id: 'registration', check: 'laws and offices', severity: 'medium', before: RULES.registrationAct, re: /\bsub[ -]?registrar\b|\bsub[ -]?registador\b|\bindian registration act\b/, title: 'Names Indian registration before it applied in Goa', why: 'The Registration Act came into force in Goa on 1 November 1965, although it already applied in Bombay and the rest of India.' },
+    { id: 'decree', check: 'laws and offices', severity: 'high', before: RULES.decree42565, re: /\bdecreto(?:[ -]lei)? (?:n[.o ]{0,3} ?)?42[. ]?565\b/, title: 'Cites Decree 42565 before it was issued', why: 'The land registration decree is dated 8 October 1959.' },
+    { id: 'indianState', check: 'laws and offices', severity: 'high', before: RULES.liberation, re: /\bgovernment of goa,? daman\b|\bterritorio da uniao de goa\b/, title: 'Names the Indian administration before it existed', why: 'Portuguese rule in Goa ended in December 1961.' },
+    // The three territories were also named together under Portuguese rule, so the Portuguese wording is weaker.
+    { id: 'indianState', basis: 'indianStateLike', check: 'laws and offices', severity: 'medium', before: RULES.liberation, re: /\bgoverno de goa, ?damao e diu\b/, title: 'Names a government of Goa, Damão and Diu', why: 'The union territory of that name was created after Portuguese rule ended in December 1961.' },
+    { id: 'mamlatdar', check: 'laws and offices', severity: 'low', before: RULES.liberation, re: /\bmamlatdar\b/, title: 'Names a Mamlatdar in a Portuguese-era original', why: 'Portuguese deeds normally name the administrador do concelho. The Mamlatdar\'s Court Act dates from 1966.' }
   ];
 
+  // Money paid in Portugal could be in escudos at any date. The price of the land itself is worth a look.
+  function escudosHere(flat, at) {
+    var before = flat.slice(Math.max(0, at - 120), at), cut = -1;
+    before.replace(/[.;] (?!\d)/g, function (m, i) { cut = i + m.length; return m; });
+    if (cut !== -1) before = before.slice(cut);
+    var after = flat.slice(at, at + 60).split(/[.;] (?!\d)/)[0];
+    if (/\b(?:preco|quantia|vende|vendid[oa]s?)\b/.test(before)) return true;
+    return !/\b(?:em|no|na) (?:cidade d[eo] )?(?:lisboa|porto|coimbra|braga|portugal|metropole)\b/.test(before + after);
+  }
+
   function anachronisms(deed) {
-    var out = [];
-    var d = deed.date, o = deed.original, t = deed.translation, year = d.slice(0, 4);
-    var rupia = /\brupias\b/i.exec(o), escudo = /\bescudos\b/i.exec(o);
-    if (rupia && d >= RULES.escudoFrom && d < RULES.rupeeReturned) {
+    var out = [], d = deed.date, year = d.slice(0, 4), o = flatten(deed.original), t = deed.translation || '';
+    function at(m) { return evidence('original', o, m.index, m.index + m[0].length); }
+    function see(re) { return re.exec(o.flat); }
+
+    var rupia = d >= RULES.escudoFrom && d < RULES.rupeeReturned && see(/\brupias?\b|\brs\.? ?\d[\d.]*(?![\d.]*\$)/);
+    if (rupia) {
       out.push(finding('currency', 'currency', 'medium', 'Priced in rupias after the escudo took over',
-        'The deed is dated ' + d + ' but states money in rupias. Portuguese India counted in escudos from 1 January 1959.',
-        [locate('original', o, rupia[0])], 'rupias'));
+        'The deed is dated ' + d + ' but states money in rupias. Portuguese India counted in escudos from 1 January 1959.', [at(rupia)], 'rupias'));
     }
-    // A sum paid in Portugal could be in escudos at any date, but the price of the land itself is worth a look.
-    var before = escudo ? o.slice(Math.max(0, escudo.index - 90), escudo.index) : '', near = escudo ? before + o.slice(escudo.index, escudo.index + 60) : '';
-    var isPrice = /pre[çc]o\s+de\s(?:(?!\.\s|;|rupias).)*$/i.test(before);
-    var abroad = /\b(?:metr[óo]pole|continental|Lisboa|Porto|Coimbra|Braga)\b/i.test(near) && !isPrice;
-    if (escudo && !abroad && (d < RULES.escudoFrom || d >= RULES.escudoWithdrawn)) {
-      out.push(finding('currency', 'currency', 'medium', 'Escudos outside the years Goa used them',
-        'The deed is dated ' + d + ' but states money in escudos. Goa counted in escudos from 1959, and they were withdrawn in May 1962.',
-        [locate('original', o, escudo[0])], 'escudos'));
+    if (d < RULES.escudoFrom || d >= RULES.escudoWithdrawn) {
+      for (var re = /\bescudos?\b/g, m; (m = re.exec(o.flat));) {
+        if (!escudosHere(o.flat, m.index)) continue;
+        out.push(finding('currency', 'currency', 'medium', 'Escudos outside the years Goa used them',
+          'The deed is dated ' + d + ' but states money in escudos. Goa counted in escudos from 1959, and they were withdrawn in May 1962.', [at(m)], 'escudos'));
+        break;
+      }
     }
-    var panaji = /\bPanaji\b/i.exec(o), novaGoa = /\bNova\s+Goa\b/i.exec(o);
-    if (d < RULES.liberation && panaji) {
+    var panaji = d < RULES.liberation && see(/\bpanaji\b/);
+    if (panaji) {
       out.push(finding('place', 'place names', 'medium', 'Capital named Panaji in a Portuguese-era original',
-        'Portuguese documents called the city Pangim, or Nova Goa in earlier decades. "Panaji" came into official use later.',
-        [locate('original', o, panaji[0])], 'panaji'));
+        'Portuguese documents called the city Pangim, or Nova Goa in earlier decades. "Panaji" came into official use later.', [at(panaji)], 'panaji'));
     }
-    if (d >= RULES.novaGoaRenamed && novaGoa) {
+    var novaGoa = d >= RULES.novaGoaRenamed && see(/\bnova goa\b/);
+    if (novaGoa) {
       out.push(finding('place', 'place names', 'low', 'Nova Goa named after 1947',
-        'Two sources say the capital stopped being called Nova Goa in May 1947; others give a later date.',
-        [locate('original', o, novaGoa[0])], 'novaGoa'));
+        'Two sources say the capital stopped being called Nova Goa in May 1947; others give a later date.', [at(novaGoa)], 'novaGoa'));
     }
-    var form = /\bFormul[áa]rios?\s+[I1l]\s+e\s+(?:Formul[áa]rio\s+)?X[I1l]V\b/i.exec(o);
-    if (form && d < RULES.landRevenueFormsFrom) {
-      var ev = [locate('original', o, form[0])];
-      if (t.indexOf('Forms I and XIV') !== -1) ev.push(locate('translation', t, 'Forms I and XIV'));
+    if (d < RULES.landRevenueFormsFrom) {
+      // OCR often reads the numeral I as 1 or l.
+      var pair = see(/\bform(?:ularios?|s)?\.? (?:n[.os]{0,4} |numeros? )?[i1l] (?:e|&|and) (?:form(?:ulario)?\.? )?x[i1l]v\b/);
+      var one = pair ? null : see(/\bformulario (?:n[.o]{0,3} )?x[i1l]v\b/);
       var published = d >= RULES.landRevenueCodePublished;
-      out.push(finding('forms', 'land code forms', published ? 'medium' : 'high', published ? 'Cites Forms I and XIV before they were in use' : 'Cites Forms I and XIV before they existed',
-        'These forms belong to the Goa land revenue code, published on 4 September 1969, whose main sections took effect on 1 March 1971. The deed is dated ' + d + '.', ev, published ? 'formsEarly' : 'forms'));
+      if (pair || one) {
+        var ev = [at(pair || one)], tr = pair ? locate('translation', t, 'Forms I and XIV') : null;
+        if (tr && tr.start !== -1) ev.push(tr);
+        out.push(finding('forms', 'land code forms', pair && !published ? 'high' : 'medium',
+          pair ? (published ? 'Cites Forms I and XIV before they were in use' : 'Cites Forms I and XIV before they existed') : 'Cites a Form XIV before the land code form of that number',
+          'These forms belong to the Goa land revenue code, published on 4 September 1969, whose main sections took effect on 1 March 1971. The deed is dated ' + d + '.', ev, published ? 'formsEarly' : 'forms'));
+      }
     }
-    var crown = /Reino de Portugal|Sua Majestade (?:El-Rei|o Rei)/i.exec(o);
-    if (crown && d > RULES.republic) {
+    var crown = d > RULES.republic && see(/\breino de portugal\b|\bsua majestade (?:el-? ?rei|o rei)\b/);
+    if (crown) {
       out.push(finding('monarchy', 'laws and offices', 'medium', 'Names the monarchy after the Republic',
-        'Portugal became a republic on 5 October 1910, but this ' + year + ' deed refers to the crown.', [locate('original', o, crown[0])]));
+        'Portugal became a republic on 5 October 1910, but this ' + year + ' deed refers to the crown.', [at(crown)]));
     }
     TOO_EARLY.forEach(function (r) {
-      var m = d < r.before ? r.re.exec(o) : null;
-      if (m) out.push(finding(r.id, r.check, r.severity, r.title, r.why + ' The deed is dated ' + d + '.', [locate('original', o, m[0])]));
+      var hit = d < r.before && !out.some(function (f) { return f.id === r.id; }) && see(r.re);
+      if (hit) out.push(finding(r.id, r.check, r.severity, r.title, r.why + ' The deed is dated ' + d + '.', [at(hit)], r.basis));
     });
     return out;
   }
@@ -516,9 +559,8 @@
 
   var WEIGHT = { high: 40, medium: 15, low: 5 };
 
-  function checkDeed(input, ctx) {
-    var findings = [], deed = {};
-    Object.keys(input).forEach(function (k) { deed[k] = typeof input[k] === 'string' ? input[k].normalize('NFC') : input[k]; });
+  function checkDeed(deed, ctx) {
+    var findings = [];
     var o = deed.original;
     var cite = 'Livro ' + deed.livro + ', folha ' + deed.folio;
 
@@ -556,7 +598,7 @@
         var years = parseInt(deed.date.slice(0, 4), 10) - parseInt(death.died.slice(0, 4), 10);
         findings.push(finding('civil', 'civil death records', 'medium', s + ' signed ' + years + ' years after a recorded death in that name',
           death.record + ' records the death of ' + s + ' at ' + death.place + ' on ' + death.died + '. The deed has someone of that name appearing before the notary on ' + deed.date + '.',
-          [locateName('original', o, s), { doc: 'civil', quote: death.record + ', died ' + death.died, start: -1, end: -1 }]));
+          [locate('original', o, s), { doc: 'civil', quote: death.record + ', died ' + death.died, start: -1, end: -1 }]));
       }
     });
 
@@ -629,14 +671,14 @@
     lines.push('');
     lines.push('I, ' + owner.name + ', am the owner of the property known as ' + parcel.name + ', survey ' + parcel.survey + ', ' + parcel.village +
       (parcel.ulpin ? ' (ULPIN ' + parcel.ulpin + ')' : '') + '. I live in ' + owner.livesIn + '. I object to mutation ' + notice.mutationNo +
-      ' applied for by ' + notice.applicant + ', listed for hearing on ' + notice.hearingOn + ', for these reasons:');
+      ' applied for by ' + notice.applicant + ', listed for hearing on ' + notice.hearingOn + (reasons.length ? ', for these reasons:' : '.'));
     lines.push('');
     reasons.forEach(function (f, i) {
       var quote = f.evidence.map(function (e) { return '"' + e.quote + '" (' + e.doc + ')'; }).join('; ');
       lines.push((i + 1) + '. ' + f.title + '. ' + f.explanation + ' Evidence: ' + quote + '.');
     });
     lines.push('');
-    lines.push('Each point shows where the deed does not fit its date, its translation or the archive. Some may have an innocent explanation, so I ask your office to compare the original.');
+    if (reasons.length) lines.push('Each point shows where the deed does not fit its date, its translation or the archive. Some may have an innocent explanation, so I ask your office to compare the original.');
     lines.push('');
     lines.push('I request that the mutation be kept on hold, that the supporting deed (' + result.deedId.replace('DEED-', '') + ') be sent for forensic examination of its ink and paper, and that I be heard before any order is passed.');
     lines.push('');
