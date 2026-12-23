@@ -11,7 +11,7 @@ Selo watches Goa's land records for owners who can't watch them, checks Portugue
 | Part | What it does |
 |---|---|
 | **Watch** | Reads public mutation notices (Form XIII) and matches them to an owner's watchlist, using ULPIN where it exists and village plus survey number otherwise. Messages the owner with the notice and hearing date. |
-| **Verify** | Checks a deed's Portuguese original and certified translation: archive book index, seal ledger, civil death records, Goa's currency history, place names, laws and offices, and land revenue code forms (published 1969, in effect from 1 March 1971). Every finding points to the words it is about and shows its source, confidence and possible innocent explanations. |
+| **Verify** | Reads a picture of a typed Portuguese deed, then checks it against the archive and its date. For the sample case it checks a deed's Portuguese original and certified translation: archive book index, seal ledger, civil death records, Goa's currency history, place names, laws and offices, and land revenue code forms (published 1969, in effect from 1 March 1971). Every finding points to the words it is about and shows its source, confidence and possible innocent explanations. |
 | **Desk** | Officer queue sorted by risk with a Hold, Review or Proceed verdict. Holding is one click; releasing a held mutation needs a second, different officer. Every action is logged. |
 | **Seal ledger** | Append-only Merkle log (RFC 6962 shapes) of archive page fingerprints, a signed tree head per sealing day, inclusion proofs per page and consistency proofs between heads. |
 | **Objection** | Drafts the owner's objection to the Mamlatdar with the medium and high findings and their evidence, ready for the owner to sign and file. |
@@ -23,17 +23,23 @@ Lydia Menezes lives in Lisbon. Sunvista Realty LLP files a mutation on her plot 
 ## Run it
 
 ```sh
-npm test                 # engine and tour tests, Node 18+
-python3 -m http.server   # then open http://localhost:8000
+npm ci         # Tesseract.js, Portuguese language data, sharp; Node 22 or later
+npm test       # engine, tour, scan reading and API tests
+npm run dev    # local server with the scan reading API
 ```
 
-No build step and no dependencies. `engine.js` and `data.js` run in the browser and in Node. The site is plain DOM with hash routes and a strict Content Security Policy (`vercel.json`).
+Vercel runs `npm run build`: every test must pass, then only the files listed in `tools/build.js` are published. A new page or script needs one line in that list. `engine.js` and `data.js` run in the browser and in Node with no dependencies; `api/read.js` reads scans on the server. The site is plain DOM with hash routes and a strict Content Security Policy (`vercel.json`).
 
 ## Prototype limits
 
 - Tree heads are signed with HMAC and a published test key. Production would use an Ed25519 key in a hardware module and independent witnesses.
-- Deed fields are typed in by hand. Selo does not read scans yet.
+- Scan reading works on typed pages only. Handwriting is not supported, and there is no accuracy figure on unseen deeds yet.
+- Alerts are drafted on screen and not sent.
 - Officer sign-in is simulated and holds are lost on reload.
 - A finding means "does not fit its date", not "forged". A careful forger can pass these checks.
 - Page "content" stands in for scanned image bytes.
-- The production stack is Python FastAPI and PostgreSQL behind the same checks.
+- Planned for the finale, built from an empty repository: Postgres on Neon, Ed25519 seals, an outside witness and live alerts.
+
+## Round 1 deck
+
+`tools/deck/build.js` builds the deck. `docs/SOURCES.md` lists the source for each fact and `docs/RIVALS.md` the projects it is compared with.

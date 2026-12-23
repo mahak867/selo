@@ -1,8 +1,9 @@
-tools/
-test/
-docs/
-.github/
-.claude/
-CLAUDE.md
-README.md
-bench/
+# Kept out of the build itself. What visitors can fetch is decided by PUBLIC in tools/build.js, not here.
+# Do not list anything a test loads (test/, tools/, bench/): npm test runs inside the Vercel build.
+/docs/
+/.github/
+/.claude/
+/tools/deck/
+/tools/video/
+/CLAUDE.md
+/README.md
