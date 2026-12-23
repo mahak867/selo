@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Check the seal log yourself: Selo</title>
+  <meta name="description" content="Check Selo's public log of archive page fingerprints in your own browser: who signed it, whether a page is in it, and whether its past was changed. Concept prototype with synthetic records.">
+  <meta name="theme-color" content="#14213D">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/check-log.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="banner" role="note">Concept prototype for Goa Buildathon '27. Every page, book and seal here is synthetic. Selo is not used by the Government of Goa.</div>
+  <header class="top">
+    <div class="tile" aria-hidden="true"></div>
+    <a class="brand" href="/"><span class="mark">Selo</span><span class="tag">a guard for Goa's land records</span></a>
+    <nav aria-label="Sections"><a href="/#/ledger">Back to the seal ledger</a></nav>
+  </header>
+  <main id="main" tabindex="-1">
+    <h1>Check the seal log yourself</h1>
+    <p class="lede">Selo keeps a public list of archive pages, each with a fingerprint of its scan. Once a day the whole list gets a signed seal. This page checks those seals inside your own browser, so you do not have to take Selo's word for them.</p>
+    <noscript><p class="proof bad">This page needs JavaScript, because all the checking happens in your browser.</p></noscript>
+
+    <section class="card" aria-labelledby="h-seal">
+      <h2 id="h-seal">1. Did the log sign today's seal?</h2>
+      <div id="seal" role="status" aria-busy="true"><p class="loading">Fetching the newest seal…</p></div>
+    </section>
+
+    <section class="card" aria-labelledby="h-page">
+      <h2 id="h-page">2. Is a page in the log?</h2>
+      <p class="lede">Choose a page of a notary's book. Your browser works out its place in the log and checks it against today's seal. Try Livro 77, folio 33: it was scanned twice, and the two scans differ.</p>
+      <div class="ask">
+        <label for="book">Book</label>
+        <select id="book" disabled></select>
+        <label for="folio">Folio</label>
+        <select id="folio" disabled></select>
+        <button type="button" class="btn" id="check-page" disabled>Check this page</button>
+      </div>
+      <div id="page-result" role="status"></div>
+    </section>
+
+    <section class="card" aria-labelledby="h-past">
+      <h2 id="h-past">3. Has the past been changed?</h2>
+      <p class="lede">A signature alone cannot answer this, because an insider with the key could rewrite an old page and sign the whole log again. An old seal can. Paste one you kept, or one from <span id="witness-link">the outside witness</span>, and see whether today's log still agrees with it.</p>
+      <label class="over" for="old">Old seal</label>
+      <textarea id="old" rows="6" spellcheck="false" autocomplete="off" autocapitalize="off" disabled></textarea>
+      <div class="ask">
+        <button type="button" class="btn" id="check-past" disabled>Compare with today's seal</button>
+        <button type="button" class="btn ghost" id="first" disabled>Use the log's own first seal</button>
+      </div>
+      <p class="note">The log's own first seal is fine for trying this out. It proves less, because it comes from Selo. A seal that someone else kept is much stronger.</p>
+      <div id="past-result" role="status"></div>
+    </section>
+
+    <section class="card" aria-labelledby="h-limits">
+      <h2 id="h-limits">What this cannot tell you</h2>
+      <ul class="plain">
+        <li>Whether a page was already false when it was first scanned. The log only shows that a scan has not changed since.</li>
+        <li>Whether a deed is valid or who owns the land. People decide that.</li>
+        <li>Whether this website is honest with you. The page and the log come from the same place. The strongest check is an old seal from somewhere else, or the witness script run on your own computer.</li>
+        <li>The outside witness runs on separate computers with a separate key, but for now the same team runs both. It becomes truly independent when another organisation runs one.</li>
+      </ul>
+      <details class="basis">
+        <summary>Which keys does this page trust?</summary>
+        <p>A key is how your browser knows who signed. These came from this website, so compare them with a copy published somewhere else. If you have the log's key from another place, put it here instead.</p>
+        <ul class="plain mono" id="keys"></ul>
+        <label class="over" for="own-key">Log key from somewhere else</label>
+        <input id="own-key" type="text" spellcheck="false" autocomplete="off" autocapitalize="off">
+        <div class="ask"><button type="button" class="btn small" id="use-key">Check today's seal with this key</button></div>
+      </details>
+    </section>
+  </main>
+  <footer class="foot">
+    <p>Selo flags, holds and explains. People decide title.</p>
+    <p>Team Zero Trust Issues · Chennai Institute of Technology · Goa Buildathon '27</p>
+  </footer>
+  <script src="/engine.js"></script>
+  <script src="/ledger/format.js"></script>
+  <script src="/check-log.js"></script>
+</body>
+</html>

@@ -17,6 +17,7 @@ function refs(file, text) {
     ...all(text, /fetch\(\s*["']([^"']*)["']\s*[,)]/g),
     ...all(text, /url\(\s*["']?([^"')]+)["']?\s*\)/g),
     ...all(text, /["'`]([\w./-]+\.(?:html|js|css|svg|jpe?g|png|webp|gif|ico|json|webmanifest|woff2?|txt|pdf|wasm))(?:[?#][^"'`]*)?["'`]/g),
+    ...all(text, /fetch\('([^']+)' \+ query,/g),
     ...(/fetch\('samples\/' \+ x\.file \+ '\.jpg'\)/.test(text) ? all(text, /\bfile: '([\w-]+)'/g).map((f) => 'samples/' + f + '.jpg') : [])
   ];
   return found.filter((r) => !/^(#|[a-z][a-z+.-]*:|\/\/)/i.test(r)).map((r) => {
@@ -40,7 +41,7 @@ test('every local file the public pages ask for is published', () => {
 test('a path built while the page runs is one this check knows how to follow', () => {
   for (const file of pages) {
     const built = all(fs.readFileSync(path.join(root, file), 'utf8'), /fetch\(\s*(?!["'][^"']*["']\s*[,)])([^\n]{0,40})/g);
-    for (const b of built) assert.match(b, /^'samples\/' \+ x\.file \+ '\.jpg'\)/, file + ' fetches a path refs() cannot read');
+    for (const b of built) assert.match(b, /^('samples\/' \+ x\.file \+ '\.jpg'\)|'\/api\/log' \+ query,)/, file + ' fetches a path refs() cannot read');
   }
 });
 

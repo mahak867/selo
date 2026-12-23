@@ -1,0 +1,28 @@
+/* Only what check-log.html adds to styles.css */
+.card h2 { margin-bottom: 10px; }
+.card .lede { font-size: 15px; margin-bottom: 14px; }
+.ask { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 12px 0; }
+.ask label, .over { font-weight: 600; font-size: 14px; }
+.over { display: block; margin: 12px 0 6px; }
+.ask select { min-height: 44px; }
+.ask .btn { min-height: 44px; }
+.btn.ghost:hover { background: #EEF3FB; }
+textarea, #own-key { width: 100%; padding: 10px; border: 1.5px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); font: 13px/1.5 var(--mono); }
+textarea { resize: vertical; overflow-wrap: anywhere; }
+textarea:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+textarea:disabled, select:disabled { background: var(--bg); color: var(--muted); }
+.loading { color: var(--muted); margin: 0; }
+.proof h3 { font-family: var(--sans); font-size: 17px; }
+.proof.unsure { border-left: 5px solid var(--amber); background: #FBF3E2; }
+.facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 16px; margin: 10px 0; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; overflow-wrap: anywhere; }
+.raw { margin: 8px 0; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font: 12px/1.6 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.said { font-size: 14px; color: var(--muted); }
+@media (max-width: 640px) {
+  .facts { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .facts dd { margin-bottom: 8px; }
+  .ask .btn { width: 100%; }
+  .ask #book { width: 100%; }
+  .proof .btn { min-height: 44px; }
+}
