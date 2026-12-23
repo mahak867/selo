@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { PUBLIC, copyPublic, safeEnv } = require('../tools/build.js');
+const { PUBLIC, copyPublic, safeEnv, needTests } = require('../tools/build.js');
 
 const root = path.join(__dirname, '..');
 const pages = PUBLIC.filter((f) => /\.(html|css|js)$/.test(f));
@@ -62,6 +62,12 @@ test('only listed files are copied, and a missing one stops the build', (t) => {
   copyPublic(from, to, ['index.html', 'samples/a.jpg']);
   assert.deepEqual(fs.readdirSync(to, { recursive: true }).map((f) => f.replaceAll('\\', '/')).sort(), ['index.html', 'samples', 'samples/a.jpg']);
   assert.throws(() => copyPublic(from, to, ['index.html', 'gone.js']), /ENOENT.*gone\.js/);
+});
+
+test('a build that cannot find its tests stops', () => {
+  assert.throws(() => needTests(path.join(root, 'samples')), /No tests found/);
+  assert.throws(() => needTests(path.join(root, 'no-such-folder')), /No tests found/);
+  needTests(__dirname);
 });
 
 test('tests on Vercel never see the secrets of the live site', () => {

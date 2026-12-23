@@ -34,8 +34,14 @@ function copyPublic(from, to, files = PUBLIC) {
   }
 }
 
+// Node's test runner calls it a pass when it finds no tests, so a build without them must stop here.
+function needTests(dir) {
+  if (!fs.existsSync(dir) || !fs.readdirSync(dir).some((f) => f.endsWith('.test.js'))) throw new Error('No tests found in ' + dir + ', so nothing is published.');
+}
+
 function build() {
   const root = path.join(__dirname, '..'), out = path.join(root, 'public');
+  needTests(path.join(root, 'test'));
   fs.rmSync(out, { recursive: true, force: true });
   const tests = spawnSync('npm test', { cwd: root, env: safeEnv(process.env), stdio: 'inherit', shell: true });
   if (tests.status !== 0) { console.error('Tests failed, so nothing is published.'); process.exit(1); }
@@ -43,5 +49,5 @@ function build() {
   console.log('Tests passed. ' + PUBLIC.length + ' files are ready in public/.');
 }
 
-module.exports = { PUBLIC, copyPublic, safeEnv };
+module.exports = { PUBLIC, copyPublic, safeEnv, needTests };
 if (require.main === module) build();
