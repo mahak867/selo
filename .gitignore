@@ -2,6 +2,7 @@ node_modules/
 .DS_Store
 *.log
 .vercel
+/public/
 tools/deck/*.pptx
 tools/deck/*.pdf
 tools/deck/qr.png
