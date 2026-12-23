@@ -115,7 +115,6 @@ for i, (big, small, src) in enumerate(stats):
 text(s, 0.65, 3.95, 6, 0.4, 'How it worked', size=17, font=HEAD, bold=True, color=INK)
 bul = [
     'Forged Portuguese-era notarial deeds were slipped into the records of the Department of Archives, with the alleged help of officials (Jadhav Commission findings, as reported).',
-    'Targets were properties "not looked after by the original owners": emigrants and owners living outside Goa (SIT findings, as reported).',
     'Ownership changed on Forms I and XIV; many owners found out years later, some only through RTI requests.',
 ]
 text(s, 0.65, 4.4, 7.3, 2.4, [(('•  ', {'color': LAT, 'bold': True}), (b, {})) for b in bul], size=13.5, spacing=1.12)
@@ -133,7 +132,7 @@ steps = [
     ('Watch', 'Reads public mutation notices (Form XIII), matches them to an owner\'s watchlist by ULPIN, and messages the owner with the hearing date.'),
     ('Verify', 'Reads the Portuguese deed and its certified translation and runs period checks. Every finding points to the exact words.'),
     ('Desk', 'Gives the Mamlatdar\'s office a queue sorted by risk: Hold, Review or Proceed. Holding is one click; release needs two officers.'),
-    ('Objection', 'Drafts the owner\'s objection to the Mamlatdar with every finding and its evidence, ready to sign and file.'),
+    ('Objection', 'Drafts the owner\'s objection to the Mamlatdar with the findings and their evidence, ready to sign and file.'),
 ]
 for i, (t, d) in enumerate(steps):
     x = 0.65 + i * 3.12
@@ -162,7 +161,7 @@ text(s, 0.9, 1.9, 3.05, 4.6, [
     (('Alerts alone are common, so Selo competes on what comes after the alert.', {'color': INK, 'italic': True}),),
 ], size=14, spacing=1.15)
 inn = [
-    ('Deed forensics pinned to the words', 'Six checks: archive index, seal ledger, civil death records, currency, place names and land code forms. Example: rupias in a 1960 deed, though the escudo replaced the rupia on 1 Jan 1959.', LAT),
+    ('Deed forensics pinned to the words', 'Checks the archive index, seal ledger, civil death records, currency, place names, laws and offices, and land code forms. Example: rupias in a 1960 deed, though the escudo replaced the rupia on 1 Jan 1959.', LAT),
     ('A hold that one person cannot undo', 'Holding a risky mutation is one click. Releasing it needs a second officer, and every action is logged.', COB),
     ('Objection drafted with the evidence', 'The owner abroad gets a letter to the Mamlatdar citing each finding, ready to sign before the hearing.', COB),
     ('Tamper evidence anyone can check', 'Signed daily tree heads over archive page fingerprints. A swapped page, or a rewritten log, fails a public check.', COB),

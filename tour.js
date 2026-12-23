@@ -34,7 +34,7 @@
     { route: '#/ledger', press: '[data-tour="rewrite-btn"]', pressUnless: '[data-tour="rewrite-result"]', target: ['[data-tour="rewrite-result"]', '[data-tour="rewrite-btn"]'], title: 'An insider tries to cover it up',
       text: 'The insider even holds the signing key. The new signature is valid, but the log no longer matches the head published in 2019, so the rewrite shows.' },
     { route: '#/objection', target: ['[data-tour="letter"]'], title: 'Objection, ready to sign',
-      text: 'Selo drafts Lydia\'s objection with every finding. She signs and files it herself. Selo flags, holds and explains. People decide title.' }
+      text: 'Selo drafts Lydia\'s objection with the findings. She signs and files it herself. Selo flags, holds and explains. People decide title.' }
   ];
 
   var GAP = 44, EDGE = 12, PAD = 8;
