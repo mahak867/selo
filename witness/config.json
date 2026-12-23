@@ -1,0 +1,7 @@
+{
+  "log": "https://selo-chi.vercel.app/api/log",
+  "origin": "selo-chi.vercel.app/page-seals-v1",
+  "logKeys": [],
+  "witnessKeys": [],
+  "maxAgeHours": 60
+}

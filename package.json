@@ -5,7 +5,8 @@
   "description": "Selo: a guard for Goa's land records. Concept prototype for Goa Buildathon '27.",
   "scripts": {
     "dev": "node tools/dev.js",
-    "test": "node --test test/engine.test.js test/tour.test.js test/read.test.js test/api.test.js"
+    "test": "node --test \"test/*.test.js\"",
+    "build": "node tools/build.js"
   },
   "license": "UNLICENSED",
   "engines": {

@@ -42,7 +42,7 @@
       ['2', 'Verify', 'The mutation rests on a 1960 Portuguese deed. Selo checks the original against its translation and finds 7 problems, each pointing to the exact words.', '#/verify'],
       ['3', 'Desk', 'The Deputy Mamlatdar sees it at the top of the queue with a Hold verdict. One click holds it. Releasing it would need a second officer.', '#/desk'],
       ['4', 'Seal ledger', 'Livro 77 was sealed in 2019. Folio 33 first appears in 2024. The log shows the page changed after sealing, and a rewrite of the log is caught.', '#/ledger'],
-      ['5', 'Objection', 'Selo drafts Lydia\'s objection to the Mamlatdar with every finding, ready for her to sign and file.', '#/objection']
+      ['5', 'Objection', 'Selo drafts Lydia\'s objection to the Mamlatdar with the findings, ready for her to sign and file.', '#/objection']
     ];
     return [
       h('section', { class: 'hero', 'data-tour': 'hero' }, [
@@ -238,9 +238,9 @@
   }
 
   async function readPage(getBlob, sample) {
-    var mine = scan = { phase: 'reading', sample: sample, confirmed: {}, again: function () { readPage(getBlob, sample); } };
+    var mine = scan = { phase: 'reading', sample: sample, confirmed: {}, typed: {}, again: function () { readPage(getBlob, sample); } };
     activeMark = null;
-    say('Reading the page. This usually takes about ten seconds.');
+    say('Reading the page. This can take up to half a minute.');
     render();
     try {
       var page = await toPage(await getBlob());
@@ -263,19 +263,23 @@
       say(mine.error);
     }
     render();
+    // The button that started this was switched off meanwhile, so give the keyboard somewhere to go.
+    var next = document.activeElement === document.body && main.querySelector('[data-key="outcome"]');
+    if (next) next.focus({ preventScroll: true });
   }
 
   // The same rules run on the server and here, so a person's correction can be applied at once.
   function judge(s) {
     s.result = S.checkScan(s.read, ctx, s.confirmed);
     s.phase = 'done';
-    say(SCAN_VERDICT[s.result.verdict][0] + '. ' + s.result.findings.length + ' findings.');
+    var n = s.result.findings.length;
+    say(SCAN_VERDICT[s.result.verdict][0] + '. ' + (n === 1 ? '1 finding.' : n + ' findings.'));
   }
 
   var SCAN_VERDICT = {
     Hold: ['Hold', 'At least one strong finding. An officer should look before this deed is relied on.'],
     Review: ['Review', 'Something does not fit. Each point may have an innocent explanation.'],
-    Unread: ['Could not judge', 'Selo did not read enough of this page to say anything about it. Check the marked words, or try a sharper scan.'],
+    Unread: ['Could not judge', 'Part of this page was not clear enough. The list below says which part. Fill it in from the page, or try a sharper scan.'],
     Proceed: ['Nothing found', 'No problem in the checks Selo could run on this page. That does not prove the deed is genuine.']
   };
 
@@ -298,10 +302,15 @@
   }
 
   function pageView(s) {
-    var marks = [];
+    var marks = [], tags = [];
     function add(key, label, cls, boxes) {
       lineBoxes(boxes).forEach(function (b, i) {
-        var m = h('div', { class: 'box ' + cls + (activeMark === key ? ' on' : ''), onclick: function () { pickMark(key); } }, label && i === 0 ? h('span', { text: label }) : null);
+        var m = h('div', { class: 'box ' + cls + (activeMark === key ? ' on' : ''), onclick: function () { pickMark(key); } });
+        if (label && i === 0) {
+          var tag = h('div', { class: 'spot ' + cls + (activeMark === key ? ' on' : ''), text: label, onclick: function () { pickMark(key); } });
+          tag.at = (b[1] + b[3]) / 2 / s.read.height;
+          tags.push(tag);
+        }
         var pad = 5, w = s.read.width, t = s.read.height;
         m.style.left = 100 * (b[0] - pad) / w + '%'; m.style.top = 100 * (b[1] - pad) / t + '%';
         m.style.width = 100 * (b[2] - b[0] + 2 * pad) / w + '%'; m.style.height = 100 * (b[3] - b[1] + 2 * pad) / t + '%';
@@ -310,24 +319,59 @@
     }
     if (s.phase === 'done') {
       FIELDS.forEach(function (f) { var v = s.read[f[0]]; if (v && !v.sure && s.confirmed[f[0]] === undefined) add('field-' + f[0], null, 'doubt', v.boxes); });
-      s.result.findings.forEach(function (f, i) { add(f.id + i, String(i + 1), 'sev-' + f.severity, f.evidence[0].boxes || []); });
+      // Strongest last, so a shared box takes its colour.
+      s.result.findings.map(function (f, i) { return [f, i]; }).reverse().forEach(function (x) { add(x[0].id + x[1], String(x[1] + 1), 'sev-' + x[0].severity, x[0].evidence[0].boxes || []); });
     }
     if (s.canvas) { s.canvas.setAttribute('role', 'img'); s.canvas.setAttribute('aria-label', 'The scanned page'); }
-    return h('div', { class: 'page' + (s.phase === 'reading' ? ' reading' : '') }, [s.canvas || h('div', { class: 'blank' }), h('div', { class: 'marks', 'aria-hidden': 'true' }, marks)]);
+    return h('div', { class: 'sheet' + (tags.length ? ' numbered' : '') }, [
+      h('div', { class: 'gutter', 'aria-hidden': 'true' }, tags),
+      h('div', { class: 'page' + (s.phase === 'reading' ? ' reading' : '') }, [s.canvas || h('div', { class: 'blank' }), h('div', { class: 'marks', 'aria-hidden': 'true' }, marks)])
+    ]);
+  }
+  // Numbers sit beside the page, level with their line, and are moved down when two would touch.
+  function placeTags() {
+    var g = main.querySelector('.gutter'), next = 0;
+    if (!g) return;
+    Array.prototype.slice.call(g.children).sort(function (a, b) { return a.at - b.at || a.textContent - b.textContent; }).forEach(function (t) {
+      var top = Math.max(next, t.at * g.offsetHeight - t.offsetHeight / 2);
+      t.style.top = top + 'px';
+      next = top + t.offsetHeight + 2;
+    });
   }
 
+  var OFFICES = Object.keys(D.archiveIndex).map(function (k) { return k.split('|')[0].toLowerCase(); }).filter(function (o, i, a) { return a.indexOf(o) === i; });
+  function fixInput(s, key, value) {
+    var el;
+    if (key === 'office') el = h('select', { id: 'fix-' + key }, OFFICES.concat('another office').map(function (o) { return h('option', { value: o, text: shown('office', o) }); }));
+    else if (key === 'date') el = h('input', { id: 'fix-' + key, type: 'date', required: true, min: '1800-01-01', max: '2099-12-31' });
+    else el = h('input', { id: 'fix-' + key, type: 'text', inputmode: 'numeric', autocomplete: 'off', required: true, pattern: '[0-9]{1,4}(-[A-Z])?', title: 'A number, such as 77 or 77-B' });
+    if (value !== null && value !== undefined) el.value = value;
+    if (key === 'office' && el.selectedIndex === -1) el.value = 'another office';
+    // What someone typed must survive the page being drawn again.
+    el.addEventListener('input', function () { s.typed[key] = el.value; });
+    return el;
+  }
+
+  // Any value can be corrected, also one Selo is sure of, because the reader can be wrong.
   function fieldRow(s, key, label) {
     var f = s.read[key], own = s.confirmed[key];
     var state = own !== undefined ? 'checked by you' : !f || f.value === null ? 'not read' : f.sure ? 'read clearly' : 'not sure';
     var value = own !== undefined ? own : f ? f.value : null;
-    var asks = { date: 'date', livro: 'number', folio: 'number' }[key];
     var form = null;
-    if (asks && (state === 'not sure' || state === 'not read')) {
-      var input = h('input', { id: 'fix-' + key, type: asks, required: true, min: asks === 'number' ? '1' : null, value: value });
-      form = h('form', { class: 'fix', onsubmit: function (e) { e.preventDefault(); s.confirmed[key] = asks === 'number' ? +input.value : input.value; judge(s); render(); } }, [
-        h('label', { for: 'fix-' + key, text: 'Check it on the page' }), input, h('button', { class: 'btn small', type: 'submit', 'data-key': 'fix-' + key, text: 'Confirm' }),
-        f ? h('button', { class: 'btn small ghost', type: 'button', 'data-key': 'show-' + key, onclick: function () { pickMark('field-' + key); }, text: 'Show me' }) : null
+    if (key !== 'survey' && key !== 'area') {
+      var doubt = /^not/.test(state), input = fixInput(s, key, s.typed[key] !== undefined ? s.typed[key] : value);
+      form = h('form', { class: 'fix', onsubmit: function (e) {
+        e.preventDefault();
+        s.confirmed[key] = /^\d+$/.test(input.value) ? +input.value : input.value;
+        delete s.typed[key];
+        if (!doubt) { form.open = false; form.firstChild.focus(); }
+        judge(s); render();
+      } }, [
+        h('label', { for: 'fix-' + key, text: 'Check it on the page' }), input, h('button', { class: 'btn small', type: 'submit', 'data-key': (doubt ? 'fix-' : 'save-') + key, text: 'Confirm' }),
+        doubt && f ? h('button', { class: 'btn small ghost', type: 'button', 'data-key': 'show-' + key, onclick: function () { pickMark('field-' + key); }, text: 'Show me' }) : null
       ]);
+      // Same key as the button it replaces, so keyboard focus stays on this row.
+      if (!doubt) form = h('details', { class: 'change', 'data-key': 'change-' + key }, [h('summary', { 'data-key': 'fix-' + key }, ['Change', h('span', { class: 'vh', text: ' ' + label.toLowerCase() })]), form]);
     }
     return h('div', { class: 'row' }, [h('dt', { text: label }), h('dd', null, [h('span', { class: 'val', text: value === null ? '–' : shown(key, value) }), h('span', { class: 'state' + (/^not/.test(state) ? ' doubt' : ''), text: state }), form])]);
   }
@@ -336,7 +380,7 @@
     var r = s.result, v = SCAN_VERDICT[r.verdict];
     return [
       s.recordedOn ? h('p', { class: 'recorded', text: 'Recorded run. The reading service did not answer, so this is what it returned for this sample on ' + longDate(s.recordedOn) + '.' }) : null,
-      h('div', { class: 'verdict' }, [h('span', { class: 'badge v-' + r.verdict.toLowerCase(), text: v[0] }), h('span', { text: v[1] })]),
+      h('div', { class: 'verdict', tabindex: '-1', 'data-key': 'outcome' }, [h('span', { class: 'badge v-' + r.verdict.toLowerCase(), text: v[0] }), h('span', { text: v[1] })]),
       r.findings.length ? h('h3', { text: 'Findings' }) : null,
       h('ol', { class: 'findings' }, r.findings.map(function (f, i) {
         var key = f.id + i;
@@ -366,8 +410,8 @@
       } });
     }
     var body = null;
-    if (busy) body = h('div', { class: 'scan' }, [pageView(s), h('div', null, h('p', { class: 'lede', text: 'Reading the page more than once and comparing the results. This usually takes about ten seconds.' }))]);
-    else if (s.phase === 'error') body = h('div', { class: 'proof bad' }, [h('h3', { text: 'That page was not read' }), h('p', { text: s.error }), h('button', { type: 'button', class: 'btn small', onclick: s.again, text: 'Try again' })]);
+    if (busy) body = h('div', { class: 'scan' }, [pageView(s), h('div', null, h('p', { class: 'lede', text: 'Reading the page four times and comparing the results. This can take up to half a minute.' }))]);
+    else if (s.phase === 'error') body = h('div', { class: 'proof bad' }, [h('h3', { text: 'That page was not read' }), h('p', { text: s.error }), h('button', { type: 'button', class: 'btn small', 'data-key': 'outcome', onclick: s.again, text: 'Try again' })]);
     else if (s.phase === 'done') body = h('div', { class: 'scan' }, [pageView(s), h('div', null, scanResult(s))]);
     return [
       section('Read a scan', 'Selo reads a typed Portuguese deed from a picture, then runs its rules on the words it read. If a word is unclear, Selo says so instead of guessing. Handwriting is not supported.', [
@@ -408,10 +452,10 @@
             var st = desk.state(q.mutationNo);
             var action;
             var lydiaRow = q.mutationNo === D.notices[0].mutationNo;
-            if (st.status === 'Pending') action = h('button', { type: 'button', class: 'btn small' + (q.verdict === 'Hold' ? ' danger' : ''), onclick: function () { act(function () { desk.hold(q.mutationNo, actingOfficer, q.result.findings.length + ' findings'); }); }, text: 'Place hold', 'data-tour': lydiaRow ? 'desk-action' : null });
-            else if (st.status === 'Held') action = h('button', { type: 'button', class: 'btn small ghost', onclick: function () { act(function () { desk.requestRelease(q.mutationNo, actingOfficer); }); }, text: 'Request release' });
-            else if (st.status === 'Release requested') action = h('button', { type: 'button', class: 'btn small ghost', onclick: function () { act(function () { desk.approveRelease(q.mutationNo, actingOfficer); }); }, text: 'Approve release' });
-            else action = h('span', { text: 'Released' });
+            if (st.status === 'Pending') action = h('button', { type: 'button', 'data-key': 'act-' + q.mutationNo, class: 'btn small' + (q.verdict === 'Hold' ? ' danger' : ''), onclick: function () { act(function () { desk.hold(q.mutationNo, actingOfficer, q.result.findings.length + ' findings'); }); }, text: 'Place hold', 'data-tour': lydiaRow ? 'desk-action' : null });
+            else if (st.status === 'Held') action = h('button', { type: 'button', 'data-key': 'act-' + q.mutationNo, class: 'btn small ghost', onclick: function () { act(function () { desk.requestRelease(q.mutationNo, actingOfficer); }); }, text: 'Request release' });
+            else if (st.status === 'Release requested') action = h('button', { type: 'button', 'data-key': 'act-' + q.mutationNo, class: 'btn small ghost', onclick: function () { act(function () { desk.approveRelease(q.mutationNo, actingOfficer); }); }, text: 'Approve release' });
+            else action = h('span', { 'data-key': 'act-' + q.mutationNo, tabindex: '-1', text: 'Released' });
             return h('tr', { 'data-tour': lydiaRow ? 'desk-row' : null }, [
               h('td', null, [h('a', { href: '#/verify?deed=' + q.deedId, text: q.mutationNo }), h('div', { class: 'sub', text: q.notice.village + ', ' + q.notice.taluka + ' · ' + q.notice.nature })]),
               h('td', { text: q.notice.applicant }),
@@ -459,7 +503,7 @@
         resultBox('Folio 33: the deed Sunvista relies on', forged, false)
       ]),
       section('What if an insider rewrites the 2019 seal?', 'The insider holds the signing key, changes the 2019 fingerprint of folio 33 to match the forged sheet, and re-signs the whole log.', [
-        h('button', { type: 'button', class: 'btn danger', 'data-tour': 'rewrite-btn', onclick: function () { rewrite = S.rewriteDemo(ledger, D); render(); }, text: 'Try the rewrite' }),
+        h('button', { type: 'button', class: 'btn danger', 'data-key': 'rewrite', 'data-tour': 'rewrite-btn', onclick: function () { rewrite = S.rewriteDemo(ledger, D); render(); }, text: 'Try the rewrite' }),
         rewrite ? h('div', { class: 'proof bad', role: 'status', 'data-tour': 'rewrite-result' }, [
           h('h3', { text: 'Rewrite caught' }),
           h('p', { text: rewrite.explanation }),
@@ -482,7 +526,7 @@
     var draft = S.draftObjection(o, notice, r, { place: 'Lisbon' });
     var status = h('span', { class: 'status', role: 'status', 'aria-live': 'polite' });
     return [
-      section('Objection, ready to sign and file', 'Selo drafts the owner\'s objection with every finding and its evidence. Lydia reads it, signs it and files it herself or through her lawyer. Selo never files on anyone\'s behalf.', [
+      section('Objection, ready to sign and file', 'Selo drafts the owner\'s objection with the findings and their evidence. Lydia reads it, signs it and files it herself or through her lawyer. Selo never files on anyone\'s behalf.', [
         h('pre', { class: 'letter', tabindex: '0', 'data-tour': 'letter', text: draft.body }),
         h('p', null, [h('button', { type: 'button', class: 'btn', onclick: function () {
           if (navigator.clipboard) navigator.clipboard.writeText(draft.body).then(function () { status.textContent = ' Copied.'; }, function () { status.textContent = ' Copy failed. Select the text instead.'; });
@@ -513,6 +557,7 @@
     var open = same ? Array.prototype.map.call(main.querySelectorAll('details[open][data-key]'), function (d) { return d.getAttribute('data-key'); }) : [];
     var nodes = view(p.params);
     main.replaceChildren.apply(main, nodes);
+    placeTags();
     main.querySelectorAll('[data-key]').forEach(function (el) {
       var k = el.getAttribute('data-key');
       if (open.indexOf(k) !== -1) el.open = true;
@@ -525,6 +570,7 @@
     lastRoute = p.route;
   }
 
+  window.addEventListener('resize', placeTags);
   window.addEventListener('hashchange', function () { if (parse().route === 'verify') activeFinding = null; render(); });
   render();
 })();
