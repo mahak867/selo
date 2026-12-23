@@ -32,7 +32,8 @@ function person(r, faith, sex, family) {
   }
   const sur = family || (r.chance(0.35) ? `${r.pick(SURNAMES)} e ${r.pick(SURNAMES)}` : `${r.chance(0.3) ? 'de ' : ''}${r.pick(SURNAMES)}`);
   const parts = sur.split(' e '); if (parts.length === 2 && parts[0] === parts[1]) return person(r, faith, sex, family);
-  return { name: [r.pick(sex === 'f' ? WOMEN : MEN), r.pick(MIDDLE), sur].filter(Boolean).join(' '), sex, sur };
+  const first = r.pick(sex === 'f' ? WOMEN : MEN), middle = r.pick(MIDDLE), twice = middle && first.includes(middle.split(' ').pop());
+  return { name: [first, twice ? '' : middle, sur].filter(Boolean).join(' '), sex, sur };
 }
 
 const era = (date) => (date < '1959-01-01' ? 'rupia' : date < '1962-05-15' ? 'escudo' : 'rupee');
@@ -42,7 +43,7 @@ function money(n, part, kind, style) {
   const s = style || 0;
   if (kind === 'rupia') {
     const t = part % 16, words = `${number(n, true)} rupias${t ? ` e ${number(t, true)} tanga${t > 1 ? 's' : ''}` : ''}`;
-    return { words, figs: [`Rps. ${dotted(n)}-${t}-0`, `Rps. ${dotted(n)}:${String(t).padStart(2, '0')}:00`, `${dotted(n)} rupias${t ? ` e ${t} tangas` : ''}`][s % 3] };
+    return { words, figs: [`Rps. ${dotted(n)}-${t}-0`, `Rps. ${dotted(n)}:${String(t).padStart(2, '0')}:00`, `${dotted(n)} rupias${t ? ` e ${t} tanga${t > 1 ? 's' : ''}` : ''}`][s % 3] };
   }
   if (kind === 'escudo') { const v = Math.min(n * 6, 999000); return { words: `${number(v)} escudos`, figs: s % 2 ? `Esc. ${dotted(v)}$00` : `${dotted(v)}$00` }; }
   const p = part % 100;

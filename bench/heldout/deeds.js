@@ -23,6 +23,18 @@ const of = (name) => (/^Ilhas/.test(name) ? `das ${name}` : `de ${name}`);
 const shift = (date, years, r) => { const [y] = parse(date); const m = r.int(1, 12); return iso(y + years, m, r.int(1, daysIn(y + years, m))); };
 const norm = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 
+// Books of notes are numbered on from year to year, so a later deed never sits in an earlier book.
+const BOOKS = { Salcete: [210, 13], Bardez: [180, 11], Ilhas: [260, 14], Bicholim: [60, 5], 'Quepém': [70, 5] };
+const bookOn = (comarca, date) => { const [first, perYear] = BOOKS[comarca]; return first + Math.floor(((Date.parse(date) - Date.parse('1930-01-01')) / 31557600000) * perYear); };
+
+// When an earlier loan was made: before this deed, and in the same money.
+function loanDate(date, kind, close, r) {
+  const same = (d) => W.era(d) === W.era(date) && (kind !== 'paise' || d >= '1964-06-01');
+  for (const years of close ? [1] : r.shuffle([1, 2, 3, 4, 5, 6])) { const d = shift(date, -years, r); if (same(d)) return d; }
+  for (let days = r.int(60, 240); days > 20; days = Math.floor(days / 2)) { const d = new Date(Date.parse(date) - days * 864e5).toISOString().slice(0, 10); if (same(d)) return d; }
+  return new Date(Date.parse(date) - 20 * 864e5).toISOString().slice(0, 10);
+}
+
 // Number and gender of a group of parties, so the clauses agree.
 function gram(group) {
   const pl = group.length > 1, f = group.every((p) => p.sex === 'f'), e = pl ? (f ? 'as' : 'os') : f ? 'a' : 'o';
@@ -102,7 +114,7 @@ function draft(spec) {
   c.wit = [W.person(r, r.chance(0.7) ? 'c' : 'h', 'm').name, W.person(r, 'c', 'm').name];
   c.rogo = W.person(r, 'c', 'm').name;
   c.agent = W.person(r, c.B.faith, 'm').name; c.agent2 = c.A.people[0].sex === 'm' ? c.A.people[0].name : W.person(r, c.faith, 'm').name;
-  c.livro = r.int(38, 940); c.folio = r.int(1, 98); c.verso = r.chance(0.5);
+  c.livro = bookOn(comarca, spec.date); c.folio = r.int(1, 98); c.verso = r.chance(0.5);
   c.worth = r.pick([r.int(3, 40) * 50, r.int(8, 90) * 25, r.int(200, 4800)]); c.part = r.chance(0.4) ? r.int(1, 15) : 0;
   c.moneyKind = W.era(c.date) === 'rupee' ? (c.date < '1964-06-01' ? 'naye' : 'paise') : W.era(c.date);
   c.moneyStyle = r.int(0, 2);
@@ -115,6 +127,11 @@ function draft(spec) {
   for (const x of traits) x.apply(c, s(`hard ${x.id}`));
   for (const x of kinds) x.apply(c, s(`error ${x.id}`), plant);
   for (const x of right) x.apply(c, s(`right ${x.id}`), false);
+  const fixedTitle = !!c.titleNote || [...kinds, ...right].some((x) => x.slot === 'title');
+  if (c.act === 'quittance') {
+    const l = s('loan'); c.loanDate = c.loanDate || loanDate(c.date, c.moneyKind, fixedTitle, l);
+    if (!fixedTitle && c.title.date >= c.loanDate) { c.title.date = shift(c.loanDate, -l.int(2, 20), l); c.title.words = dateWords(c.title.date); }
+  }
 
   const amount = (n, part) => W.money(n, part, c.moneyKind, c.moneyStyle);
   const priced = c.price || amount(c.worth, c.part);
@@ -135,7 +152,7 @@ function draft(spec) {
   }
 
   const [y, m, d] = parse(c.date), day = d === 1 ? 'primeiro dia' : `${number(d)} dias`, month = dateWords(c.date).split(' de ').slice(-2, -1)[0];
-  const seat = `nesta ${c.town} de ${c.now(c.seat)}`, street = c.street ? `, sito na ${c.street}${c.postal ? `, ${c.postal}` : ''},` : '';
+  const seat = `nesta ${c.town} de ${c.now(c.seat)}`, street = c.street ? `, sito na ${c.street}${c.postal ? `, ${c.postal}` : ''},` : / em /.test(officeName) ? ',' : '';
   const known = t.pick(['pessoas cuja identidade reconheço', 'pessoas do meu conhecimento', 'cuja identidade foi abonada pelas testemunhas deste acto']);
   add(t.pick([
     `Saibam quantos esta pública ${title.toLowerCase()} virem que, no ano do Nascimento de Nosso Senhor Jesus Cristo de ${number(y)}, ${d === 1 ? 'ao' : 'aos'} ${day} do mês de ${month}, ${seat} e ${officeName}${street} perante mim, ${c.notary}, notário público da mesma comarca, e as testemunhas idóneas no fim nomeadas, compareceram:`,
@@ -145,7 +162,8 @@ function draft(spec) {
   ]));
 
   const A = gram(c.A.people), B0 = gram(c.B.people);
-  const comunidade = c.act === 'lease' && t.chance(0.65);
+  const comunidade = c.act === 'lease' && t.chance(0.65) && !fixedTitle;
+  if (comunidade) c.title.date = null;
   const fill = (party, married, birth) => party.text.replace('%MARRIED%', married).replace('%BIRTH%', birth);
   const usual = t.pick(['casados segundo o costume do reino', 'casados em comunhão geral de bens', 'casados']);
   const proxy = c.abroad && !c.abroadUse ? `, mas ora residente${B0.pl ? 's' : ''} em ${c.abroad}, e neste acto representad${B0.e} por seu procurador ${c.agent}, conforme a procuração que fica arquivada` : '';
@@ -157,8 +175,9 @@ function draft(spec) {
   else add(`De uma parte, como ${A1}, ${firstText}; e de outra parte, como ${B1}, ${secondText}; ${known}.`);
   if (c.ids.length) add(c.ids.join(' '));
 
-  const how = c.title.how === 'bought'
-    ? `por compra feita a ${c.title.from}, por escritura de ${c.title.words}, lavrada a folhas ${number(c.title.folio)} do livro de notas número ${number(c.title.book)}${t.chance(0.5) ? ' deste mesmo cartório' : ''}`
+  const same = t.chance(0.5) && c.title.book < c.livro;
+  const how = comunidade ? 'desde tempo imemorial, como consta do tombo da mesma Comunidade' : c.title.how === 'bought'
+    ? `por compra feita a ${c.title.from}, por escritura de ${c.title.words}, lavrada a folhas ${number(c.title.folio)} do livro de notas número ${number(c.title.book)}${same ? ' deste mesmo cartório' : ''}`
     : `por lhe${G.pl ? 's' : ''} haver cabido nas partilhas a que se procedeu por óbito de ${c.title.from}, julgadas por sentença de ${c.title.words}`;
   const titleText = c.titleNote ? `${how}${c.titleNote}` : how;
   const pay = c.pay ? `, ${c.pay},` : '';
@@ -191,8 +210,7 @@ function draft(spec) {
     add(`${say(G, 1)} Que lhe${G.v('', 's')} pertence ${landText(c, c.land, 'o')}, havido ${titleText}. Que, pela presente escritura, ${G.v('dá', 'dão')} de aforamento perpétuo ${B0.to} ${B1} o domínio útil do mesmo prédio, reservando para si o domínio directo, pelo foro anual de ${cost(rent)}, pago em ${t.pick(['Janeiro', 'Março', 'Maio', 'Dezembro'])} de cada ano${pay ? `,${pay.replace(/,/g, '')}` : ''}, com laudémio nos termos da lei.${clause}`);
     add(`${say(B0, 2)} que aceita${B0.v('', 'm')} o aforamento e se obriga${B0.v('', 'm')} a cultivar e demarcar o prédio, a pagar o foro no seu vencimento e a não o dividir nem alhear sem licença d${G.e} ${A1.replace(/ outorgantes?$/, '')}.`);
   } else {
-    const back = c.loanDate || shift(c.date, -s('loan').int(1, 6), s('loan'));
-    add(`${say(G, 1)} Que por escritura de ${dateWords(back)}, deste cartório, ${B0.the} ${B1} se constituí${B0.v('u', 'ram')} devedor${B0.pl ? (B0.f ? 'as' : 'es') : B0.f ? 'a' : ''} da quantia de ${cost(c.debt || priced)}, a juro de ${t.pick(['seis', 'oito', 'nove'])} por cento ao ano, com hipoteca ${landText(c, c.land, 'do')}, prédio que lhe${B0.v('', 's')} pertence ${titleText.replace(/^por lhes? haver/, 'por haver')}.`);
+    add(`${say(G, 1)} Que por escritura de ${dateWords(c.loanDate)}, deste cartório, ${B0.the} ${B1} se constitu${B0.v('iu', 'íram')} devedor${B0.pl ? (B0.f ? 'as' : 'es') : B0.f ? 'a' : ''} da quantia de ${cost(c.debt || priced)}, a juro de ${t.pick(['seis', 'oito', 'nove'])} por cento ao ano, com hipoteca ${landText(c, c.land, 'do')}, prédio que lhe${B0.v('', 's')} pertence ${titleText.replace(/^por lhes? haver/, 'por haver')}.`);
     add(`Que tendo ${G.the} ${A1} recebido${pay} todo o capital e juros${c.debt ? `, que ao presente somam ${cost(priced)}` : ''}, ${G.v('dá', 'dão')} plena e geral quitação e autoriza${G.v('', 'm')} o cancelamento da respectiva inscrição, renunciando a todo o direito e acção que sobre o dito prédio pudesse${G.v('', 'm')} ter.${clause}`);
     add(accept);
   }

@@ -131,7 +131,7 @@ const titled = (c, date) => { c.title.how = 'bought'; c.title.date = date; c.tit
 E['chron-later-title'] = {
   slot: 'title',
   apply(c, r, bad) {
-    const [y] = parse(c.date), k = r.int(1, 9), m = r.int(1, 12), year = y + (bad ? k : -k);
+    const [y] = parse(c.date), k = r.int(2, 9), m = r.int(1, 12), year = y + (bad ? k : -k);
     titled(c, iso(year, m, r.int(1, 28)));
     if (bad) c.plantText('chron-later-title', c.title.words);
   }
