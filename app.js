@@ -238,7 +238,7 @@
   }
 
   async function readPage(getBlob, sample) {
-    var mine = scan = { phase: 'reading', sample: sample, confirmed: {}, again: function () { readPage(getBlob, sample); } };
+    var mine = scan = { phase: 'reading', sample: sample, confirmed: {}, typed: {}, again: function () { readPage(getBlob, sample); } };
     activeMark = null;
     say('Reading the page. This can take up to half a minute.');
     render();
@@ -263,19 +263,23 @@
       say(mine.error);
     }
     render();
+    // The button that started this was switched off meanwhile, so give the keyboard somewhere to go.
+    var next = document.activeElement === document.body && main.querySelector('[data-key="outcome"]');
+    if (next) next.focus({ preventScroll: true });
   }
 
   // The same rules run on the server and here, so a person's correction can be applied at once.
   function judge(s) {
     s.result = S.checkScan(s.read, ctx, s.confirmed);
     s.phase = 'done';
-    say(SCAN_VERDICT[s.result.verdict][0] + '. ' + s.result.findings.length + ' findings.');
+    var n = s.result.findings.length;
+    say(SCAN_VERDICT[s.result.verdict][0] + '. ' + (n === 1 ? '1 finding.' : n + ' findings.'));
   }
 
   var SCAN_VERDICT = {
     Hold: ['Hold', 'At least one strong finding. An officer should look before this deed is relied on.'],
     Review: ['Review', 'Something does not fit. Each point may have an innocent explanation.'],
-    Unread: ['Could not judge', 'Selo did not read enough of this page to say anything about it. Check the marked words, or try a sharper scan.'],
+    Unread: ['Could not judge', 'Part of this page was not clear enough. The list below says which part. Fill it in from the page, or try a sharper scan.'],
     Proceed: ['Nothing found', 'No problem in the checks Selo could run on this page. That does not prove the deed is genuine.']
   };
 
@@ -335,18 +339,39 @@
     });
   }
 
+  var OFFICES = Object.keys(D.archiveIndex).map(function (k) { return k.split('|')[0].toLowerCase(); }).filter(function (o, i, a) { return a.indexOf(o) === i; });
+  function fixInput(s, key, value) {
+    var el;
+    if (key === 'office') el = h('select', { id: 'fix-' + key }, OFFICES.concat('another office').map(function (o) { return h('option', { value: o, text: shown('office', o) }); }));
+    else if (key === 'date') el = h('input', { id: 'fix-' + key, type: 'date', required: true, min: '1800-01-01', max: '2099-12-31' });
+    else el = h('input', { id: 'fix-' + key, type: 'text', inputmode: 'numeric', autocomplete: 'off', required: true, pattern: '[0-9]{1,4}(-[A-Z])?', title: 'A number, such as 77 or 77-B' });
+    if (value !== null && value !== undefined) el.value = value;
+    if (key === 'office' && el.selectedIndex === -1) el.value = 'another office';
+    // What someone typed must survive the page being drawn again.
+    el.addEventListener('input', function () { s.typed[key] = el.value; });
+    return el;
+  }
+
+  // Any value can be corrected, also one Selo is sure of, because the reader can be wrong.
   function fieldRow(s, key, label) {
     var f = s.read[key], own = s.confirmed[key];
     var state = own !== undefined ? 'checked by you' : !f || f.value === null ? 'not read' : f.sure ? 'read clearly' : 'not sure';
     var value = own !== undefined ? own : f ? f.value : null;
-    var asks = { date: 'date', livro: 'number', folio: 'number' }[key];
     var form = null;
-    if (asks && (state === 'not sure' || state === 'not read')) {
-      var input = h('input', { id: 'fix-' + key, type: asks, required: true, min: asks === 'number' ? '1' : null, value: value });
-      form = h('form', { class: 'fix', onsubmit: function (e) { e.preventDefault(); s.confirmed[key] = asks === 'number' ? +input.value : input.value; judge(s); render(); } }, [
-        h('label', { for: 'fix-' + key, text: 'Check it on the page' }), input, h('button', { class: 'btn small', type: 'submit', 'data-key': 'fix-' + key, text: 'Confirm' }),
-        f ? h('button', { class: 'btn small ghost', type: 'button', 'data-key': 'show-' + key, onclick: function () { pickMark('field-' + key); }, text: 'Show me' }) : null
+    if (key !== 'survey' && key !== 'area') {
+      var doubt = /^not/.test(state), input = fixInput(s, key, s.typed[key] !== undefined ? s.typed[key] : value);
+      form = h('form', { class: 'fix', onsubmit: function (e) {
+        e.preventDefault();
+        s.confirmed[key] = /^\d+$/.test(input.value) ? +input.value : input.value;
+        delete s.typed[key];
+        if (!doubt) { form.open = false; form.firstChild.focus(); }
+        judge(s); render();
+      } }, [
+        h('label', { for: 'fix-' + key, text: 'Check it on the page' }), input, h('button', { class: 'btn small', type: 'submit', 'data-key': (doubt ? 'fix-' : 'save-') + key, text: 'Confirm' }),
+        doubt && f ? h('button', { class: 'btn small ghost', type: 'button', 'data-key': 'show-' + key, onclick: function () { pickMark('field-' + key); }, text: 'Show me' }) : null
       ]);
+      // Same key as the button it replaces, so keyboard focus stays on this row.
+      if (!doubt) form = h('details', { class: 'change', 'data-key': 'change-' + key }, [h('summary', { 'data-key': 'fix-' + key }, ['Change', h('span', { class: 'vh', text: ' ' + label.toLowerCase() })]), form]);
     }
     return h('div', { class: 'row' }, [h('dt', { text: label }), h('dd', null, [h('span', { class: 'val', text: value === null ? '–' : shown(key, value) }), h('span', { class: 'state' + (/^not/.test(state) ? ' doubt' : ''), text: state }), form])]);
   }
@@ -355,7 +380,7 @@
     var r = s.result, v = SCAN_VERDICT[r.verdict];
     return [
       s.recordedOn ? h('p', { class: 'recorded', text: 'Recorded run. The reading service did not answer, so this is what it returned for this sample on ' + longDate(s.recordedOn) + '.' }) : null,
-      h('div', { class: 'verdict' }, [h('span', { class: 'badge v-' + r.verdict.toLowerCase(), text: v[0] }), h('span', { text: v[1] })]),
+      h('div', { class: 'verdict', tabindex: '-1', 'data-key': 'outcome' }, [h('span', { class: 'badge v-' + r.verdict.toLowerCase(), text: v[0] }), h('span', { text: v[1] })]),
       r.findings.length ? h('h3', { text: 'Findings' }) : null,
       h('ol', { class: 'findings' }, r.findings.map(function (f, i) {
         var key = f.id + i;
@@ -386,7 +411,7 @@
     }
     var body = null;
     if (busy) body = h('div', { class: 'scan' }, [pageView(s), h('div', null, h('p', { class: 'lede', text: 'Reading the page four times and comparing the results. This can take up to half a minute.' }))]);
-    else if (s.phase === 'error') body = h('div', { class: 'proof bad' }, [h('h3', { text: 'That page was not read' }), h('p', { text: s.error }), h('button', { type: 'button', class: 'btn small', onclick: s.again, text: 'Try again' })]);
+    else if (s.phase === 'error') body = h('div', { class: 'proof bad' }, [h('h3', { text: 'That page was not read' }), h('p', { text: s.error }), h('button', { type: 'button', class: 'btn small', 'data-key': 'outcome', onclick: s.again, text: 'Try again' })]);
     else if (s.phase === 'done') body = h('div', { class: 'scan' }, [pageView(s), h('div', null, scanResult(s))]);
     return [
       section('Read a scan', 'Selo reads a typed Portuguese deed from a picture, then runs its rules on the words it read. If a word is unclear, Selo says so instead of guessing. Handwriting is not supported.', [

@@ -430,15 +430,36 @@
   }
 
   // Clerks spelled one name many ways: Meneses or Menezes, D'Souza or DSouza. A letter or so apart is the same person.
+  // Francisco and Francisca are not.
   function sameName(a, b) {
     a = plain(a).replace(/['.]/g, ''); b = plain(b).replace(/['.]/g, '');
+    var x = a.split(' ')[0], y = b.split(' ')[0];
+    if (x !== y && x.slice(0, -1) === y.slice(0, -1) && /[ao]$/.test(x) && /[ao]$/.test(y)) return false;
+    return apart(a, b) <= Math.max(1, Math.floor(b.length / 8));
+  }
+
+  // How many letters apart two words are.
+  function apart(a, b) {
     var row = [], i, j;
     for (j = 0; j <= b.length; j++) row[j] = j;
     for (i = 1; i <= a.length; i++) {
       var prev = row[0]; row[0] = i;
       for (j = 1; j <= b.length; j++) { var up = row[j]; row[j] = Math.min(up + 1, row[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = up; }
     }
-    return row[b.length] <= Math.max(1, Math.floor(b.length / 8));
+    return row[b.length];
+  }
+
+  // Is this person named anywhere in a page of OCR? 2: yes. 1: something like it, so do not say it is missing. 0: no.
+  function namedIn(text, name) {
+    var raw = text.replace(/['’]/g, '').split(/[^\p{L}\d]+/u), words = raw.map(plain), p = plain(name).replace(/'/g, '').split(' ');
+    var first = p[0], last = p[p.length - 1], best = 0;
+    // A loose match must at least look like a name, or "como" would pass for "João".
+    function near(i, n) { var d = apart(words[i], n); return d <= (n.length > 3 ? 1 : 0) ? 2 : d <= Math.ceil(n.length / 3) && /^[\p{Lu}\d]/u.test(raw[i]) ? 1 : 0; }
+    for (var i = 0; i < words.length && best < 2; i++) {
+      var a = near(i, first);
+      if (a) for (var j = i + 1; j < Math.min(words.length, i + 7); j++) best = Math.max(best, Math.min(a, near(j, last)));
+    }
+    return best;
   }
 
   // Words that did not exist yet on the deed's own date. Checked in the Portuguese original only.
@@ -496,9 +517,9 @@
         'Two sources say the capital stopped being called Nova Goa in May 1947; others give a later date.', [at(novaGoa)], 'novaGoa'));
     }
     if (d < RULES.landRevenueFormsFrom) {
-      // OCR often reads the numeral I as 1 or l.
-      var pair = see(/\bform(?:ularios?|s)?\.? (?:n[.os]{0,4} |numeros? )?[i1l] (?:e|&|and) (?:form(?:ulario)?\.? )?x[i1l]v\b/);
-      var one = pair ? null : see(/\bformulario (?:n[.o]{0,3} )?x[i1l]v\b/);
+      // OCR often reads the numeral I as 1, l or |.
+      var pair = see(/\bform(?:ularios?|s)?\.? (?:n[.os]{0,4} |numeros? )?[i1l|!] ?(?:e|&|and) (?:form(?:ulario)?\.? )?x[i1l|!]v\b/);
+      var one = pair ? null : see(/\bformulario (?:n[.o]{0,3} )?x[i1l|!]v\b/);
       var published = d >= RULES.landRevenueCodePublished;
       if (pair || one) {
         var ev = [at(pair || one)], tr = pair ? locate('translation', t, 'Forms I and XIV') : null;
@@ -633,12 +654,15 @@
   // `read` is what OCR returned: the text, the place of every word and the fields, each marked sure or not.
   // Words must be clear, and a second reading must show the same problem, before it counts as a finding.
   // Whatever fails that is listed as unread. It never becomes a finding, and never a clean result.
-  var CLEAR = 50;
+  var CLEAR = 50, ENOUGH = 0.6;
+  var LATER = ' On a scan this could also be a stamp or note added later, so it only asks for a look.';
 
   // `confirmed` holds values a person checked against the scan, such as { date: '1960-03-14' }.
   function checkScan(read, ctx, confirmed) {
     confirmed = confirmed || {};
     var findings = [], unread = [], skipped = [];
+    // `blocks` marks a check that failed because the page was unclear. Then the page is never called clean.
+    function skip(check, why, blocks) { skipped.push({ check: check, why: why, blocks: !!blocks }); }
     function val(k) { return confirmed[k] !== undefined ? confirmed[k] : read[k] && read[k].sure ? read[k].value : null; }
     function mark(start, end) {
       var words = read.spans.filter(function (w) { return w.start < end && w.end > start; });
@@ -646,39 +670,68 @@
     }
     var date = val('date'), office = val('office'), livro = val('livro'), folio = val('folio');
     var people = read.people.filter(function (p) { return p.sure; });
+    var texts = [read.text].concat(read.others);
+
+    if (people.length < 2) skip('Names', 'fewer than two people were read clearly', true);
+    var clear = read.spans.filter(function (w) { return w.confidence >= CLEAR; }).length;
+    var most = Math.max.apply(null, texts.map(function (t) { return t.split(' ').length; }));
+    if (clear < 40 || clear < ENOUGH * most) skip('The whole page', 'only ' + clear + ' of about ' + most + ' words were clear', true);
 
     // The archive's index and seals, only for a book this demo holds
-    var keys = office && livro ? Object.keys(ctx.archiveIndex).filter(function (k) { var p = k.split('|'); return plain(p[0]) === plain(office) && +p[1] === livro; }) : [];
-    var key = keys.filter(function (k) { return +k.split('|')[2] === folio; })[0];
-    if (!office || !livro || !folio) skipped.push({ check: 'Archive index and seal ledger', why: 'the office, book or folio was not read clearly' });
-    else if (!key) skipped.push({ check: 'Archive index and seal ledger', why: 'the demo archive does not hold this page' });
+    function place(o) { return plain(o).replace(/^cartorio notarial d[aeo]s? /, ''); }
+    var key = office && livro && folio ? Object.keys(ctx.archiveIndex).filter(function (k) { var p = k.split('|'); return place(p[0]) === place(office) && p[1] === String(livro) && p[2] === String(folio); })[0] : null;
+    if (!office || !livro || !folio) {
+      var cited = livro || folio || read.livro || read.folio;
+      skip('Archive index and seal ledger', cited ? 'the office, book or folio was not read clearly' : 'no book or folio was found on the page', cited);
+    } else if (!key) skip('Archive index and seal ledger', 'the demo archive does not hold this page');
     else {
       var idx = ctx.archiveIndex[key], deed = { office: key.split('|')[0], livro: livro, folio: folio, date: date, signers: people.map(function (p) { return p.value; }) };
-      var cite = mark((read.livro || read.folio || { start: 0 }).start, (read.folio || read.livro || { end: 0 }).end);
-      var known = people.some(function (p) { return idx.parties.some(function (q) { return sameName(p.value, q); }); });
-      if (date && idx.date !== date || people.length >= 2 && !known) findings.push(indexMismatch(deed, idx, cite));
-      else if (!date && people.length < 2) skipped.push({ check: 'Archive index', why: 'neither the date nor the names were read clearly' });
+      var where = [read.livro, read.folio].filter(Boolean);
+      var cite = where.length ? mark(Math.min.apply(null, where.map(function (f) { return f.start; })), Math.max.apply(null, where.map(function (f) { return f.end; }))) : { doc: 'scan', quote: 'Livro ' + livro + ', folha ' + folio + ' (entered by hand)', start: -1, end: -1, boxes: [], clear: true };
+
+      // OCR can misread a date or a name, so one difference asks for a look. Only both together say it is another deed.
+      var seen = idx.parties.map(function (p) { return Math.max.apply(null, texts.map(function (t) { return namedIn(t, p); })); });
+      var missing = idx.parties.filter(function (p, i) { return seen[i] === 0; });
+      var strangers = people.filter(function (p) { return !idx.parties.some(function (q) { return namedIn(p.value, q); }); });
+      var otherPeople = missing.length > 0 && strangers.length > 0, otherDate = !!date && idx.date !== date;
+      if (otherPeople && otherDate) findings.push(indexMismatch(deed, idx, cite));
+      else if (otherPeople) findings.push(finding('index', 'archive index', 'medium', 'Book index names someone this page does not',
+        'The index of Livro ' + livro + ', folha ' + folio + ' names ' + missing.join(' and ') + '. The page names ' + strangers.map(function (p) { return p.value; }).join(' and ') + ' instead.',
+        [mark(strangers[0].start, strangers[0].end), { doc: 'index', quote: idx.kind + ': ' + idx.parties.join(' / ') + ', ' + idx.date, start: -1, end: -1 }]));
+      else if (otherDate) findings.push(finding('index', 'archive index', 'medium', 'Book index gives this page another date',
+        'The index of Livro ' + livro + ', folha ' + folio + ' is dated ' + idx.date + '. The page was read as ' + date + '.',
+        [read.date ? mark(read.date.start, read.date.end) : cite, { doc: 'index', quote: idx.kind + ': ' + idx.parties.join(' / ') + ', ' + idx.date, start: -1, end: -1 }]));
+      else if (!date) skip('Archive index', 'the date was not read clearly', true);
+      else if (seen.some(function (n) { return n < 2; })) skip('Archive index', 'a name in the index was not found clearly on the page', true);
       var inc = verifyInclusion(ctx.ledger, { office: deed.office, livro: livro, folio: folio, content: ctx.archivePage(deed.office, livro, folio) });
       if (inc.verdict === 'replaced') findings.push(sealReplaced(deed, inc, cite));
     }
 
-    if (!date) skipped.push({ check: 'Period words and death records', why: 'the date was not read clearly' });
+    if (!date) skip('Period words and death records', 'the date was not read clearly', true);
     else {
       people.forEach(function (p) { var f = civilFinding(p.value, date, ctx, mark(p.start, p.end)); if (f) findings.push(f); });
       var again = {};
-      read.others.forEach(function (t) { anachronisms({ date: date, original: t, translation: '' }).forEach(function (f) { (again[f.id] = again[f.id] || []).push(f); }); });
-      var seen = anachronisms({ date: date, original: read.text, translation: '' });
-      seen.forEach(function (f) {
+      read.others.forEach(function (t) { anachronisms({ date: date, original: t, translation: '' }).forEach(function (f) { (again[f.title] = again[f.title] || []).push(f); }); });
+      var here = anachronisms({ date: date, original: read.text, translation: '' });
+      here.forEach(function (f) {
         f.evidence = f.evidence.map(function (e) { return mark(e.start, e.end); });
-        if (f.evidence[0].clear && again[f.id]) findings.push(f); else unread.push({ title: f.title, evidence: f.evidence });
+        // Portuguese form names sit in the deed's own sentences. Anything else may be a later stamp.
+        if (f.severity === 'high' && !/^formulario/.test(plain(f.evidence[0].quote))) { f.severity = 'medium'; f.explanation += LATER; }
+        if (f.evidence[0].clear && again[f.title]) findings.push(f); else unread.push({ title: f.title, evidence: f.evidence });
       });
       // Two other readings agree on a problem the clearest one missed: say so, but do not count it.
-      Object.keys(again).forEach(function (id) {
-        if (again[id].length >= 2 && !seen.some(function (g) { return g.id === id; })) unread.push({ title: again[id][0].title, evidence: [] });
+      Object.keys(again).forEach(function (title) {
+        if (again[title].length >= 2 && !here.some(function (g) { return g.id === again[title][0].id; })) unread.push({ title: title, evidence: [] });
       });
+      // A form is named but its number was not readable.
+      var form = date < RULES.landRevenueFormsFrom && !here.some(function (g) { return g.id === 'forms'; }) && !unread.length && /\bformul\w+/.exec(flatten(read.text).flat);
+      if (form && !/^ (?:n[.o]{0,3} )?(?:[a-hj-km-z]|x|vi{0,3}|\d+)\b/.test(flatten(read.text).flat.slice(form.index + form[0].length))) {
+        var ev = evidence('scan', flatten(read.text), form.index, form.index + form[0].length);
+        unread.push({ title: 'Names a form whose number was not readable', evidence: [mark(ev.start, ev.end)] });
+      }
     }
-    var s = sum(findings);
-    return { findings: findings, unread: unread, skipped: skipped, risk: s.risk, verdict: findings.length ? s.verdict : !date || unread.length ? 'Unread' : 'Proceed' };
+    var s = sum(findings), sure = !unread.length && !skipped.some(function (k) { return k.blocks; });
+    return { findings: findings, unread: unread, skipped: skipped, risk: s.risk, verdict: s.verdict === 'Proceed' && !sure ? 'Unread' : s.verdict };
   }
 
   // ---------- Desk ----------

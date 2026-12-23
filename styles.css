@@ -254,3 +254,12 @@ button.chip:disabled { opacity: .55; cursor: default; }
 @media (max-width: 800px) { .scan { grid-template-columns: minmax(0, 1fr); } .sheet { position: relative; top: 0; } }
 @media (max-width: 640px) { .chip, .fix .btn { min-height: 44px; } .box { border-width: 1px; } }
 @media (prefers-reduced-motion: reduce) { .page.reading::after { animation: none; } }
+.read dd { min-width: 0; }
+.fix select { width: 100%; font: 15px var(--sans); padding: 7px 8px; border: 1.5px solid var(--line); border-radius: 8px; color: var(--ink); background: #fff; max-width: 100%; }
+.fix [type="text"] { width: 7em; }
+.change { display: inline-block; margin-left: 8px; }
+.change[open] { display: block; margin-left: 0; }
+.change summary { display: inline-block; cursor: pointer; padding: 4px 0; font-size: 13px; color: var(--cobalt); text-decoration: underline; text-underline-offset: 3px; }
+.verdict:focus { outline: none; }
+.verdict:focus-visible { outline: 3px solid var(--amber); outline-offset: 4px; }
+@media (max-width: 640px) { .change summary { padding: 12px 0; } .fix input, .fix select { font-size: 16px; min-height: 44px; } }

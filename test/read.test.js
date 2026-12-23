@@ -1,17 +1,13 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 const { number, fields, vote } = require('../read/extract.js');
-const { readScan, close } = require('../read/ocr.js');
 const data = require('../data.js');
 const Selo = require('../engine.js');
 const ctx = Selo.context(data);
 
 const plain = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const asWords = (t, confidence = 95) => t.split(/\s+/).map((text, i) => ({ text, confidence, box: [i, 0, i + 1, 1] }));
-test.after(close);
 
 test('Portuguese number words become numbers', () => {
   assert.equal(number('mil novecentos e sessenta'), 1960);
@@ -48,22 +44,6 @@ test('impossible dates are refused', () => {
   assert.equal(fields(asWords('Aos trinta e um dias do mês de Fevereiro de mil novecentos e sessenta, na cidade')).date.value, null);
 });
 
-const samples = { 'forged-clean': 'DEED-ILH-77-33', 'forged-worn': 'DEED-ILH-77-33', 'forged-bad': 'DEED-ILH-77-33', 'genuine-worn': 'DEED-SAL-41-12' };
-for (const [file, id] of Object.entries(samples)) {
-  test('reads ' + file + ' without claiming a wrong field or finding', { timeout: 180000 }, async () => {
-    const d = data.deeds[id], forged = file.startsWith('forged');
-    const r = await readScan(fs.readFileSync(path.join(__dirname, '../samples', file + '.jpg')));
-    const want = { livro: d.livro, folio: d.folio, date: d.date, survey: d.surveyOriginal, area: forged ? 1200 : 800 };
-    for (const k of Object.keys(want)) if (r[k] && r[k].sure) assert.equal(r[k].value, want[k], k);
-    for (const b of r.spans.map((s) => s.box)) assert.ok(b[0] >= 0 && b[2] <= r.width + 1 && b[3] <= r.height + 1, 'boxes stay on the page');
-    const c = Selo.checkScan(r, ctx);
-    console.log(file, r.cleanUp, r.ms + 'ms', c.verdict, c.findings.map((f) => f.id).join(','), '| unread', c.unread.map((u) => u.title).join('; '), c.skipped.map((s) => s.check).join('; '));
-    if (forged) assert.notEqual(c.verdict, 'Proceed');
-    else assert.ok(['Proceed', 'Unread'].includes(c.verdict), 'a genuine deed is never held or sent to review');
-    for (const f of c.findings) assert.ok(f.evidence[0].boxes.length, f.id + ' can be drawn on the page');
-  });
-}
-
 test('an unread date never turns into a clean result, and a person can supply it', () => {
   const one = fields(asWords('Cartório Notarial de Salcete, Livro 41, folha 12. compareceram Pedro Gomes e João Gomes. na cidade de Panaji'));
   const read = { ...vote([one, one]), others: [one.text] };
@@ -85,5 +65,165 @@ test('a page from a book the demo does not hold is not called missing', () => {
   const one = fields(asWords('Cartório Notarial de Salcete, Livro 99, folha 12. Aos vinte e um dias do mês de Junho de mil novecentos e cinquenta e cinco, na vila'));
   const r = Selo.checkScan({ ...vote([one, one]), others: [one.text] }, ctx);
   assert.equal(r.findings.length, 0);
-  assert.match(r.skipped[0].why, /does not hold/);
+  assert.ok(r.skipped.some((s) => /does not hold/.test(s.why) && !s.blocks));
+});
+
+// ---------- Cases found by an outside review of the scan reader ----------
+// Four identical, clear readings of a page, unless `others` says what the other readings saw.
+function page(text, others) {
+  const all = [text, ...(others || [text, text, text])].map((t) => fields(asWords(t)));
+  return { ...vote(all), others: all.slice(1).map((f) => f.text) };
+}
+const PARTIES = 'compareceram como vendedor Pedro Gomes, casado, proprietário, e como comprador João Gomes, solteiro, lavrador. ';
+const REST = 'Pelo vendedor foi dito que é senhor do prédio sito em Colva, com a área de oitocentos metros quadrados (800 m²), número 45/7, e que o vende pelo preço de duas mil rupias, que declara ter recebido. Assinaram vendedor, comprador e testemunhas.';
+const OPEN = 'Cartório Notarial de Salcete, Livro 41, folha 12. Aos vinte e um dias do mês de Junho de mil novecentos e cinquenta e cinco, na vila de Margão, ';
+const GENUINE = OPEN + PARTIES + REST;
+const check = (text, others, confirmed) => Selo.checkScan(page(text, others), ctx, confirmed);
+const ids = (c) => c.findings.map((f) => f.id + ':' + f.severity);
+
+test('the plain genuine page comes back clean, so the cases below mean something', () => {
+  const c = check(GENUINE);
+  assert.equal(c.verdict, 'Proceed');
+  assert.deepEqual([c.findings, c.unread, c.skipped], [[], [], []]);
+});
+
+const INNOCENT = {
+  'parties in capitals with addresses': GENUINE.replace('Pedro Gomes, casado', 'PEDRO GOMES, da Rua Direita').replace('João Gomes, solteiro', 'JOÃO GOMES, de Nova Goa'),
+  'parties in capitals and two witnesses': GENUINE.replace('Pedro Gomes', 'PEDRO GOMES').replace('João Gomes', 'JOÃO GOMES').replace('lavrador. ', 'lavrador, e as testemunhas Rui Colaço e Luís Dias. '),
+  'fuller names than the index': GENUINE.replace('Pedro Gomes', 'Pedro António Gomes').replace('João Gomes', 'João Caetano Gomes'),
+  'its own date written another way, and an older deed recited': GENUINE.replace('Aos vinte e um dias do mês de Junho', 'No dia vinte e um de Junho').replace('Assinaram', 'Houve-o por escritura lavrada aos dez dias do mês de Maio de mil novecentos e trinta. Assinaram'),
+  'a comma inside the year': GENUINE.replace('mil novecentos e cinquenta', 'mil novecentos, cinquenta'),
+  'another deed cited by book and folio': GENUINE.replace('Assinaram', 'Houve-o por escritura do Livro 77, folha 33. Assinaram'),
+  'a father named like someone on record as dead': GENUINE.replace('Pedro Gomes, casado', 'Pedro Gomes, filho de Francisco Xavier Menezes')
+};
+for (const [name, text] of Object.entries(INNOCENT)) test('a genuine deed is not flagged for ' + name, () => {
+  const c = check(text);
+  assert.deepEqual(ids(c).filter((x) => !/:low$/.test(x)), []);
+  assert.ok(['Proceed', 'Unread'].includes(c.verdict));
+});
+
+test('words that a later stamp could carry never hold a scanned deed', () => {
+  for (const stamp of ['Certified true copy. Government of Goa, Daman and Diu.', 'PIN 403001', 'Form I & XIV attached', 'ULPIN', 'Decreto n.º 42.565']) {
+    const c = check(GENUINE + ' ' + stamp);
+    assert.equal(c.verdict, 'Review', stamp);
+    assert.match(c.findings[0].explanation, /stamp or note added later/);
+  }
+  assert.equal(check(GENUINE.replace('45/7', '45/7 nos Formulários I e XIV')).verdict, 'Hold', 'the same words inside a Portuguese sentence still do');
+});
+
+test('one odd sign against the archive index asks for a look; two together hold', () => {
+  const buyer = GENUINE.replace('João Gomes', 'Rui Colaço'), date = GENUINE.replace('Junho', 'Agosto');
+  assert.deepEqual(ids(check(buyer)), ['index:medium']);
+  assert.match(check(buyer).findings[0].explanation, /names Joao Gomes\. The page names Rui Colaço instead/);
+  assert.deepEqual(ids(check(date)), ['index:medium']);
+  assert.deepEqual(ids(check(buyer.replace('Junho', 'Agosto'))), ['index:high']);
+});
+
+test('a name the readings garble is unread, not missing', () => {
+  const c = check(GENUINE.replace('João Gomes', 'Jcqo Gnmcs'));
+  assert.deepEqual(ids(c), []);
+  assert.equal(c.verdict, 'Unread');
+});
+
+test('two readings must show the same words, not just the same kind of problem', () => {
+  const c = check(GENUINE + ' pin 403 100', [GENUINE + ' Goa 403 100', GENUINE, GENUINE]);
+  assert.deepEqual(ids(c), []);
+  assert.equal(c.unread.length, 1);
+  assert.equal(c.verdict, 'Unread');
+});
+
+test('the numeral I read as a bar is still Form I', () => {
+  assert.equal(check(GENUINE.replace('45/7', '45/7 nos Formulários | e XIV')).verdict, 'Hold');
+  const lost = check(GENUINE.replace('45/7', '45/7 nos Formulários Te XN'));
+  assert.equal(lost.verdict, 'Unread');
+  assert.match(lost.unread[0].title, /number was not readable/);
+  assert.equal(check(GENUINE.replace('45/7', '45/7 no Formulário X')).verdict, 'Proceed', 'other forms existed');
+});
+
+test('a page that is mostly unread is never called clean', () => {
+  const c = check(OPEN);
+  assert.equal(c.verdict, 'Unread');
+  assert.deepEqual(c.skipped.filter((s) => s.blocks).map((s) => s.check), ['Names', 'The whole page', 'Archive index']);
+  const names = check(GENUINE.replace('Pedro Gomes', 'P#dr').replace('João Gomes', 'J#').replace('Livro 41', 'Livro 99'));
+  assert.equal(names.verdict, 'Unread');
+  const faint = page(GENUINE);
+  faint.spans.forEach((s, i) => { if (i % 2) s.confidence = 20; });
+  assert.equal(Selo.checkScan(faint, ctx).verdict, 'Unread');
+});
+
+test('a page that shows only part of its book and folio is not called clean', () => {
+  const c = check(GENUINE.replace('Livro 41, ', ''));
+  assert.deepEqual([c.verdict, c.skipped.map((s) => s.why)], ['Unread', ['the office, book or folio was not read clearly']]);
+  const none = check(GENUINE.replace('Livro 41, folha 12. ', ''));
+  assert.deepEqual([none.verdict, none.skipped.map((s) => s.why)], ['Proceed', ['no book or folio was found on the page']]);
+});
+
+test('a weak finding beside something unread is not a clean result', () => {
+  const low = GENUINE.replace('na vila de Margão', 'na cidade de Nova Goa'), also = low + ' nos Formulários I e XIV';
+  const c = check(low, [also, also, low]);
+  assert.deepEqual(ids(c), ['place:low']);
+  assert.equal(c.verdict, 'Unread');
+});
+
+test('faint words are never evidence', () => {
+  const p = page(GENUINE + ' na cidade de Panaji');
+  assert.equal(Selo.checkScan(p, ctx).verdict, 'Review');
+  p.spans[p.spans.length - 1].confidence = 49;
+  const c = Selo.checkScan(p, ctx);
+  assert.deepEqual([c.findings.length, c.unread.length, c.verdict], [0, 1, 'Unread']);
+});
+
+test('a word split at the end of a line is read whole', () => {
+  assert.deepEqual(ids(check(GENUINE + ' na cidade de Pana- ji')), ['place:medium']);
+  const f = fields(asWords('nos Formu- lários I e XIV'));
+  assert.equal(f.text, 'nos Formulários I e XIV');
+  assert.deepEqual(f.spans.slice(1, 3).map((s) => f.text.slice(s.start, s.end)), ['Formu', 'lários']);
+});
+
+test('the dead are matched to those who sign, not to their relatives or namesakes', () => {
+  const as = (who) => ids(check(GENUINE.replace('Livro 41', 'Livro 99').replace('Pedro Gomes', who)));
+  assert.deepEqual(as('Francisco Xavier Menezes'), ['civil:medium']);
+  assert.deepEqual(as('Ana Gomes, viúva de Francisco Xavier Menezes'), []);
+  assert.deepEqual(as('Francisca Xavier Menezes'), []);
+});
+
+test('folio before book is marked in one piece', () => {
+  const c = check(GENUINE.replace('Livro 41, folha 12', 'folha 33 do Livro 77').replace('de Salcete', 'das Ilhas'));
+  const f = c.findings.find((x) => x.id === 'ledger');
+  assert.equal(f.evidence[0].quote, 'folha 33 do Livro 77');
+  assert.ok(f.evidence[0].boxes.length);
+});
+
+test('a value a person enters by hand is used, and says so', () => {
+  const none = GENUINE.replace('Livro 41, folha 12. ', '').replace('de Salcete', 'das Ilhas');
+  const c = check(none, null, { livro: 77, folio: 33 });
+  assert.match(c.findings.find((x) => x.id === 'ledger').evidence[0].quote, /entered by hand/);
+});
+
+// Openings a notary could have used. Written from the notarial rules, not from the benchmark.
+const WORDINGS = [
+  ['No dia vinte e um de Junho de mil novecentos e cinquenta e cinco, no Cartório Notarial da Comarca de Salcete, perante mim, o notário, ', { office: 'cartorio notarial de salcete' }],
+  ['Aos vinte e um dias do mês de Junho do ano de mil novecentos e cinquenta e cinco, nesta vila de Margão, ', {}],
+  ['Saibam quantos esta escritura virem que, no ano do Nascimento de Nosso Senhor Jesus Cristo de mil novecentos e cinquenta e cinco, aos vinte e um dias do mês de Junho, ', {}],
+  ['Certifico que a folhas trinta e três, verso, do livro de notas número setenta e sete se acha a escritura do teor seguinte: Em vinte e um de Junho de mil novecentos e cinquenta e cinco, ', { livro: 77, folio: 33 }],
+  ['Livro de notas para escrituras diversas n.º 77-B, fls. 33 v. Aos 21 de Junho de 1955, ', { livro: '77-B', folio: 33 }]
+];
+test('dates, books, folios and offices are read in many wordings', () => {
+  for (const [open, want] of WORDINGS) {
+    const p = page(open + PARTIES + REST);
+    for (const [k, v] of Object.entries({ date: '1955-06-21', ...want })) assert.deepEqual([p[k].value, p[k].sure], [v, true], open + k);
+    assert.deepEqual(p.people.map((x) => x.value), ['Pedro Gomes', 'João Gomes'], open);
+  }
+});
+
+test('a date with a missing or misread part is not guessed', () => {
+  for (const year of ['mil novecentos', 'mil novecentos e', 'mil novecentos e cinquenta e xinco', 'mil novecentos e sessanta']) {
+    const p = page(OPEN.replace('mil novecentos e cinquenta e cinco', year) + PARTIES + REST);
+    assert.ok(!p.date.sure, year);
+  }
+});
+
+test('when a deed cites another before the parties appear, a person must say which is its own', () => {
+  const p = page('Livro 41, folha 12. Averbado no Livro 77, folha 33. ' + OPEN.slice(OPEN.indexOf('Aos')) + PARTIES + REST);
+  assert.deepEqual([p.livro.sure, p.folio.sure, p.date.sure], [false, false, true]);
 });

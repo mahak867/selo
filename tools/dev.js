@@ -13,7 +13,11 @@ http.createServer(async (req, res) => {
   for (const h of headers[0].headers) if (h.key !== 'Strict-Transport-Security') res.setHeader(h.key, h.value);
   res.status = (code) => { res.statusCode = code; return res; };
   res.json = (body) => { res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(body)); };
-  if (pathname === '/api/read' && !process.env.SELO_API_DOWN) return require('../api/read.js')(req, res);
+  if (pathname === '/api/read' && !process.env.SELO_API_DOWN) {
+    const read = require('../api/read.js');
+    read.limits.READ_MS = 55000; // a laptop is slower than Vercel
+    return read(req, res);
+  }
   const file = pathname === '/' ? '/index.html' : pathname;
   if (!PUBLIC.includes(file.slice(1)) || !fs.existsSync(root + file)) return res.status(404).json({ error: 'Not found' });
   res.setHeader('Content-Type', TYPES[path.extname(file)] || 'application/octet-stream');
