@@ -42,7 +42,7 @@
       ['2', 'Verify', 'The mutation rests on a 1960 Portuguese deed. Selo checks the original against its translation and finds 7 problems, each pointing to the exact words.', '#/verify'],
       ['3', 'Desk', 'The Deputy Mamlatdar sees it at the top of the queue with a Hold verdict. One click holds it. Releasing it would need a second officer.', '#/desk'],
       ['4', 'Seal ledger', 'Livro 77 was sealed in 2019. Folio 33 first appears in 2024. The log shows the page changed after sealing, and a rewrite of the log is caught.', '#/ledger'],
-      ['5', 'Objection', 'Selo drafts Lydia\'s objection to the Mamlatdar with every finding, ready for her to sign and file.', '#/objection']
+      ['5', 'Objection', 'Selo drafts Lydia\'s objection to the Mamlatdar with the findings, ready for her to sign and file.', '#/objection']
     ];
     return [
       h('section', { class: 'hero', 'data-tour': 'hero' }, [
@@ -218,10 +218,10 @@
             var st = desk.state(q.mutationNo);
             var action;
             var lydiaRow = q.mutationNo === D.notices[0].mutationNo;
-            if (st.status === 'Pending') action = h('button', { type: 'button', class: 'btn small' + (q.verdict === 'Hold' ? ' danger' : ''), onclick: function () { act(function () { desk.hold(q.mutationNo, actingOfficer, q.result.findings.length + ' findings'); }); }, text: 'Place hold', 'data-tour': lydiaRow ? 'desk-action' : null });
-            else if (st.status === 'Held') action = h('button', { type: 'button', class: 'btn small ghost', onclick: function () { act(function () { desk.requestRelease(q.mutationNo, actingOfficer); }); }, text: 'Request release' });
-            else if (st.status === 'Release requested') action = h('button', { type: 'button', class: 'btn small ghost', onclick: function () { act(function () { desk.approveRelease(q.mutationNo, actingOfficer); }); }, text: 'Approve release' });
-            else action = h('span', { text: 'Released' });
+            if (st.status === 'Pending') action = h('button', { type: 'button', 'data-key': 'act-' + q.mutationNo, class: 'btn small' + (q.verdict === 'Hold' ? ' danger' : ''), onclick: function () { act(function () { desk.hold(q.mutationNo, actingOfficer, q.result.findings.length + ' findings'); }); }, text: 'Place hold', 'data-tour': lydiaRow ? 'desk-action' : null });
+            else if (st.status === 'Held') action = h('button', { type: 'button', 'data-key': 'act-' + q.mutationNo, class: 'btn small ghost', onclick: function () { act(function () { desk.requestRelease(q.mutationNo, actingOfficer); }); }, text: 'Request release' });
+            else if (st.status === 'Release requested') action = h('button', { type: 'button', 'data-key': 'act-' + q.mutationNo, class: 'btn small ghost', onclick: function () { act(function () { desk.approveRelease(q.mutationNo, actingOfficer); }); }, text: 'Approve release' });
+            else action = h('span', { 'data-key': 'act-' + q.mutationNo, tabindex: '-1', text: 'Released' });
             return h('tr', { 'data-tour': lydiaRow ? 'desk-row' : null }, [
               h('td', null, [h('a', { href: '#/verify?deed=' + q.deedId, text: q.mutationNo }), h('div', { class: 'sub', text: q.notice.village + ', ' + q.notice.taluka + ' · ' + q.notice.nature })]),
               h('td', { text: q.notice.applicant }),
@@ -269,7 +269,7 @@
         resultBox('Folio 33: the deed Sunvista relies on', forged, false)
       ]),
       section('What if an insider rewrites the 2019 seal?', 'The insider holds the signing key, changes the 2019 fingerprint of folio 33 to match the forged sheet, and re-signs the whole log.', [
-        h('button', { type: 'button', class: 'btn danger', 'data-tour': 'rewrite-btn', onclick: function () { rewrite = S.rewriteDemo(ledger, D); render(); }, text: 'Try the rewrite' }),
+        h('button', { type: 'button', class: 'btn danger', 'data-key': 'rewrite', 'data-tour': 'rewrite-btn', onclick: function () { rewrite = S.rewriteDemo(ledger, D); render(); }, text: 'Try the rewrite' }),
         rewrite ? h('div', { class: 'proof bad', role: 'status', 'data-tour': 'rewrite-result' }, [
           h('h3', { text: 'Rewrite caught' }),
           h('p', { text: rewrite.explanation }),
@@ -292,7 +292,7 @@
     var draft = S.draftObjection(o, notice, r, { place: 'Lisbon' });
     var status = h('span', { class: 'status', role: 'status', 'aria-live': 'polite' });
     return [
-      section('Objection, ready to sign and file', 'Selo drafts the owner\'s objection with every finding and its evidence. Lydia reads it, signs it and files it herself or through her lawyer. Selo never files on anyone\'s behalf.', [
+      section('Objection, ready to sign and file', 'Selo drafts the owner\'s objection with the findings and their evidence. Lydia reads it, signs it and files it herself or through her lawyer. Selo never files on anyone\'s behalf.', [
         h('pre', { class: 'letter', tabindex: '0', 'data-tour': 'letter', text: draft.body }),
         h('p', null, [h('button', { type: 'button', class: 'btn', onclick: function () {
           if (navigator.clipboard) navigator.clipboard.writeText(draft.body).then(function () { status.textContent = ' Copied.'; }, function () { status.textContent = ' Copy failed. Select the text instead.'; });

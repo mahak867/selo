@@ -14,7 +14,7 @@ Selo watches Goa's land records for owners who can't watch them, checks Portugue
 | **Verify** | Checks a deed's Portuguese original and certified translation: archive book index, seal ledger, civil death records, Goa's currency history, place names, laws and offices, and land revenue code forms (published 1969, in effect from 1 March 1971). Every finding points to the words it is about and shows its source, confidence and possible innocent explanations. |
 | **Desk** | Officer queue sorted by risk with a Hold, Review or Proceed verdict. Holding is one click; releasing a held mutation needs a second, different officer. Every action is logged. |
 | **Seal ledger** | Append-only Merkle log (RFC 6962 shapes) of archive page fingerprints, a signed tree head per sealing day, inclusion proofs per page and consistency proofs between heads. |
-| **Objection** | Drafts the owner's objection to the Mamlatdar with every finding and its evidence, ready for the owner to sign and file. |
+| **Objection** | Drafts the owner's objection to the Mamlatdar with the medium and high findings and their evidence, ready for the owner to sign and file. |
 
 ## Demo scenario
 
