@@ -20,7 +20,7 @@ const ROOT = path.join(__dirname, '..'), HOME = path.join(__dirname, 'heldout'),
 const HISTORY = path.join(RESULTS, 'history.jsonl');
 // The rules were frozen at this commit before any held-out deed was judged. A run that measures other rules is
 // not a result. To freeze new rules, change this line in a commit of its own, so that the change can be seen.
-const FROZEN = '129b35855fe9dc77d4849a9004a608a0ef70cbf2';
+const FROZEN = 'ae70fc68f69260341e97ffa4025d2027ff3ad999';
 const PATIENCE = 10 * 60e3; // A page that takes longer than this is given to a fresh process, once.
 
 const sha = (data) => crypto.createHash('sha256').update(data).digest('hex');

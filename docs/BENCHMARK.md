@@ -110,7 +110,7 @@ busy computer, which would make it about 80. The run prints the time left as it 
 
 A real result is written to `bench/heldout/results/heldout.json` with a readable `heldout.md` beside it. That
 happens only if all of these hold: the real rules and the real OCR, rules identical to those frozen at commit
-`129b358`, the fixed seed and the full set, every page read, and no uncommitted change to a tracked file. Anything else is written to `bench/heldout/.work` as
+`ae70fc6`, the fixed seed and the full set, every page read, and no uncommitted change to a tracked file. Anything else is written to `bench/heldout/.work` as
 `NOT-A-RESULT-...`, starts with a warning, and keeps its numbers under `trialScores` instead of `scores`.
 
 The result names the commit that last changed the rules and a fingerprint of every rule file the run loaded. Every
@@ -126,8 +126,11 @@ fingerprint of the deeds, so nobody can change the set without a test failing.
 The runner was tried with a made-up checker on 720 trial deeds from another seed, and on five trial pages. With
 exact text, Selo's field reader (as frozen) found no date, book number or folio in any trial deed, and it found none
 in the first five pages read by OCR either. It did return other fields, and a book number for a simpler phrase, so
-the runner is not the cause. The held-out deeds were already fixed by then and were not changed because of it. If
-the reader is changed after this, say so next to the result.
+the runner is not the cause. The held-out deeds were already fixed by then and were not changed because of it.
+
+**The reader was changed after this.** The rules first frozen at `129b358` were frozen again at `ae70fc6` on 23 Dec 2026,
+after the field reader had been taught more ways of writing dates, books, folios and offices. The deeds are the same. Say
+so next to any result.
 
 ## What this cannot show
 
