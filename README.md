@@ -27,7 +27,7 @@ npm test                 # engine and tour tests, Node 18+
 python3 -m http.server   # then open http://localhost:8000
 ```
 
-No build step and no dependencies. `engine.js` and `data.js` run in the browser and in Node. The site is plain DOM with hash routes and a strict Content Security Policy (`vercel.json`).
+Vercel runs `npm run build`: every test must pass, then only the files listed in `tools/build.js` are published. A new page or script needs one line in that list. `engine.js` and `data.js` run in the browser and in Node. The site is plain DOM with hash routes and a strict Content Security Policy (`vercel.json`).
 
 ## Prototype limits
 
