@@ -4,7 +4,8 @@
   "private": true,
   "description": "Selo: a guard for Goa's land records. Concept prototype for Goa Buildathon '27.",
   "scripts": {
-    "test": "node --test test/engine.test.js test/tour.test.js test/read.test.js"
+    "dev": "node tools/dev.js",
+    "test": "node --test test/engine.test.js test/tour.test.js test/read.test.js test/api.test.js"
   },
   "license": "UNLICENSED",
   "engines": {
@@ -14,5 +15,8 @@
     "@tesseract.js-data/por": "^1.0.0",
     "sharp": "^0.35.6",
     "tesseract.js": "^7.0.0"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.1"
   }
 }
