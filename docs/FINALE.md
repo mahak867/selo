@@ -171,7 +171,7 @@ Choose roles after drill 6. Then run one 12-hour rehearsal with a real night shi
 | Database asleep | Neon free [sleeps after 5 minutes and cannot be kept on](https://neon.com/docs/introduction/plans). From 3:00 PM, B opens a page that reads it every 3 minutes. |
 | Logs empty | Vercel free [keeps logs for 1 hour](https://vercel.com/docs/logs/runtime). Upload fresh pages just before the demo. |
 | Free computing used up | Vercel free gives [4 processor-hours a month](https://vercel.com/docs/plans/hobby), shared with the Round 1 site if the account is the same. Test reading on a laptop. |
-| Reading too slow | [Stored Round 1 samples](../samples/recorded.json) took 14 to 29 seconds each on our machine. Start the read, then talk. Next, use fewer readings, never under two, and check accuracy again. |
+| Reading too slow | [Stored Round 1 samples](../samples/recorded.json) took 13 to 25 seconds each on our machine. Start the read, then talk. Next, use fewer readings, never under two, and check accuracy again. |
 | Teammate ill | The backup takes over. Drop the next two cuts at once. |
 | Strange upload | Blank, sideways, selfie, PDF, other language: "could not read this", and no verdict. Rehearse all five. |
 | Judge offers a real deed | Decline, because it holds personal data. Offer our synthetic pages. |
