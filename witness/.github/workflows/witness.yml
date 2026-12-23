@@ -1,0 +1,35 @@
+name: witness
+on:
+  schedule:
+    - cron: '23 22 * * *' # after the log signs, which happens between 20:00 and 21:00 UTC
+  workflow_dispatch:
+    inputs:
+      first:
+        description: 'Tick only for the very first run, when heads/ is empty'
+        type: boolean
+        default: false
+permissions: {}
+concurrency:
+  group: witness
+  cancel-in-progress: false
+jobs:
+  visit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # only to store the head or the evidence in this repository
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check the newest head and co-sign it
+        env:
+          WITNESS_PRIVATE_KEY: ${{ secrets.WITNESS_PRIVATE_KEY }}
+          FIRST: ${{ inputs.first && '--first' || '' }}
+        run: node witness.js $FIRST
+      - name: Store what was found, even after an alarm
+        if: always()
+        run: |
+          mkdir -p heads evidence
+          git add heads evidence
+          git diff --cached --quiet && exit 0
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Visit of $(date -u +%F)"
+          git push
