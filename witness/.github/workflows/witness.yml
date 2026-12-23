@@ -15,12 +15,13 @@ concurrency:
 jobs:
   visit:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     permissions:
       contents: write # only to store the head or the evidence in this repository
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Check the newest head and co-sign it
+        timeout-minutes: 5 # so there is always time left to store what was found
         env:
           WITNESS_PRIVATE_KEY: ${{ secrets.WITNESS_PRIVATE_KEY }}
           FIRST: ${{ inputs.first && '--first' || '' }}
@@ -30,6 +31,7 @@ jobs:
         run: |
           mkdir -p heads evidence
           git add heads evidence
+          if [ -f last-visit.txt ]; then git add last-visit.txt; fi
           git diff --cached --quiet && exit 0
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Visit of $(date -u +%F)"
           git push

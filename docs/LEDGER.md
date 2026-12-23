@@ -108,6 +108,8 @@ stops. Press `r` to play the insider and `w` to send the witness.
 by three outside witnesses of the public Sigsum log, and every tree size from 1 to 70, in both Merkle implementations.
 Then an insider with the real key rewrites, removes, forks, rolls back and replays, and the witness must refuse each time.
 One test deletes the witness's consistency check and shows that the forged log is then co-signed.
+Eight more give the insider the tricks our own review found: wrong or withheld proofs, slow and endless answers, false
+signature lines, wrong dates and misleading file names. Each of those tests failed on the first version of the witness.
 The Postgres test runs only when `@electric-sql/pglite` is installed.
 
 ## Sources, opened 23 Dec 2026

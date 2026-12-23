@@ -261,7 +261,7 @@ test('a storage failure is reported without details', async (t) => {
 // The witness runs in a real folder, but its fetch goes straight to the API function: nothing touches the network.
 const fetchFrom = (store) => async (url) => {
   const r = await ask(api(store), url.replace('https://log.test', ''));
-  return { status: r.code, json: async () => JSON.parse(JSON.stringify(r.body)) };
+  return new Response(JSON.stringify(r.body), { status: r.code });
 };
 function witnessFolder(t, config) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'selo-witness-'));
@@ -272,10 +272,11 @@ function witnessFolder(t, config) {
     dir,
     heads: () => list('heads'),
     evidence: () => list('evidence').map((f) => JSON.parse(fs.readFileSync(path.join(dir, 'evidence', f), 'utf8'))),
-    async visit(store, now, args, code) {
+    last: () => fs.readFileSync(path.join(dir, 'last-visit.txt'), 'utf8'),
+    async visit(store, now, args, code, options) {
       const said = [];
       const env = args && args.includes('--check') ? {} : { WITNESS_PRIVATE_KEY: witnessSecret.secretLine };
-      const exit = await (code || witness).run({ dir, args: args || [], env, fetch: fetchFrom(store), now, say: (s) => said.push(s) });
+      const exit = await (code || witness).run({ dir, args: args || [], env, fetch: fetchFrom(store), now, say: (s) => said.push(s), ...options });
       return { exit, said: said.join('\n') };
     }
   };
@@ -352,7 +353,7 @@ test('a changed timestamp is caught', async (t) => {
 
 test('it is the consistency check that catches the rewrite: without it the forged log is co-signed', async (t) => {
   const file = path.join(__dirname, '../witness/witness.js'), source = fs.readFileSync(file, 'utf8');
-  const broken = source.replace('if (!isConsistent(last.size, head.size, last.root, head.root, proof)) throw', 'if (false) throw');
+  const broken = source.replace('const proven = isConsistent(last.size, head.size, last.root, head.root, proof)', 'const proven = true');
   assert.notEqual(broken, source, 'the line to remove must exist');
   const m = new Module(file);
   m._compile(broken.replace(/^#!.*/, ''), file);
@@ -379,6 +380,127 @@ test('when it cannot check, the witness says so with its own exit code and signs
   assert.match((await witnessFolder(t).visit(good, later + 60)).said, /add --first/, 'deleting the memory does not reset the witness quietly');
   const stranger = witnessFolder(t, { witnessKeys: [keys.makeKey(WITNESS).publicLine] });
   assert.match((await stranger.visit(good, later + 60, ['--first'])).said, /does not belong/);
+});
+
+// ---------- An insider who fights back: every trick below once blinded the witness or hid what it found ----------
+// Answers like the log, except where `change` returns something else for a question.
+const tampered = (store, change) => async (url) => {
+  const honest = await (await fetchFrom(store)(url)).json(), other = change(new URL(url).searchParams, honest);
+  return other instanceof Response ? other : new Response(JSON.stringify(other || honest));
+};
+const failure = (status) => new Response(JSON.stringify({ error: 'busy' }), { status });
+
+test('the newest stored head is the one with the most pages, whatever the files are called', async (t) => {
+  const w = witnessFolder(t);
+  assert.equal((await w.visit(logOf(pages.slice(0, 78), START), START + 60, ['--first'])).exit, 0);
+  assert.equal((await w.visit(logOf(pages.slice(0, 114), START), START + 120)).exit, 0);
+  assert.match(w.heads()[1], /78/, 'by name, the smaller head comes last');
+  // Page 100 is changed: a witness that compares with 78 pages would sign this.
+  const changed = pages.slice(0, 120);
+  changed[99] = pages[62];
+  const r = await w.visit(logOf(changed, later), later + 60);
+  assert.equal(r.exit, 1, r.said);
+  assert.equal(w.evidence()[0].alarm, 'rewritten');
+  assert.equal(w.heads().length, 2);
+});
+
+test('a wrong proof from an honest log is not called a changed page', async (t) => {
+  const w = await afterTwoGoodVisits(t);
+  const r = await w.visit(null, later + 60, [], null, { fetch: tampered(logOf(pages, later), (q) => q.get('get') === 'consistency' && { proof: ['zz'] }) });
+  assert.equal(r.exit, 2, r.said);
+  assert.match(r.said, /no sealed page was changed/);
+  assert.equal(w.evidence()[0].alarm, null);
+  assert.equal(w.heads().length, 2, 'it is not co-signed either');
+});
+
+test('a wrong proof without the pages is an alarm that claims no more than it knows', async (t) => {
+  const w = await afterTwoGoodVisits(t);
+  const r = await w.visit(null, later + 60, [], null, { fetch: tampered(logOf(forgedList(125), later), (q) => q.get('get') === 'pages' && failure(500)) });
+  assert.equal(r.exit, 1, r.said);
+  const [e] = w.evidence();
+  assert.deepEqual([e.alarm, e.pages, e.pagesGiveNewHead], ['unproven', [], false]);
+  assert.ok(!/was changed/.test(r.said));
+});
+
+test('refusing the proof hides nothing: the signed head is kept, and the pages can still prove a rewrite', async (t) => {
+  const w = await afterTwoGoodVisits(t), noProof = (q) => q.get('get') === 'consistency' && failure(500);
+  const r = await w.visit(null, later + 60, [], null, { fetch: tampered(logOf(forgedList(125), later), noProof) });
+  assert.equal(r.exit, 1, r.said);
+  assert.equal(w.evidence()[0].alarm, 'rewritten');
+
+  const silent = await afterTwoGoodVisits(t);
+  const s = await silent.visit(null, later + 60, [], null, { fetch: tampered(logOf(forgedList(125), later), (q) => q.get('get') && failure(500)) });
+  assert.equal(s.exit, 2, s.said);
+  const [e] = silent.evidence();
+  assert.equal(e.alarm, null);
+  assert.equal((await accepted(e.headTheLogShowsNow)).length, 1, 'the log signed this and can no longer deny it');
+  assert.equal(silent.heads().length, 2);
+});
+
+test('slow or endless pages cannot hold back the alarm or its evidence', { timeout: 20000 }, async (t) => {
+  const forged = logOf(forgedList(125), later);
+  // A real server and the real fetch, because only those show what a stalled connection does.
+  const server = require('node:http').createServer(async (req, res) => {
+    if (!req.url.includes('get=pages')) return res.end(await (await fetchFrom(forged)('https://log.test' + req.url)).text());
+    res.write('{"pages":["');
+    if (server.endless) { const flood = setInterval(() => res.write('x'.repeat(65536)), 1); res.on('close', () => clearInterval(flood)); }
+  });
+  await new Promise((done) => server.listen(0, '127.0.0.1', done));
+  t.after(() => { server.closeAllConnections(); server.close(); });
+  const home = 'http://127.0.0.1:' + server.address().port;
+  for (const [endless, limits] of [[false, { pagesMs: 300 }], [true, { pagesBytes: 1e6 }]]) {
+    server.endless = endless;
+    const w = await afterTwoGoodVisits(t);
+    let early;
+    const r = await w.visit(null, later + 60, [], null, { limits, fetch: (url, options) => {
+      if (url.includes('get=pages')) early = w.evidence();
+      return fetch(url.replace('https://log.test', home), options);
+    } });
+    assert.equal(r.exit, 1, r.said);
+    assert.equal(early.length, 1, 'the evidence is on disk before the first page is asked for');
+    assert.equal((await accepted(early[0].headTheLogShowsNow)).length, 1);
+  }
+});
+
+test('an answer that is far too large is refused, not read to the end', async (t) => {
+  const w = await afterTwoGoodVisits(t);
+  let sent = 0;
+  const endless = async () => new Response(new ReadableStream({ pull(c) { sent += 65536; if (sent > 1e8) c.close(); else c.enqueue(new Uint8Array(65536)); } }));
+  assert.equal((await w.visit(null, later, [], null, { fetch: endless })).exit, 2);
+  assert.ok(sent < 1e6, 'read ' + sent + ' bytes');
+});
+
+test('false signature lines in the log cannot damage the memory of the witness', async (t) => {
+  const fake = '\u2014 ' + WITNESS + ' ' + Buffer.concat([hex(F.readPublicKey(witnessSecret.publicLine).id), Buffer.alloc(72)]).toString('base64') + '\n';
+  const stranger = '\u2014 someone.test/x ' + Buffer.alloc(76).toString('base64') + '\n';
+  for (const junk of [fake, stranger.repeat(15)]) {
+    const w = witnessFolder(t);
+    const first = await w.visit(null, START + 60, ['--first'], null, { fetch: tampered(logOf(pages.slice(0, 114), START), (q, honest) => ({ ...honest, head: honest.head + junk })) });
+    assert.equal(first.exit, 0, first.said);
+    const note = fs.readFileSync(path.join(w.dir, 'heads', w.heads()[0]), 'utf8');
+    assert.equal(note.split('\u2014').length - 1, 2, 'only the checked signature of the log and its own');
+    const r = await w.visit(logOf(forgedList(125), later), later + 60);
+    assert.equal(r.exit, 1, r.said);
+  }
+});
+
+test('a date in the future does not hide a fork', async (t) => {
+  const w = await afterTwoGoodVisits(t);
+  const r = await w.visit(logOf(forgedList(114), later + 10 * DAY), later);
+  assert.equal(r.exit, 1, r.said);
+  assert.equal(w.evidence()[0].alarm, 'forked');
+});
+
+test('every visit leaves a dated line, so a witness that has stopped can be noticed', async (t) => {
+  const w = await afterTwoGoodVisits(t);
+  assert.match(w.last(), /^2026-12-25T21:30:00\.000Z exit code 0\nOK\. /);
+  const shout = async () => new Response(JSON.stringify({ error: 'x\n::error::y\u001b[2J' }), { status: 503 });
+  const r = await w.visit(null, later, [], null, { fetch: shout });
+  assert.match(w.last(), /exit code 2\nCOULD NOT CHECK/);
+  assert.ok(!/[\n\u001b]/.test(r.said), 'words from the log stay on one plain line');
+  const before = w.last();
+  await w.visit(logOf(pages, later), later + 60, ['--check']);
+  assert.equal(w.last(), before, 'a check without a key writes nothing');
 });
 
 test('anyone can run the check without a key', async (t) => {

@@ -21,17 +21,29 @@ this witness, so treat it as a working example. It becomes independent when anot
 | Exit code | Meaning |
 |---|---|
 | 0 | The log still continues the last head stored here |
-| 1 | **ALARM.** The log broke its promise. The proof is in `evidence/` |
+| 1 | **ALARM.** The log broke its promise. What it showed is in `evidence/` |
 | 2 | Could not check, for example because the log is offline, will not answer, or has stopped signing |
 
 Nothing is co-signed unless every check passes.
+
+**Is the witness still awake?** Every visit rewrites `last-visit.txt` with the date and the result. If that date is more
+than two days old, the witness has stopped and its silence means nothing. GitHub also switches off the schedule of a
+public repository after 60 days without activity: open Actions > witness and press **Enable workflow**. The daily
+commit normally prevents this.
 
 ## After an alarm
 
 Do not delete anything. The file in `evidence/` holds the last head signed here, the head the log shows now, and the pages
 it serves. If `pagesGiveNewHead` is true and `pagesGiveOldHead` is false, anyone can prove from that file that a sealed
 page was changed, because both heads carry the log's own signature. The witness keeps refusing until the log's true
-history is back. `bad-signature` can also mean that the log's key was replaced: confirm that with the people who run the
+history is back.
+
+- `rewritten`: the pages the log serves prove that a sealed page was changed or removed.
+- `unproven`: the proof the log gave is wrong, and the pages do not settle why. Ask the people who run the log.
+- `alarm` is `null`: the log signed a new head but would not prove it, or its proof was wrong while its pages were right.
+  Nothing is shown to be changed, but the log can no longer deny that head. If this lasts, treat it as an alarm.
+
+`bad-signature` can also mean that the log's key was replaced: confirm that with the people who run the
 log, somewhere other than its website, before you change `logKeys`.
 
 ## Set it up (owner, once)
@@ -40,7 +52,8 @@ log, somewhere other than its website, before you change `logKeys`.
    `.github` folder and `.gitattributes`.
 2. In the Selo repository run `node tools/keys/make.js witness`. It saves the secret in a file and prints the public line.
 3. Here, open Settings > Secrets and variables > Actions, add `WITNESS_PRIVATE_KEY`, and paste the line from the file.
-4. In `config.json`, put the witness's public line in `witnessKeys` and the log's public line in `logKeys`.
+4. In `config.json`, put the witness's public line in `witnessKeys` and the log's public line in `logKeys`. If you ever
+   replace the witness's key, keep the old line in `witnessKeys`, because every stored head is checked at each visit.
 5. Once the log has signed its first head, open Actions > witness > Run workflow and tick the first-run box. After that it runs every night.
 6. Turn on a rule for `main` that blocks force pushes, so old heads cannot quietly disappear from the history.
 
@@ -54,7 +67,7 @@ In PowerShell, from this folder. Add `--first` the first time only.
 $env:WITNESS_PRIVATE_KEY = Get-Content ~/SECRET-selo-witness-key.txt
 node witness.js
 Remove-Item Env:WITNESS_PRIVATE_KEY
-git add heads evidence
+git add heads evidence last-visit.txt
 git commit -m "Visit by hand"
 git push
 ```
