@@ -101,7 +101,7 @@ test('rewrite attempt fails consistency against the published 2019 head', () => 
   const r = Selo.rewriteDemo(ledger, data);
   assert.equal(r.rewrittenDay, '2019-07-18');
   assert.equal(r.consistencyOk, false);
-  assert.equal(r.signatureOk, false);
+  assert.equal(r.signatureOk, true, 'the insider holds the key, so only the old head catches the rewrite');
   assert.ok(r.attackerRootDiffers);
 });
 
@@ -109,10 +109,10 @@ test('watch matches Lydia by ULPIN and Maria by village and survey', () => {
   const alerts = Selo.matchNotices(data.notices, data.watchlist);
   const lydia = alerts.find((a) => a.owner === 'Lydia Menezes');
   const maria = alerts.find((a) => a.owner === 'Maria Fernandes');
-  assert.equal(lydia.notice.mutationNo, 'MUT-2026-SAL-1187');
+  assert.equal(lydia.notice.mutationNo, 'MUT-SAL-1187');
   assert.equal(lydia.matchedBy, 'ULPIN');
   assert.equal(maria.matchedBy, 'village and survey number');
-  assert.match(lydia.message, /hearing on 2026-12-29/);
+  assert.ok(lydia.message.includes('hearing on ' + lydia.notice.hearingOn));
 });
 
 test('watch does not match a neighbouring survey number', () => {
@@ -173,17 +173,17 @@ test('genuine deeds proceed and the survey slip goes to review', () => {
 
 test('desk queue is sorted by risk and holding needs one click, release needs two officers', () => {
   const q = Selo.deskQueue(data, ctx);
-  assert.equal(q[0].mutationNo, 'MUT-2026-SAL-1187');
+  assert.equal(q[0].mutationNo, 'MUT-SAL-1187');
   assert.deepEqual(q.map((x) => x.verdict), ['Hold', 'Review', 'Proceed', 'Proceed']);
   const desk = Selo.createDesk(q, () => '2026-12-12T10:00:00Z');
-  desk.hold('MUT-2026-SAL-1187', 'OFF-1', 'Seven findings');
-  assert.equal(desk.state('MUT-2026-SAL-1187').status, 'Held');
-  desk.requestRelease('MUT-2026-SAL-1187', 'OFF-1');
-  assert.throws(() => desk.approveRelease('MUT-2026-SAL-1187', 'OFF-1'), /second officer/);
-  desk.approveRelease('MUT-2026-SAL-1187', 'OFF-2');
-  assert.equal(desk.state('MUT-2026-SAL-1187').status, 'Released');
+  desk.hold('MUT-SAL-1187', 'OFF-1', 'Seven findings');
+  assert.equal(desk.state('MUT-SAL-1187').status, 'Held');
+  desk.requestRelease('MUT-SAL-1187', 'OFF-1');
+  assert.throws(() => desk.approveRelease('MUT-SAL-1187', 'OFF-1'), /second officer/);
+  desk.approveRelease('MUT-SAL-1187', 'OFF-2');
+  assert.equal(desk.state('MUT-SAL-1187').status, 'Released');
   assert.equal(desk.log.length, 3);
-  assert.throws(() => desk.requestRelease('MUT-2026-SAL-1192', 'OFF-1'), /held/);
+  assert.throws(() => desk.requestRelease('MUT-SAL-1192', 'OFF-1'), /held/);
 });
 
 test('objection draft cites the mutation, every finding and leaves the signature blank', () => {
@@ -191,7 +191,7 @@ test('objection draft cites the mutation, every finding and leaves the signature
   const notice = data.notices[0];
   const r = Selo.checkDeed(forged, ctx);
   const o = Selo.draftObjection(owner, notice, r, { date: '2026-12-12' });
-  assert.match(o.body, /MUT-2026-SAL-1187/);
+  assert.match(o.body, /MUT-SAL-1187/);
   assert.match(o.body, /Mamlatdar of Salcete/);
   assert.equal(o.findings, 7);
   for (let i = 1; i <= 7; i++) assert.match(o.body, new RegExp('\\n' + i + '\\. '));
@@ -205,7 +205,7 @@ test('alerts read in Konkani and Marathi with the same facts', () => {
   for (const lang of ['gom', 'mr']) {
     const m = Selo.alertMessage(a, lang);
     assert.match(m, /[ऀ-ॿ]/, lang + ' has Devanagari');
-    for (const fact of ['MUT-2026-SAL-1187', '2026-12-29', '112/3', 'Sunvista Realty LLP', 'HOLD', 'बाणावली', 'मामलेदार']) assert.ok(m.includes(fact), lang + ' misses ' + fact);
+    for (const fact of ['MUT-SAL-1187', a.notice.hearingOn, '112/3', 'Sunvista Realty LLP', 'HOLD', 'बाणावली', 'मामलेदार']) assert.ok(m.includes(fact), lang + ' misses ' + fact);
     assert.ok(!/Benaulim|Salcete|Margao/.test(m), lang + ' leaves a place name untranslated');
   }
   assert.ok(Selo.alertMessage(a, 'gom').includes('मडगांव') && Selo.alertMessage(a, 'mr').includes('मडगाव'));
@@ -213,9 +213,160 @@ test('alerts read in Konkani and Marathi with the same facts', () => {
 
 test('the Form X notice for Lydia\'s mutation names who was served and how', () => {
   const n = data.notices[0];
-  assert.equal(n.mutationNo, 'MUT-2026-SAL-1187');
+  assert.equal(n.mutationNo, 'MUT-SAL-1187');
   assert.ok(n.formX && n.formX.noticeNo.includes('1187'));
   assert.ok(n.formX.issuedOn <= n.hearingOn);
   assert.ok(n.formX.servedBy.some((s) => /notice board/.test(s)) && n.formX.servedBy.some((s) => /Registered Post AD/.test(s)));
   assert.ok(n.formX.to.some((t) => /Benaulim/.test(t)), 'the posted copy goes to Goa, not Lisbon');
+});
+
+test('every hearing is still ahead whenever the demo is opened', () => {
+  const today = new Date().toISOString().slice(0, 10);
+  for (const n of data.notices) assert.ok(n.postedOn < today && n.hearingOn > today, n.mutationNo);
+});
+
+test('forms are flagged up to the day the land code took effect', () => {
+  const d = { original: 'nos Formulários I e XIV', translation: '' };
+  assert.equal(Selo.anachronisms({ ...d, date: '1969-09-03' })[0].severity, 'high');
+  assert.equal(Selo.anachronisms({ ...d, date: '1969-09-04' })[0].severity, 'medium', 'the Code was published but not yet in force');
+  assert.equal(Selo.anachronisms({ ...d, date: '1971-02-28' })[0].id, 'forms');
+  assert.equal(Selo.anachronisms({ ...d, date: '1971-03-01' }).length, 0);
+});
+
+test('weak evidence never holds a deed on its own', () => {
+  const sev = (original, date) => Selo.anachronisms({ original, translation: '', date }).map((f) => f.severity);
+  assert.deepEqual(sev('uma dívida antiga de mil rupias', '1960-05-01'), ['medium']);
+  assert.deepEqual(sev('na cidade de Nova Goa', '1955-05-01'), ['low']);
+  assert.deepEqual(sev('na cidade de Nova Goa', '1940-05-01'), []);
+  assert.deepEqual(sev('na cidade de Pangim', '1960-05-01'), []);
+  assert.deepEqual(sev('na cidade de Panaji', '1960-05-01'), ['medium']);
+});
+
+test('sums owed in metropolitan Portugal may be in escudos before 1959', () => {
+  assert.equal(Selo.anachronisms({ original: 'pagos em Lisboa mil escudos', translation: '', date: '1950-01-01' }).length, 0);
+  assert.equal(Selo.anachronisms({ original: 'Pagos em Lisboa, Rua Augusta n. 5, mil escudos', translation: '', date: '1950-01-01' }).length, 0);
+  assert.equal(Selo.anachronisms({ original: 'pelo preço de mil escudos', translation: '', date: '1950-01-01' })[0].severity, 'medium');
+  assert.equal(Selo.anachronisms({ original: 'morador em Lisboa, vende pelo preço de mil escudos', translation: '', date: '1950-01-01' })[0].severity, 'medium');
+});
+
+test('later codes, offices and laws are flagged only before their dates', () => {
+  const cases = [
+    ['Pangim 403001', '1972-08-14', '1972-08-15', 'pin'], ['ULPIN', '2020-09-30', '2020-10-01', 'ulpin'],
+    ['perante o Sub-Registrar', '1965-10-31', '1965-11-01', 'registration'], ['Decreto n.º 42.565', '1959-10-07', '1959-10-08', 'decree']
+  ];
+  for (const [original, before, from, id] of cases) {
+    assert.deepEqual(Selo.anachronisms({ original, translation: '', date: before }).map((f) => f.id), [id]);
+    assert.deepEqual(Selo.anachronisms({ original, translation: '', date: from }), []);
+  }
+});
+
+test('every finding says how sure it is and what else could explain it', () => {
+  for (const f of Selo.checkDeed(forged, ctx).findings) assert.ok(f.basis && f.basis.confidence && f.basis.exceptions, f.id);
+});
+
+// Each of these once turned a genuine 1955 deed into a Hold.
+test('innocent details never hold a genuine deed', () => {
+  const base = data.deeds['DEED-SAL-41-12'];
+  const check = (extra, change, c) => Selo.checkDeed({ ...base, original: base.original + ' ' + extra, ...change }, c || ctx);
+  for (const line of ['A área total é de 403 100 metros quadrados.', 'Conforme o Formulário X da repartição.', 'Recebeu mil escudos em Porto, Portugal continental.', 'Pagos em Lisboa, Rua Augusta n. 5, mil escudos.', 'Área em Goa 403 100 metros.']) {
+    assert.equal(check(line).verdict, 'Proceed', line);
+  }
+  assert.equal(check('Procuração registada no Sub-Registrar de Bombaim.').verdict, 'Review');
+  assert.equal(check('', { signers: ['João Gomes', 'Pedro Gomes'] }).verdict, 'Proceed', 'accents are not a mismatch');
+  const namesake = { ...ctx, civilDeaths: [{ name: 'Pedro Gomes', died: '1950-01-01', place: 'Mapusa', record: 'Obito no. 1/1950' }] };
+  assert.equal(check('', {}, namesake).verdict, 'Review', 'a death in the same name may be a namesake');
+});
+
+test('a finding can hold a deed only if the check behind it is high confidence', () => {
+  const texts = ['mil rupias', 'mil escudos', 'Panaji', 'Nova Goa', 'Formulários I e XIV', 'Reino de Portugal', 'Goa 403001', 'ULPIN', 'Sub-Registrar', 'Decreto n.º 42.565', 'Governo de Goa, Damão e Diu', 'Mamlatdar'];
+  const found = [...Selo.checkDeed(forged, ctx).findings];
+  for (const date of ['1950-01-01', '1959-06-01', '1970-01-01']) for (const original of texts) found.push(...Selo.anachronisms({ original, translation: '', date }));
+  assert.ok(found.length > 20);
+  for (const f of found) if (f.severity === 'high') assert.equal(f.basis.confidence, 'high', f.id);
+});
+
+test('capitals, line breaks and split accents do not hide a word', () => {
+  const ids = (original, date = '1960-05-01') => Selo.checkDeed({ ...data.deeds['DEED-SAL-41-12'], original, date }, ctx).findings.map((f) => f.id);
+  assert.ok(ids('MIL RUPIAS').includes('currency'));
+  assert.ok(ids('cidade de PANAJI').includes('place'));
+  assert.ok(ids('nos Formulários\nI e XIV').includes('forms'));
+  assert.ok(ids('nos Formulários I e XIV'.normalize('NFD')).includes('forms'));
+});
+
+test('rupees are normal again once India makes them legal tender', () => {
+  const at = (date) => Selo.anachronisms({ original: 'mil rupias', translation: '', date }).length;
+  assert.equal(at('1961-12-28'), 1);
+  assert.equal(at('1961-12-29'), 0);
+});
+
+test('the letter leaves out weak findings and admits innocent explanations', () => {
+  const r = Selo.checkDeed(forged, ctx);
+  const weak = { ...r, findings: [...r.findings, { id: 'x', severity: 'low', title: 'Weak hint', explanation: '', evidence: [] }] };
+  const o = Selo.draftObjection(data.watchlist[0], data.notices[0], weak);
+  assert.equal(o.findings, 7);
+  assert.ok(!o.body.includes('Weak hint'));
+  assert.match(o.body, /innocent explanation/);
+  assert.ok(!/swapped/.test(o.body));
+});
+
+// Found by the second review: numbers and names that once held a genuine 1955 deed.
+test('measures, sums, register numbers and spelling never hold a genuine deed', () => {
+  const base = data.deeds['DEED-SAL-41-12'];
+  const check = (extra, change) => Selo.checkDeed({ ...base, original: base.original + ' ' + extra, ...change }, ctx);
+  for (const line of ['Área total em Salcete: 403 100 m2.', 'Foro anual em Goa, 403 500$00 réis.', 'Terreno em Salcete, 403 120 varas quadradas.', 'Mata em Goa, 403 215 hectares.', 'Pagos em Goa, 403 500 xerafins.', 'Conservatória de Salcete, 403 215 do livro B.', 'Residente em território da União Indiana.', 'Pertence a António Braga.']) {
+    assert.equal(check(line).verdict, 'Proceed', line);
+  }
+  const withIndex = (name) => ({ ...ctx, archiveIndex: { ...ctx.archiveIndex, 'Cartorio Notarial de Salcete|41|12': { kind: 'Venda', parties: [name, 'Joao Gomes'], date: '1955-06-21' } } });
+  for (const [index, signer] of [["Pedro D'Souza", 'Pedro D’Souza'], ['Pedro DSouza', "Pedro D'Souza"], ['Pedro Menezes', 'Pedro Meneses']]) {
+    const r = Selo.checkDeed({ ...base, signers: [signer, 'Joao Gomes'] }, withIndex(index));
+    assert.ok(!r.findings.some((f) => f.id === 'index'), index + ' / ' + signer);
+  }
+  assert.equal(Selo.checkDeed({ ...base, signers: ['Pedro Lopes', 'Joao Gomes'] }, withIndex('Pedro Gomes')).verdict, 'Hold', 'a different surname still counts');
+});
+
+test('real period errors are found however the clerk wrote them', () => {
+  const ids = (original, date = '1950-05-01') => Selo.anachronisms({ original, translation: '', date }).map((f) => f.id + ':' + f.severity);
+  const cases = {
+    'Assagão, 403507.': 'pin:medium', 'Mormugão 403803': 'pin:medium', 'Goa, Índia, 403001.': 'pin:medium', 'PIN n.º 403001': 'pin:high', 'PIN Code 403 001': 'pin:high',
+    'Governo de\nGoa, Damão e Diu': 'indianState:medium', 'Government of\nGoa, Daman and Diu': 'indianState:high', 'Indian Registration\nAct': 'registration:medium', 'Sua Majestade\nEl-Rei': 'monarchy:medium',
+    'Sub Registrar': 'registration:medium', Ulpin: 'ulpin:high', 'Decreto 42565': 'decree:high', 'Decreto-Lei n.º 42 565': 'decree:high',
+    'Formulários n.os I e XIV': 'forms:high', 'Formulários I & XIV': 'forms:high', 'FORMULÁRIOS I E XIV': 'forms:high', 'Formulário XIV': 'forms:medium',
+    'morador em Lisboa, vende pelo preço certo de dez mil escudos': 'currency:medium', 'morador em Lisboa, vende pela quantia de dez mil escudos': 'currency:medium',
+    'vende por dez mil escudos o prédio junto ao porto de Mormugão': 'currency:medium', 'vende a António Braga por dez mil escudos': 'currency:medium',
+    'morador em Lisboa, vende pelo preço de dez\nmil escudos': 'currency:medium', 'Pagou em Lisboa mil escudos. Vende o prédio por dez mil escudos': 'currency:medium'
+  };
+  for (const [text, want] of Object.entries(cases)) assert.deepEqual(ids(text), [want], text);
+  assert.deepEqual(ids('pelo preço de Rs. 2.000', '1960-05-01'), ['currency:medium']);
+  assert.deepEqual(ids('dívida antiga de Rs. 2$000', '1960-05-01'), [], 'réis, not rupias');
+});
+
+test('capitals, line breaks and split accents never change what is found or where', () => {
+  let s = 5;
+  const chance = (p) => (s = (s * 16807) % 2147483647) / 2147483647 < p;
+  const rewrites = { capitals: (t) => t.toUpperCase(), wrapped: (t) => t.replace(/ /g, () => (chance(0.3) ? '\n' : chance(0.1) ? '  ' : ' ')), split: (t) => t.normalize('NFD') };
+  for (const deed of Object.values(data.deeds)) {
+    const want = Selo.checkDeed(deed, ctx).findings;
+    for (const [name, rewrite] of Object.entries(rewrites)) {
+      const original = rewrite(deed.original);
+      const got = Selo.checkDeed({ ...deed, original, areaOriginal: rewrite(deed.areaOriginal) }, ctx).findings;
+      assert.deepEqual(got.map((f) => f.id + f.severity), want.map((f) => f.id + f.severity), deed.id + ' ' + name);
+      for (const f of got) for (const e of f.evidence) if (e.doc === 'original') {
+        assert.ok(e.start >= 0, name + ' lost the words for ' + f.id);
+        assert.equal(original.slice(e.start, e.end), e.quote);
+      }
+    }
+  }
+});
+
+test('a letter with only weak findings does not promise reasons', () => {
+  const r = { ...Selo.checkDeed(forged, ctx), findings: [{ id: 'x', severity: 'low', title: 'Weak hint', explanation: '', evidence: [] }] };
+  const o = Selo.draftObjection(data.watchlist[0], data.notices[0], r);
+  assert.ok(!/for these reasons|Each point/.test(o.body));
+});
+
+test('a very long page is checked quickly', () => {
+  const long = 'vende em Lisboa por mil escudos, 403 403 Goa decreto form i e '.repeat(4000);
+  const t = Date.now();
+  Selo.anachronisms({ original: long, translation: '', date: '1950-01-01' });
+  assert.ok(Date.now() - t < 2000);
 });

@@ -65,7 +65,7 @@ def frame(s, n, title):
     rect(s, 0, 0, 0.32, 7.5, fill=COB)
     for i in range(15):
         rect(s, 0.1, 0.18 + i * 0.5, 0.12, 0.12, fill=WHITE, shape=MSO_SHAPE.DIAMOND)
-    text(s, 0.65, 0.3, 9, 0.3, 'SELO  ·  GOA BUILDATHON \'27  ·  TEAM GIT PUSH', size=10.5, color=COB, bold=True)
+    text(s, 0.65, 0.3, 9, 0.3, 'SELO  ·  GOA BUILDATHON \'27  ·  TEAM ZERO TRUST ISSUES', size=10.5, color=COB, bold=True)
     text(s, 12.1, 0.3, 0.9, 0.3, str(n) + ' / ' + str(TOTAL), size=10.5, color=MUTED, align=PP_ALIGN.RIGHT)
     if title:
         text(s, 0.65, 0.62, 12.2, 0.95, title, size=30, font=HEAD, bold=True, color=INK)
@@ -93,7 +93,7 @@ text(s, 0.85, 2.95, 7.6, 0.7, 'A guard for Goa\'s land records', size=30, font=H
 text(s, 0.85, 3.8, 7.3, 1.3, 'Selo watches land records for owners who can\'t, checks Portuguese-era deeds the way an expert would, and seals archive pages in a public log so a swapped page shows.', size=17, color=MUTED, spacing=1.15)
 rect(s, 0.85, 5.25, 0.06, 1.15, fill=COB)
 text(s, 1.05, 5.2, 7.4, 1.3, [
-    (('Team Git push', {'bold': True, 'size': 17}),),
+    (('Team Zero Trust Issues', {'bold': True, 'size': 17}),),
     'Chennai Institute of Technology, Chennai',
     'Mahak Fahad Koradan (lead)  ·  Annika Meril  ·  Roshini Ramkrishnan  ·  Kanish Karthikeyan'
 ], size=14, color=INK, spacing=1.2)
@@ -103,20 +103,18 @@ text(s, 8.75, 5.45, 4.1, 0.9, 'Concept prototype. The demo uses fictional people
 s = prs.slides.add_slide(BLANK)
 frame(s, 2, 'Goa\'s land grabs ran on forged deeds and absent owners')
 stats = [
-    ('₹1,500 cr+', 'of property attached by the Enforcement Directorate in Goa land-grab cases', 'ThePrint, 29 Dec 2025'),
-    ('51 FIRs', 'lodged by the Goa SIT, with more than 100 people charged and 15 charge sheets filed', 'ThePrint, 29 Dec 2025'),
-    ('622 pages', 'in the Justice V.K. Jadhav Commission report, accepted by the Goa Cabinet in January 2024', 'The Goan, 22 Dec 2024'),
+    ('₹1,268.63 cr', 'the value of 19 land parcels attached by the Enforcement Directorate', 'Navhind Times, 2 Dec 2025'),
+    ('622 pages', 'in the Justice V.K. Jadhav Commission report on land grabbing', 'The Goan, 22 Dec 2024'),
 ]
 for i, (big, small, src) in enumerate(stats):
-    x = 0.65 + i * 4.13
-    card(s, x, 1.65, 3.93, 2.05)
-    text(s, x + 0.25, 1.8, 3.5, 0.75, big, size=36, font=HEAD, bold=True, color=COB)
-    text(s, x + 0.25, 2.58, 3.5, 0.8, small, size=13.5, color=INK, spacing=1.08)
-    text(s, x + 0.25, 3.35, 3.5, 0.3, src, size=10.5, color=MUTED)
+    x = 0.65 + i * 6.2
+    card(s, x, 1.65, 6.0, 2.05)
+    text(s, x + 0.25, 1.8, 5.5, 0.75, big, size=36, font=HEAD, bold=True, color=COB)
+    text(s, x + 0.25, 2.58, 5.5, 0.8, small, size=13.5, color=INK, spacing=1.08)
+    text(s, x + 0.25, 3.35, 5.5, 0.3, src, size=10.5, color=MUTED)
 text(s, 0.65, 3.95, 6, 0.4, 'How it worked', size=17, font=HEAD, bold=True, color=INK)
 bul = [
     'Forged Portuguese-era notarial deeds were slipped into the records of the Department of Archives, with the alleged help of officials (Jadhav Commission findings, as reported).',
-    'Targets were properties "not looked after by the original owners": emigrants and owners living outside Goa (SIT findings, as reported).',
     'Ownership changed on Forms I and XIV; many owners found out years later, some only through RTI requests.',
 ]
 text(s, 0.65, 4.4, 7.3, 2.4, [(('•  ', {'color': LAT, 'bold': True}), (b, {})) for b in bul], size=13.5, spacing=1.12)
@@ -125,7 +123,7 @@ text(s, 8.6, 4.25, 4.1, 2.2, [
     (('The gap', {'bold': True, 'size': 17, 'color': WHITE, 'font': HEAD}),),
     (('No one watches the mutation notice for the owner abroad. No one checks a 1960 deed against what was possible in 1960. No one can prove an archive page was not swapped.', {'color': WHITE}),)
 ], size=14, spacing=1.15)
-text(s, 0.65, 6.95, 12.3, 0.4, 'Sources: ThePrint, "Rs 1,500 crore & counting: How ancestral lands were grabbed in Goa", 29 Dec 2025. The Goan, "Land grabbing probe report pointed to a criminal nexus", 22 Dec 2024.', size=9.5, color=MUTED)
+text(s, 0.65, 6.95, 12.3, 0.4, 'Sources: Navhind Times, "ED attaches 19 land parcels worth Rs 1,268.63 crore", 2 Dec 2025. The Goan, "Land grabbing probe report pointed to a criminal nexus", 22 Dec 2024.', size=9.5, color=MUTED)
 
 # ---------- 3. Solution ----------
 s = prs.slides.add_slide(BLANK)
@@ -134,7 +132,7 @@ steps = [
     ('Watch', 'Reads public mutation notices (Form XIII), matches them to an owner\'s watchlist by ULPIN, and messages the owner with the hearing date.'),
     ('Verify', 'Reads the Portuguese deed and its certified translation and runs period checks. Every finding points to the exact words.'),
     ('Desk', 'Gives the Mamlatdar\'s office a queue sorted by risk: Hold, Review or Proceed. Holding is one click; release needs two officers.'),
-    ('Objection', 'Drafts the owner\'s objection to the Mamlatdar with every finding and its evidence, ready to sign and file.'),
+    ('Objection', 'Drafts the owner\'s objection to the Mamlatdar with the findings and their evidence, ready to sign and file.'),
 ]
 for i, (t, d) in enumerate(steps):
     x = 0.65 + i * 3.12
@@ -163,7 +161,7 @@ text(s, 0.9, 1.9, 3.05, 4.6, [
     (('Alerts alone are common, so Selo competes on what comes after the alert.', {'color': INK, 'italic': True}),),
 ], size=14, spacing=1.15)
 inn = [
-    ('Deed forensics pinned to the words', 'Six checks: archive index, seal ledger, civil death records, currency, place names and land code forms. Example: rupias in a 1960 deed, though the escudo replaced the rupia on 1 Jan 1959.', LAT),
+    ('Deed forensics pinned to the words', 'Checks the archive index, seal ledger, civil death records, currency, place names, laws and offices, and land code forms. Example: rupias in a 1960 deed, though the escudo replaced the rupia on 1 Jan 1959.', LAT),
     ('A hold that one person cannot undo', 'Holding a risky mutation is one click. Releasing it needs a second officer, and every action is logged.', COB),
     ('Objection drafted with the evidence', 'The owner abroad gets a letter to the Mamlatdar citing each finding, ready to sign before the hearing.', COB),
     ('Tamper evidence anyone can check', 'Signed daily tree heads over archive page fingerprints. A swapped page, or a rewritten log, fails a public check.', COB),
@@ -200,14 +198,14 @@ for i, (t, d) in enumerate(imp):
     rect(s, 7.2, y + 0.08, 0.36, 0.36, fill=MOSS, shape=MSO_SHAPE.OVAL)
     text(s, 7.75, y, 5.1, 1.05, [((t, {'bold': True, 'color': INK}),), ((d, {'color': MUTED, 'size': 12.5}),)], size=14.5, spacing=1.08)
 card(s, 7.2, 5.55, 5.65, 0.95, fill=INK)
-text(s, 7.45, 5.6, 5.2, 0.85, [(('In the demo: ', {'bold': True, 'color': WHITE}), ('7 findings on the forged deed, none on the genuine deeds, and the rewrite of the log is rejected.', {'color': WHITE}))], size=13.5, anchor=MSO_ANCHOR.MIDDLE)
+text(s, 7.45, 5.6, 5.2, 0.85, [(('In the demo: ', {'bold': True, 'color': WHITE}), ('7 findings on the forged deed, one translation slip on a genuine deed, and the rewrite of the log is rejected.', {'color': WHITE}))], size=13.5, anchor=MSO_ANCHOR.MIDDLE)
 
 # ---------- 6. Tech stack ----------
 s = prs.slides.add_slide(BLANK)
 frame(s, 6, 'Tech stack')
 cols = [
     ('Prototype, live now', MOSS, [
-        ('Engine', 'Plain JavaScript, no dependencies, 24 automated tests'),
+        ('Engine', 'Plain JavaScript, no dependencies, covered by automated tests'),
         ('Seal ledger', 'SHA-256 Merkle log in the RFC 6962 shape, inclusion and consistency proofs'),
         ('Interface', 'Hash-routed single page in plain DOM, works on phones'),
         ('Hosting', 'Vercel static site with a strict Content Security Policy'),
@@ -236,7 +234,7 @@ text(s, 0.65, 6.85, 12.2, 0.4, 'The prototype runs on synthetic records; a real 
 s = prs.slides.add_slide(BLANK)
 frame(s, 7, 'Implementation plan')
 phases = [
-    ('Now', 'Prototype', 'Engine, checks, desk, seal ledger and objection drafting, with 32 tests, a live demo and a guided tour.', MOSS, 'Done'),
+    ('Now', 'Prototype', 'Engine, checks, desk, seal ledger and objection drafting, with automated tests, a live demo and a guided tour.', MOSS, 'Done'),
     ('Months 1-3', 'Watch pilot', 'One taluka. Owners register parcels by ULPIN; Selo reads the notice feed and sends alerts.', COB, 'Planned'),
     ('Months 3-6', 'Seal the archive', 'Fingerprint pages already digitised and publish a signed tree head every day.', COB, 'Planned'),
     ('Months 6-12', 'Desk and verify', 'Risk queue and two-officer release in Mamlatdar offices; forensic referrals for held deeds.', COB, 'Planned'),
@@ -304,5 +302,5 @@ flow = ['Watch: Lydia in Lisbon is alerted', 'Verify: 7 findings in the deed', '
 text(s, 8.85, 4.9, 3.8, 2.0, [((str(i + 1) + '  ', {'bold': True, 'color': COB}), (f, {})) for i, f in enumerate(flow)], size=12.5, spacing=1.15)
 text(s, 0.65, 7.0, 12.2, 0.35, 'Concept prototype. Every person, firm and record in the demo is fictional; Selo is not used by the Government of Goa.', size=10, color=MUTED)
 
-prs.save('Selo_GitPush_GoaBuildathon27.pptx')
+prs.save('Selo_ZeroTrustIssues_GoaBuildathon27.pptx')
 print('saved')

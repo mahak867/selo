@@ -7,6 +7,9 @@
 (function (root) {
   'use strict';
 
+  // Demo dates move with the day the page is opened, so a hearing is always still ahead.
+  function day(offset) { return new Date(Date.now() + offset * 86400000).toISOString().slice(0, 10); }
+
   // Owners who asked Selo to watch their land (absentee owners first).
   var watchlist = [
     {
@@ -41,15 +44,15 @@
   // Mutation notices as they appear on the public notice page (synthetic).
   var notices = [
     {
-      mutationNo: 'MUT-2026-SAL-1187', form: 'Form XIII', taluka: 'Salcete', village: 'Benaulim',
+      mutationNo: 'MUT-SAL-1187', form: 'Form XIII', taluka: 'Salcete', village: 'Benaulim',
       survey: '112/3', ulpin: 'GA22SL07B1123Q', applicant: 'Sunvista Realty LLP',
       respondent: 'Heirs of Francisco Xavier Menezes', nature: 'Sale',
-      postedOn: '2026-11-28', hearingOn: '2026-12-29', office: 'Mamlatdar of Salcete, Margao',
+      postedOn: day(-10), hearingOn: day(14), office: 'Mamlatdar of Salcete, Margao',
       // The Mamlatdar's notice to interested persons, laid out after Form X (rule 10 of the
       // Goa, Daman and Diu Land Revenue (Record of Rights and Register of Cultivators) Rules, 1969).
       // Wording is illustrative; every name and number is fictional.
       formX: {
-        noticeNo: 'MAM/SAL/MUT/1187/2026', issuedOn: '2026-11-28', register: 'Form IX, entry 1187',
+        noticeNo: 'MAM/SAL/MUT/1187', issuedOn: day(-10), register: 'Form IX, entry 1187',
         hearingAt: '11:00', hearingPlace: 'Mamlatdar\'s Office, Margao',
         to: ['Heirs of Francisco Xavier Menezes, H. No. 214, Benaulim, Salcete (address in the record of rights)', 'All other persons interested in the land'],
         servedBy: ['One copy displayed on the Mamlatdar\'s notice board', 'Registered Post AD to each address in the record of rights'],
@@ -57,28 +60,28 @@
       }
     },
     {
-      mutationNo: 'MUT-2026-SAL-1188', form: 'Form XIII', taluka: 'Salcete', village: 'Benaulim',
+      mutationNo: 'MUT-SAL-1188', form: 'Form XIII', taluka: 'Salcete', village: 'Benaulim',
       survey: '112/4', ulpin: 'GA22SL07B1124R', applicant: 'Rui Colaco',
       respondent: 'Agnelo Colaco', nature: 'Inheritance',
-      postedOn: '2026-11-28', hearingOn: '2026-12-30', office: 'Mamlatdar of Salcete, Margao'
+      postedOn: day(-10), hearingOn: day(15), office: 'Mamlatdar of Salcete, Margao'
     },
     {
-      mutationNo: 'MUT-2026-BAR-0442', form: 'Form XIII', taluka: 'Bardez', village: 'Assagao',
+      mutationNo: 'MUT-BAR-0442', form: 'Form XIII', taluka: 'Bardez', village: 'Assagao',
       survey: '210/2', ulpin: null, applicant: 'Rhea DSouza',
       respondent: 'Maria Fernandes', nature: 'Inheritance',
-      postedOn: '2026-12-01', hearingOn: '2027-01-05', office: 'Mamlatdar of Bardez, Mapusa'
+      postedOn: day(-7), hearingOn: day(21), office: 'Mamlatdar of Bardez, Mapusa'
     },
     {
-      mutationNo: 'MUT-2026-SAL-1192', form: 'Form XIII', taluka: 'Salcete', village: 'Colva',
+      mutationNo: 'MUT-SAL-1192', form: 'Form XIII', taluka: 'Salcete', village: 'Colva',
       survey: '45/7', ulpin: 'GA22SL09C0457P', applicant: 'Savio Gomes',
       respondent: 'Joao Gomes', nature: 'Sale',
-      postedOn: '2026-12-02', hearingOn: '2027-01-06', office: 'Mamlatdar of Salcete, Margao'
+      postedOn: day(-6), hearingOn: day(22), office: 'Mamlatdar of Salcete, Margao'
     },
     {
-      mutationNo: 'MUT-2026-TIS-0310', form: 'Form XIII', taluka: 'Tiswadi', village: 'Taleigao',
+      mutationNo: 'MUT-TIS-0310', form: 'Form XIII', taluka: 'Tiswadi', village: 'Taleigao',
       survey: '18/2', ulpin: 'GA22TS02A0182M', applicant: 'Neha Naik',
       respondent: 'Sunil Naik', nature: 'Partition',
-      postedOn: '2026-12-03', hearingOn: '2027-01-08', office: 'Mamlatdar of Tiswadi, Panaji'
+      postedOn: day(-5), hearingOn: day(24), office: 'Mamlatdar of Tiswadi, Panaji'
     }
   ];
 
@@ -160,12 +163,12 @@
       currencyWord: 'rupias',
       original:
         'Escritura de doação. Cartório Notarial das Ilhas, Livro 12, folha 4. ' +
-        'Aos dois dias do mês de Outubro de mil novecentos e cinquenta e sete, na cidade de Nova Goa, compareceram ' +
+        'Aos dois dias do mês de Outubro de mil novecentos e cinquenta e sete, na cidade de Pangim, compareceram ' +
         'Ganesh Naik e Sunil Naik. O prédio sito em Taleigão, número 18/2, com a área de quinhentos metros quadrados (500 m²), ' +
         'é doado, com o valor declarado de mil rupias (Rs. 1.000).',
       translation:
         'Deed of Gift. Notarial Office of Ilhas, Book 12, folio 4. ' +
-        'On the second day of October, nineteen hundred and fifty-seven, in the city of Nova Goa, appeared ' +
+        'On the second day of October, nineteen hundred and fifty-seven, in the city of Pangim, appeared ' +
         'Ganesh Naik and Sunil Naik. The property at Taleigao, number 18/2, admeasuring five hundred square metres (500 sq m), ' +
         'is gifted, with a declared value of one thousand rupees (Rs. 1,000).',
       areaOriginal: '500 m²', areaTranslation: '500 sq m',
@@ -209,10 +212,10 @@
 
   // Desk: mutations waiting for an officer, each linked to its supporting deed.
   var cases = [
-    { mutationNo: 'MUT-2026-SAL-1187', deedId: 'DEED-ILH-77-33', owner: 'OWN-001' },
-    { mutationNo: 'MUT-2026-BAR-0442', deedId: 'DEED-BAR-90-07', owner: 'OWN-002' },
-    { mutationNo: 'MUT-2026-SAL-1192', deedId: 'DEED-SAL-41-12', owner: null },
-    { mutationNo: 'MUT-2026-TIS-0310', deedId: 'DEED-ILH-12-04', owner: null }
+    { mutationNo: 'MUT-SAL-1187', deedId: 'DEED-ILH-77-33', owner: 'OWN-001' },
+    { mutationNo: 'MUT-BAR-0442', deedId: 'DEED-BAR-90-07', owner: 'OWN-002' },
+    { mutationNo: 'MUT-SAL-1192', deedId: 'DEED-SAL-41-12', owner: null },
+    { mutationNo: 'MUT-TIS-0310', deedId: 'DEED-ILH-12-04', owner: null }
   ];
 
   var officers = [

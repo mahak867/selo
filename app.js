@@ -38,11 +38,11 @@
   // ---------- Home ----------
   function home() {
     var steps = [
-      ['1', 'Watch', 'A mutation notice is posted for Lydia Menezes\'s land in Benaulim. She lives in Lisbon and would never see it. Selo matches it by ULPIN and messages her with the hearing date.', '#/watch'],
-      ['2', 'Verify', 'The mutation rests on a 1960 Portuguese deed. Selo reads the original and its translation and finds 7 problems, each pointing to the exact words.', '#/verify'],
+      ['1', 'Watch', 'A mutation notice is posted for Lydia Menezes\'s land in Benaulim. She lives in Lisbon and would never see it. Selo matches it by ULPIN and prepares her alert with the hearing date.', '#/watch'],
+      ['2', 'Verify', 'The mutation rests on a 1960 Portuguese deed. Selo checks the original against its translation and finds 7 problems, each pointing to the exact words.', '#/verify'],
       ['3', 'Desk', 'The Deputy Mamlatdar sees it at the top of the queue with a Hold verdict. One click holds it. Releasing it would need a second officer.', '#/desk'],
-      ['4', 'Seal ledger', 'Livro 77 was sealed in 2019. Folio 33 first appears in 2024. The public log proves the page was swapped, and a rewrite of the log fails.', '#/ledger'],
-      ['5', 'Objection', 'Selo drafts Lydia\'s objection to the Mamlatdar with every finding, ready for her to sign and file.', '#/objection']
+      ['4', 'Seal ledger', 'Livro 77 was sealed in 2019. Folio 33 first appears in 2024. The log shows the page changed after sealing, and a rewrite of the log is caught.', '#/ledger'],
+      ['5', 'Objection', 'Selo drafts Lydia\'s objection to the Mamlatdar with the findings, ready for her to sign and file.', '#/objection']
     ];
     return [
       h('section', { class: 'hero', 'data-tour': 'hero' }, [
@@ -72,7 +72,7 @@
     alerts.forEach(function (a) { matched[a.notice.mutationNo] = a.owner; });
     var lydia = alerts.filter(function (a) { return a.owner === 'Lydia Menezes'; })[0];
     return [
-      section('Watch: notices nobody abroad would see', 'Selo reads the public mutation notices (Form XIII) posted for each taluka and checks every one against owners who asked to be watched. This demo uses synthetic notices; a real deployment would take the state\'s own feed and never solve a captcha.', [
+      section('Watch: notices nobody abroad would see', 'Selo reads the public mutation notices (Form XIII) posted for each taluka and checks every one against owners who asked to be watched. Goa\'s land records portal already offers alerts by survey number. It tells you a notice exists; Selo tells you why it is suspicious and what to file. This demo uses synthetic notices.', [
         h('div', { class: 'scroll' }, h('table', null, [
           h('thead', null, h('tr', null, ['Mutation', 'Village, taluka', 'Survey', 'Applicant', 'Hearing', 'Watched owner'].map(function (t) { return h('th', { scope: 'col', text: t }); }))),
           h('tbody', null, D.notices.map(function (n) {
@@ -174,12 +174,13 @@
           h('article', { class: 'doc' }, [h('h3', { text: 'Certified translation' }), h('p', null, highlighted(deed.translation, 'translation', r.findings))])
         ])
       ]),
-      section('Findings', r.findings.length ? 'Select a finding to mark its words in the deed.' : 'No problems found. The deed matches the index, its page matches the 2019 seal, and its dates, money and names fit the period.', [
+      section('Findings', r.findings.length ? 'Select a finding to mark its words in the deed.' : 'No problems found. The deed matches the index, its page matches its first seal, and its dates, money and names fit the period.', [
         h('ol', { class: 'findings' }, r.findings.map(function (f) {
           return h('li', { class: 'finding sev-' + f.severity + (activeFinding === f.id ? ' active' : ''), 'data-tour': 'finding-' + f.id }, [
-            h('button', { type: 'button', class: 'ftitle', 'aria-pressed': activeFinding === f.id ? 'true' : 'false', onclick: function () { activeFinding = activeFinding === f.id ? null : f.id; render(); }, text: f.title }),
+            h('button', { type: 'button', class: 'ftitle', 'data-key': 'find-' + f.id, 'aria-pressed': activeFinding === f.id ? 'true' : 'false', onclick: function () { activeFinding = activeFinding === f.id ? null : f.id; render(); }, text: f.title }),
             h('p', { class: 'fmeta', text: f.check + ' · ' + f.severity }),
             h('p', { text: f.explanation }),
+            basis(f),
             h('ul', { class: 'ev' }, f.evidence.map(function (e) { return h('li', null, [h('span', { class: 'evdoc', text: e.doc }), ' ', h('q', { text: e.quote })]); }))
           ]);
         })),
@@ -188,9 +189,21 @@
     ];
   }
 
+  // Why a rule can be trusted, and what else could explain the match.
+  function basis(f) {
+    var b = f.basis;
+    if (!b) return null;
+    return h('details', { class: 'basis', 'data-key': 'basis-' + f.id }, [
+      h('summary', null, ['Source and exceptions', h('span', { class: 'vh', text: ': ' + f.title })]),
+      h('p', { text: 'Confidence in this check: ' + b.confidence + '.' + (b.date ? ' Key date: ' + b.date + '.' : '') }),
+      h('p', { text: 'Could also be explained by: ' + b.exceptions }),
+      b.source ? h('p', null, h('a', { href: b.source, target: '_blank', rel: 'noopener noreferrer', text: 'Open the source' })) : null
+    ]);
+  }
+
   // ---------- Desk ----------
   function desk_() {
-    var sel = h('select', { id: 'officer', onchange: function (e) { actingOfficer = e.target.value; render(); } }, D.officers.map(function (o) {
+    var sel = h('select', { id: 'officer', 'data-key': 'officer', onchange: function (e) { actingOfficer = e.target.value; render(); } }, D.officers.map(function (o) {
       return h('option', { value: o.id, selected: o.id === actingOfficer ? true : null, text: o.name + ', ' + o.role });
     }));
     var msg = h('p', { class: 'status', role: 'status', 'aria-live': 'polite' });
@@ -199,22 +212,22 @@
       section('Desk: the officer\'s queue', 'Sorted by risk. Holding a mutation is one click. Releasing a held mutation needs a second officer, so no single person can wave a forged deed through.', [
         h('p', { class: 'field' }, [h('label', { for: 'officer', text: 'Acting as ' }), sel]),
         msg,
-        h('div', { class: 'scroll' }, h('table', null, [
+        h('div', { class: 'scroll' }, h('table', { class: 'desk' }, [
           h('thead', null, h('tr', null, ['Mutation', 'Applicant', 'Risk', 'Verdict', 'Status', 'Action'].map(function (t) { return h('th', { scope: 'col', text: t }); }))),
           h('tbody', null, queue.map(function (q) {
             var st = desk.state(q.mutationNo);
             var action;
             var lydiaRow = q.mutationNo === D.notices[0].mutationNo;
-            if (st.status === 'Pending') action = h('button', { type: 'button', class: 'btn small' + (q.verdict === 'Hold' ? ' danger' : ''), onclick: function () { act(function () { desk.hold(q.mutationNo, actingOfficer, q.result.findings.length + ' findings'); }); }, text: 'Place hold', 'data-tour': lydiaRow ? 'desk-action' : null });
-            else if (st.status === 'Held') action = h('button', { type: 'button', class: 'btn small ghost', onclick: function () { act(function () { desk.requestRelease(q.mutationNo, actingOfficer); }); }, text: 'Request release' });
-            else if (st.status === 'Release requested') action = h('button', { type: 'button', class: 'btn small ghost', onclick: function () { act(function () { desk.approveRelease(q.mutationNo, actingOfficer); }); }, text: 'Approve release' });
-            else action = h('span', { text: 'Released' });
+            if (st.status === 'Pending') action = h('button', { type: 'button', 'data-key': 'act-' + q.mutationNo, class: 'btn small' + (q.verdict === 'Hold' ? ' danger' : ''), onclick: function () { act(function () { desk.hold(q.mutationNo, actingOfficer, q.result.findings.length + ' findings'); }); }, text: 'Place hold', 'data-tour': lydiaRow ? 'desk-action' : null });
+            else if (st.status === 'Held') action = h('button', { type: 'button', 'data-key': 'act-' + q.mutationNo, class: 'btn small ghost', onclick: function () { act(function () { desk.requestRelease(q.mutationNo, actingOfficer); }); }, text: 'Request release' });
+            else if (st.status === 'Release requested') action = h('button', { type: 'button', 'data-key': 'act-' + q.mutationNo, class: 'btn small ghost', onclick: function () { act(function () { desk.approveRelease(q.mutationNo, actingOfficer); }); }, text: 'Approve release' });
+            else action = h('span', { 'data-key': 'act-' + q.mutationNo, tabindex: '-1', text: 'Released' });
             return h('tr', { 'data-tour': lydiaRow ? 'desk-row' : null }, [
               h('td', null, [h('a', { href: '#/verify?deed=' + q.deedId, text: q.mutationNo }), h('div', { class: 'sub', text: q.notice.village + ', ' + q.notice.taluka + ' · ' + q.notice.nature })]),
               h('td', { text: q.notice.applicant }),
-              h('td', null, h('span', { class: 'risk', text: String(q.risk) })),
-              h('td', null, badge(q.verdict)),
-              h('td', { text: st.status + (st.heldBy ? ' by ' + officerName(st.heldBy).split(',')[0] : '') }),
+              h('td', { 'data-label': 'Risk' }, h('span', { class: 'risk', text: String(q.risk) })),
+              h('td', { 'data-label': 'Verdict' }, badge(q.verdict)),
+              h('td', { 'data-label': 'Status', text: st.status + (st.heldBy ? ' by ' + officerName(st.heldBy).split(',')[0] : '') }),
               h('td', null, action)
             ]);
           }))
@@ -222,7 +235,7 @@
         desk.log.length ? h('div', { 'data-tour': 'audit' }, [h('h3', { text: 'Audit trail' }), h('ul', { class: 'plain log' }, desk.log.map(function (l) {
           return h('li', { text: l.at.replace('T', ' ').slice(0, 19) + ' · ' + l.mutationNo + ' · ' + l.action.replace('-', ' ') + ' · ' + officerName(l.officer) });
         }))]) : null,
-        next('#/ledger', 'See how the swapped page was caught')
+        next('#/ledger', 'See how the changed page was caught')
       ])
     ];
   }
@@ -237,7 +250,7 @@
       return h('div', { class: 'proof ' + (ok ? 'ok' : 'bad'), 'data-tour': ok ? 'ledger-genuine' : 'ledger-forged' }, [
         h('h3', { text: title }),
         h('p', { text: ok ? 'Sealed on ' + r.sealedOn + '. Inclusion proof of ' + r.proof.length + ' hashes checks out against today\'s signed head.' :
-          'Livro 77 was sealed on ' + r.bookDigitisedOn + '. This page matches only a seal from ' + r.sealedOn + '. The ' + r.earlierSeal.day + ' seal of folio 33 has a different fingerprint, so the sheet was swapped after sealing.' }),
+          'Livro 77 was sealed on ' + r.bookDigitisedOn + '. This page matches only a seal from ' + r.sealedOn + '. The ' + r.earlierSeal.day + ' seal of folio 33 has a different fingerprint, so the page image changed after it was sealed.' }),
         h('p', { class: 'mono', text: 'page fingerprint ' + short(r.pageHash) + (r.earlierSeal ? '   ·   2019 seal ' + short(r.earlierSeal.pageHash) : '') })
       ]);
     }
@@ -255,14 +268,14 @@
         resultBox('Folio 32: genuine', genuine, true),
         resultBox('Folio 33: the deed Sunvista relies on', forged, false)
       ]),
-      section('What if an insider rewrites the 2019 seal?', 'The attacker changes the 2019 fingerprint of folio 33 to match the forged sheet and rebuilds the log.', [
-        h('button', { type: 'button', class: 'btn danger', 'data-tour': 'rewrite-btn', onclick: function () { rewrite = S.rewriteDemo(ledger, D); render(); }, text: 'Try the rewrite' }),
+      section('What if an insider rewrites the 2019 seal?', 'The insider holds the signing key, changes the 2019 fingerprint of folio 33 to match the forged sheet, and re-signs the whole log.', [
+        h('button', { type: 'button', class: 'btn danger', 'data-key': 'rewrite', 'data-tour': 'rewrite-btn', onclick: function () { rewrite = S.rewriteDemo(ledger, D); render(); }, text: 'Try the rewrite' }),
         rewrite ? h('div', { class: 'proof bad', role: 'status', 'data-tour': 'rewrite-result' }, [
-          h('h3', { text: 'Rewrite rejected' }),
+          h('h3', { text: 'Rewrite caught' }),
           h('p', { text: rewrite.explanation }),
           h('ul', { class: 'plain' }, [
             h('li', { text: 'Consistency with the ' + rewrite.publishedHead.day + ' head (' + rewrite.publishedHead.size + ' pages): ' + (rewrite.consistencyOk ? 'passes' : 'fails') }),
-            h('li', { text: 'Signature on the rebuilt head: ' + (rewrite.signatureOk ? 'valid' : 'invalid, the attacker does not hold the signing key') }),
+            h('li', { text: 'Signature on the rebuilt head: ' + (rewrite.signatureOk ? 'valid, because the insider holds the key. A signature alone would not catch this.' : 'invalid') }),
             h('li', { class: 'mono', text: 'published ' + short(rewrite.publishedHead.root) + '  vs  rebuilt ' + short(rewrite.attackerHead.root) })
           ])
         ]) : null,
@@ -279,7 +292,7 @@
     var draft = S.draftObjection(o, notice, r, { place: 'Lisbon' });
     var status = h('span', { class: 'status', role: 'status', 'aria-live': 'polite' });
     return [
-      section('Objection, ready to sign and file', 'Selo drafts the owner\'s objection with every finding and its evidence. Lydia reads it, signs it and files it herself or through her lawyer. Selo never files on anyone\'s behalf.', [
+      section('Objection, ready to sign and file', 'Selo drafts the owner\'s objection with the findings and their evidence. Lydia reads it, signs it and files it herself or through her lawyer. Selo never files on anyone\'s behalf.', [
         h('pre', { class: 'letter', tabindex: '0', 'data-tour': 'letter', text: draft.body }),
         h('p', null, [h('button', { type: 'button', class: 'btn', onclick: function () {
           if (navigator.clipboard) navigator.clipboard.writeText(draft.body).then(function () { status.textContent = ' Copied.'; }, function () { status.textContent = ' Copy failed. Select the text instead.'; });
@@ -305,8 +318,16 @@
     var p = parse();
     var view = routes.hasOwnProperty(p.route) ? routes[p.route] : notFound;
     if (p.route !== 'verify' && p.route !== lastRoute) activeFinding = null;
+    // Drawing again must not close an open panel or lose the reader's place.
+    var same = p.route === lastRoute, focused = same && document.activeElement ? document.activeElement.getAttribute('data-key') : null;
+    var open = same ? Array.prototype.map.call(main.querySelectorAll('details[open][data-key]'), function (d) { return d.getAttribute('data-key'); }) : [];
     var nodes = view(p.params);
     main.replaceChildren.apply(main, nodes);
+    main.querySelectorAll('[data-key]').forEach(function (el) {
+      var k = el.getAttribute('data-key');
+      if (open.indexOf(k) !== -1) el.open = true;
+      if (focused && k === focused) el.focus({ preventScroll: true });
+    });
     document.querySelectorAll('nav a').forEach(function (a) {
       if (a.getAttribute('href') === '#/' + p.route) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });

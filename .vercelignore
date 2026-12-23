@@ -1,1 +1,7 @@
 tools/
+test/
+docs/
+.github/
+.claude/
+CLAUDE.md
+README.md
