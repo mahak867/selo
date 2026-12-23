@@ -1,19 +1,20 @@
 /*
- * Read a scanned page with Tesseract (Portuguese). Worn paper needs denoising and clean paper is
- * harmed by it, so try several and keep the pass Tesseract is most confident in.
+ * Read a scanned page with Tesseract (Portuguese). Each page is read four times, cleaned lightly and
+ * strongly at two sizes, and the readings vote on every field. The clearest reading is the one shown.
  */
 'use strict';
 const path = require('node:path');
 const sharp = require('sharp');
 const { createWorker, OEM } = require('tesseract.js');
-const { fields, confirm } = require('./extract.js');
+const { fields, vote } = require('./extract.js');
 
 const LANG = path.join(__dirname, '..', 'node_modules', '@tesseract.js-data', 'por', '4.0.0_best_int');
-const MAX_PIXELS = 24e6, WIDTH = 1240;
+const MAX_PIXELS = 24e6, WIDTH = 1240, LARGER = 1.3;
 const PASSES = [
-  ['as scanned', (s) => s],
-  ['light denoise', (s) => s.median(3).normalise()],
-  ['strong denoise', (s) => s.median(5).normalise()]
+  { name: 'light denoise', median: 3, scale: 1 },
+  { name: 'strong denoise', median: 5, scale: 1 },
+  { name: 'light denoise, larger', median: 3, scale: LARGER },
+  { name: 'strong denoise, larger', median: 5, scale: LARGER }
 ];
 
 let worker = null;
@@ -30,17 +31,15 @@ async function readScan(bytes) {
   const { width, height } = await sharp(base).metadata();
   const w = await getWorker();
   const passes = [];
-  for (const [name, clean] of PASSES) {
-    const { data } = await w.recognize(await clean(sharp(base)).png().toBuffer(), {}, { text: true, blocks: true });
+  for (const { name, median, scale } of PASSES) {
+    const cleaned = await sharp(base).median(median).normalise().resize({ width: Math.round(width * scale) }).png().toBuffer();
+    const { data } = await w.recognize(cleaned, {}, { text: true, blocks: true });
     const words = (data.blocks || []).flatMap((b) => b.paragraphs.flatMap((p) => p.lines.flatMap((l) => l.words)))
-      .map((x) => ({ text: x.text, confidence: x.confidence, box: [x.bbox.x0, x.bbox.y0, x.bbox.x1, x.bbox.y1] }));
-    passes.push({ name, confidence: data.confidence, words });
+      .map((x) => ({ text: x.text, confidence: x.confidence, box: [x.bbox.x0, x.bbox.y0, x.bbox.x1, x.bbox.y1].map((n) => Math.round(n / scale)) }));
+    passes.push({ name, confidence: data.confidence, fields: fields(words) });
   }
   passes.sort((a, b) => b.confidence - a.confidence);
-  return {
-    width, height, ms: Date.now() - started, cleanUp: passes[0].name, confidence: passes[0].confidence,
-    ...confirm(fields(passes[0].words), fields(passes[1].words))
-  };
+  return { width, height, ms: Date.now() - started, cleanUp: passes[0].name, confidence: passes[0].confidence, ...vote(passes.map((p) => p.fields)), others: passes.slice(1).map((p) => p.fields.text) };
 }
 
 module.exports = { readScan, close };

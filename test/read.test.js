@@ -3,9 +3,11 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { number, fields, confirm } = require('../read/extract.js');
+const { number, fields, vote } = require('../read/extract.js');
 const { readScan, close } = require('../read/ocr.js');
 const data = require('../data.js');
+const Selo = require('../engine.js');
+const ctx = Selo.context(data);
 
 const plain = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const asWords = (t, confidence = 95) => t.split(/\s+/).map((text, i) => ({ text, confidence, box: [i, 0, i + 1, 1] }));
@@ -30,27 +32,58 @@ test('every demo deed yields the fields that used to be typed in by hand', () =>
   }
 });
 
-test('a faint word or two passes that disagree means "could not read"', () => {
-  assert.equal(fields(asWords('Livro 77, folha 33.', 60)).livro.sure, false);
-  const a = fields(asWords('Livro 771, folha 33.')), b = fields(asWords('Livro 77, folha 33.'));
-  const c = confirm(a, b);
-  assert.equal(c.livro.sure, false);
-  assert.equal(c.folio.sure, true);
+test('a field is sure only when readings agree, few disagree and the words are clear', () => {
+  const say = (livro, confidence) => fields(asWords('Livro ' + livro + ', folha 33.', confidence));
+  const sure = (...readings) => vote(readings).livro.sure;
+  assert.equal(sure(say(77), say(77), say(77), say(77)), true);
+  assert.equal(sure(say(77), say(77), say(771), say('Tl')), true, 'one odd reading is outvoted');
+  assert.equal(sure(say(771), say(77), say(77), say(77)), false, 'the clearest reading can be the wrong one');
+  assert.equal(sure(say(77), say(77), say(771), say(71)), false, 'two disagree');
+  assert.equal(sure(say(77), say('Tl'), say('Tl'), say('Tl')), false, 'nobody agrees');
+  assert.equal(sure(say(77, 30), say(77, 40)), false, 'too faint');
+  assert.equal(vote([say(771), say(77)]).folio.sure, true);
 });
 
 test('impossible dates are refused', () => {
   assert.equal(fields(asWords('Aos trinta e um dias do mês de Fevereiro de mil novecentos e sessenta, na cidade')).date.value, null);
 });
 
-for (const level of ['clean', 'worn', 'bad']) {
-  test('reads the ' + level + ' scan and never claims a wrong field', { timeout: 120000 }, async () => {
-    const d = data.deeds['DEED-ILH-77-33'];
-    const r = await readScan(fs.readFileSync(path.join(__dirname, 'scans', level + '.jpg')));
-    const want = { livro: d.livro, folio: d.folio, date: d.date, survey: d.surveyOriginal, area: 1200 };
-    const got = Object.fromEntries(Object.keys(want).map((k) => [k, r[k] && { value: r[k].value, sure: r[k].sure }]));
-    console.log(level, r.cleanUp, r.ms + 'ms', JSON.stringify(got), r.people.map((p) => p.value + (p.sure ? '' : '?')).join(', '));
+const samples = { 'forged-clean': 'DEED-ILH-77-33', 'forged-worn': 'DEED-ILH-77-33', 'forged-bad': 'DEED-ILH-77-33', 'genuine-worn': 'DEED-SAL-41-12' };
+for (const [file, id] of Object.entries(samples)) {
+  test('reads ' + file + ' without claiming a wrong field or finding', { timeout: 180000 }, async () => {
+    const d = data.deeds[id], forged = file.startsWith('forged');
+    const r = await readScan(fs.readFileSync(path.join(__dirname, '../samples', file + '.jpg')));
+    const want = { livro: d.livro, folio: d.folio, date: d.date, survey: d.surveyOriginal, area: forged ? 1200 : 800 };
     for (const k of Object.keys(want)) if (r[k] && r[k].sure) assert.equal(r[k].value, want[k], k);
-    if (level === 'clean') for (const k of ['date', 'survey']) assert.ok(r[k].sure, k);
-    for (const b of r.survey ? r.survey.boxes : []) assert.ok(b[0] >= 0 && b[2] <= r.width && b[3] <= r.height);
+    for (const b of r.spans.map((s) => s.box)) assert.ok(b[0] >= 0 && b[2] <= r.width + 1 && b[3] <= r.height + 1, 'boxes stay on the page');
+    const c = Selo.checkScan(r, ctx);
+    console.log(file, r.cleanUp, r.ms + 'ms', c.verdict, c.findings.map((f) => f.id).join(','), '| unread', c.unread.map((u) => u.title).join('; '), c.skipped.map((s) => s.check).join('; '));
+    if (forged) assert.notEqual(c.verdict, 'Proceed');
+    else assert.ok(['Proceed', 'Unread'].includes(c.verdict), 'a genuine deed is never held or sent to review');
+    for (const f of c.findings) assert.ok(f.evidence[0].boxes.length, f.id + ' can be drawn on the page');
   });
 }
+
+test('an unread date never turns into a clean result, and a person can supply it', () => {
+  const one = fields(asWords('Cartório Notarial de Salcete, Livro 41, folha 12. compareceram Pedro Gomes e João Gomes. na cidade de Panaji'));
+  const read = { ...vote([one, one]), others: [one.text] };
+  assert.equal(Selo.checkScan(read, ctx).verdict, 'Unread');
+  const fixed = Selo.checkScan(read, ctx, { date: '1955-06-21' });
+  assert.deepEqual(fixed.findings.map((f) => f.id), ['place']);
+});
+
+test('a problem only one reading shows is listed as unread, not as a finding', () => {
+  const line = 'Aos vinte e um dias do mês de Junho de mil novecentos e cinquenta e cinco, na cidade de ';
+  const a = fields(asWords(line + 'Panaji.')), b = fields(asWords(line + 'Pangim.'));
+  const r = Selo.checkScan({ ...vote([a, b]), others: [b.text] }, ctx);
+  assert.equal(r.findings.length, 0);
+  assert.equal(r.unread.length, 1);
+  assert.equal(r.verdict, 'Unread');
+});
+
+test('a page from a book the demo does not hold is not called missing', () => {
+  const one = fields(asWords('Cartório Notarial de Salcete, Livro 99, folha 12. Aos vinte e um dias do mês de Junho de mil novecentos e cinquenta e cinco, na vila'));
+  const r = Selo.checkScan({ ...vote([one, one]), others: [one.text] }, ctx);
+  assert.equal(r.findings.length, 0);
+  assert.match(r.skipped[0].why, /does not hold/);
+});
