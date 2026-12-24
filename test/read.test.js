@@ -165,6 +165,20 @@ test('a weak finding beside something unread is not a clean result', () => {
   assert.equal(c.verdict, 'Unread');
 });
 
+test('one faint word in a clear phrase counts only when two other readings agree', () => {
+  const run = (others, faint) => {
+    const p = page(GENUINE.replace('45/7', '45/7 nos Formulários 1 e XIV'));
+    p.spans.filter((s) => faint.includes(p.text.slice(s.start, s.end)) && s.start >= p.text.indexOf('Formul')).forEach((s) => { s.confidence = 40; });
+    const say = (yes) => yes ? p.text : p.text.replace('Formulários 1 e XIV', 'Formulários');
+    p.others = others.map(say);
+    const c = Selo.checkScan(p, ctx);
+    return [c.findings.some((f) => f.id === 'forms'), c.unread.length];
+  };
+  assert.deepEqual(run([true, true, false], ['1']), [true, 0]);
+  assert.deepEqual(run([true, false, false], ['1']), [false, 1], 'one other reading is not enough');
+  assert.deepEqual(run([true, true, true], ['1', 'Formulários']), [false, 1], 'two faint words are too many');
+});
+
 test('faint words are never evidence', () => {
   const p = page(GENUINE + ' na cidade de Panaji');
   assert.equal(Selo.checkScan(p, ctx).verdict, 'Review');
