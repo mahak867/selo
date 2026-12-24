@@ -72,7 +72,7 @@ test('a page no paper could have is refused, and the reader still works after it
   for (const [w, h] of [[100, 40000], [1240, 19000], [3000, 500], [150, 200]]) {
     const r = await call('POST', { 'content-type': 'image/png' }, await blank(w, h));
     assert.equal(r.code, 422, w + 'x' + h);
-    assert.match(r.body.error, /one page|too small/);
+    assert.match(r.body.error, /one upright page|too small/);
   }
   assert.equal((await call('POST', { 'content-type': 'image/png' }, await blank(300, 400))).code, 200);
 });
