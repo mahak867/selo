@@ -48,4 +48,4 @@ Opened on 24 Dec 2026. The Commission items are what a witness told the inquiry,
 | Archive land records 10% digitised | [The Goan, 16 Jul 2025](https://www.thegoan.net/goa-news/govt-begins-digitising-land-records-to-curb-manipulation/133277.html) |
 | Hotscan is live | [hotscan.in](https://www.hotscan.in/) |
 | Team projects and hackathon results on slide 9 | Stated by Mahak, not checked elsewhere |
-| Trial: 100 of 160 forged deeds flagged, 13 of 160 genuine flagged, 0 of 160 genuine held | `docs/BENCHMARK.md`. Made-up deeds as typed text, not pictures |
+| Trial figures on slide 4, as text and as pictures | `docs/BENCHMARK.md`. Made-up deeds and drawn pictures, not real scans |
