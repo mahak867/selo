@@ -17,3 +17,21 @@ Opened on 22 Dec 2026 unless marked. "Not opened" must not be used in the deck.
 | Goa email and SMS mutation alerts exist | Opened | [DSLR subscription](https://dslr.goa.gov.in/PublicNotice_Form10_subscription.aspx) |
 
 Still to find: the May 1947 portaria, Decree 41680 (1958), Portaria 18822 (1961).
+
+## First days used by the wider period rules
+
+Opened on 23 Dec 2026. Every one only asks an officer to look. None can hold a deed alone. The page read for each date is stored beside its rule in `FIRST` in `engine.js` and shown with the finding.
+
+| Group | Rule dates |
+|---|---|
+| Countries and states | Pakistan 1947, Indian Union 1947, Republic of India 1950, Maharashtra 1960, Kerala 1956, Karnataka 1973, Tamil Nadu 1969, Bangladesh 1971, Sri Lanka 1972, Maputo 1976 |
+| City names | Vadodara 1974, Mumbai 1995, Chennai 1996, Kolkata 2001, Bengaluru 2014 |
+| Goa's offices | Union territory and panchayats 19 Dec 1961, High Court bench 30 Oct 1982, State of Goa 30 May 1987, Dharbandora 2011 |
+| Laws | 1940 Concordat, 1961 Code of Comunidades, Indian Acts 1963, Tenancy 1964, Land Revenue Code 1969, Town and Country Planning 1975, Mundkars 1976 |
+| Money and banks | Reserve Bank 1935, State Bank 1955, paise 1957, euro 1999, rupee sign 2010 |
+| Papers | PAN 1972, citizen card 2006, Aadhaar 2009, GST 2017 |
+| Goa's landmarks | Dabolim airport 1955, Mandovi bridge 1970, Zuari bridge 1983, Goa University 1984, Konkan Railway 1990 |
+| Technology | E-mail 1971, mobile phone 1973, the web 1989, QR code 1994 |
+
+Left out because no source could be opened: voter cards, and the dates Belagavi, Kochi and Thiruvananthapuram were renamed.
+
