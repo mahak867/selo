@@ -48,7 +48,7 @@ async function prepare(bytes) {
   const { width, height, orientation } = await sharp(bytes, { limitInputPixels: MAX_PIXELS }).metadata();
   const [w, h] = orientation >= 5 ? [height, width] : [width, height];
   if (Math.min(w, h) < SMALLEST) throw new Refused(422, 'This picture is too small to read.');
-  if (h > w * TALLEST || w > h * WIDEST) throw new Refused(422, 'This does not look like one page. Send one page at a time.');
+  if (h > w * TALLEST || w > h * WIDEST) throw new Refused(422, 'This does not look like one upright page. Turn the picture so the writing reads across, and send one page at a time.');
   // Re-encode: this drops metadata and refuses anything that is not a real image.
   return sharp(bytes, { limitInputPixels: MAX_PIXELS }).rotate().resize({ width: WIDTH, withoutEnlargement: true }).grayscale().png().toBuffer();
 }
