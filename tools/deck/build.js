@@ -237,18 +237,23 @@ function deed(s, x, y, w, o) {
 
 // 9 Team --------------------------------------------------------------------------------------
 {
-  const s = content('Team', 'Selo is live, and it is not our first launch', 'Commits are for this Round 1 prototype; finale code starts fresh. Repositories and hotscan.in checked on 24 Dec 2026. Results and project descriptions are as stated by Mahak.',
-    'The projects and results shown are those of the team lead. Selo is the team entry.');
-  const lw = 5.9, lh = lw * 286 / 726;
-  img(s, 'a_hotscan.png', M, 1.8, lw, lh, 'Home screen of Hotscan, a live app that prices toy cars from a photo');
-  T(s, [{ text: 'Hotscan, live at ', options: { bold: true, fontSize: 18 } }, { text: 'hotscan.in', options: { bold: true, fontSize: 18, color: COBALT, hyperlink: { url: 'https://www.hotscan.in/' }, breakLine: true } }, { text: 'Photograph a Hot Wheels car and get its price in India.', options: { fontSize: 15 } }], { x: M, y: 1.8 + lh + 0.14, w: lw, h: 0.66 });
-  [['GestureTalk', 'Turns hand gestures into speech for patients who cannot talk.'], ['IntelliStock', 'Forecasts Indian share prices with a trained neural network.']].forEach(([a, b], i) => { const px = M + i * (lw / 2 + 0.1), pw = lw / 2 - 0.1; box(s, px, 5.36, pw, 1.34, TINT); T(s, [{ text: a, options: { bold: true, fontSize: 16, color: COBALT, breakLine: true } }, { text: b, options: { fontSize: 14 } }], { x: px + 0.18, y: 5.36, w: pw - 0.3, h: 1.34, valign: 'middle' }); });
-  const x = 7.05, w = 13.333 - M - x;
-  const r = [['90+', 'commits on Selo since 12 December', 'Each change must pass every test to go live'], ['2nd', 'First runner-up, software track', 'PARALLAX Hackathon 2026, VIT Chennai (Mahak)'], ['Top 10', 'of 40 finalist teams', 'Into The Void 2.0 security contest (Mahak)'], ['32', 'public repositories', 'github.com/mahak867', 'https://github.com/mahak867']];
-  r.forEach(([k, a, b, url], i) => { const y = 1.74 + i * 0.86; T(s, k, { x, y, w: 1.75, h: 0.7, fontSize: 32, bold: true, color: COBALT, valign: 'middle' });
-    T(s, [{ text: a, options: { bold: true, fontSize: 16, breakLine: true } }, { text: b, options: { fontSize: 14, ...(url ? { color: COBALT, hyperlink: { url } } : {}) } }], { x: x + 1.8, y, w: w - 1.8, h: 0.7, valign: 'middle' }); });
+  const s = content('Team', 'Two hackathon wins, and Selo is already live', 'Links and repository count checked on 24 Dec 2026. Results are as stated by Mahak. Selo commits are for this Round 1 prototype; finale code starts fresh.',
+    'Mahak and Roshini built Guidewise, HomeWard, ClaimBack and Hotscan. Mahak led Guidewise and wrote its backend and AI; Roshini did its frontend and design. Selo is the entry of all four team members.');
+  const lw = 7.2, gap = 0.3, cw = (lw - gap) / 2, ph = cw / 2.2;
+  [['a_guidewise.png', 'CodeNova India 2026', 'Guidewise', 'https://guidewise-kohl.vercel.app/', ' finds risky claims in adverts and cites the rule.', 'Guidewise flags a guaranteed exam result in a sample advert'],
+    ['a_homeward.png', 'Operation Ward Zero', 'HomeWard', 'https://homeward-itmp.onrender.com/', ' watches patients at home and calls for help early.', 'HomeWard alerts carers that a sample patient has lost oxygen supply']].forEach(([pic, event, name, url, does, alt], i) => {
+    const x = M + i * (cw + gap);
+    img(s, pic, x, 1.74, cw, ph, alt);
+    s.addShape(pres.ShapeType.rect, { x, y: 1.74, w: cw, h: ph, fill: { type: 'none' }, line: { color: LINE, width: 1 }, objectName: `${name} frame` });
+    T(s, [{ text: '1st place', options: { bold: true, fontSize: 28, color: COBALT, breakLine: true } }, { text: event, options: { bold: true, fontSize: 16, breakLine: true } }, { text: name, options: { fontSize: 15, color: COBALT, hyperlink: { url } } }, { text: does, options: { fontSize: 15, breakLine: true } }, { text: 'By Mahak and Roshini', options: { fontSize: 14, color: MUTE } }], { x, y: 1.74 + ph + 0.12, w: cw, h: 1.7 });
+  });
+  [['ClaimBack', 'https://claimback-eight.vercel.app/', 'Checks insurance rejection letters against the rules and drafts the appeal.'], ['Hotscan', 'https://www.hotscan.in/', 'Prices a toy car in India from one photo.']].forEach(([a, url, b], i) => { const x = M + i * (cw + gap); box(s, x, 5.36, cw, 1.34, TINT); T(s, [{ text: 'Also live: ', options: { bold: true, fontSize: 16 } }, { text: a, options: { bold: true, fontSize: 16, color: COBALT, hyperlink: { url }, breakLine: true } }, { text: b, options: { fontSize: 14 } }], { x: x + 0.18, y: 5.36, w: cw - 0.3, h: 1.34, valign: 'middle' }); });
+  const x = M + lw + 0.45, w = 13.333 - M - x;
+  const r = [['2nd', 'PARALLAX 2026', 'Software track, 143 teams'], ['Top 10', 'Into The Void 2.0', 'Of 40 security finalists'], ['32', 'public repositories', 'github.com/mahak867', 'https://github.com/mahak867'], ['100+', 'commits on Selo', 'Since 12 December']];
+  r.forEach(([k, a, b, url], i) => { const y = 1.74 + i * 0.86; T(s, k, { x, y, w: 1.55, h: 0.7, fontSize: 30, bold: true, color: COBALT, valign: 'middle' });
+    T(s, [{ text: a, options: { bold: true, fontSize: 16, breakLine: true } }, { text: b, options: { fontSize: 14, ...(url ? { color: COBALT, hyperlink: { url } } : {}) } }], { x: x + 1.6, y, w: w - 1.6, h: 0.7, valign: 'middle' }); });
   box(s, x, 5.36, w, 1.34, INK);
-  T(s, [{ text: 'Zero Trust Issues', options: { bold: true, fontSize: 18, color: WHITE, breakLine: true } }, { text: 'Mahak Fahad Koradan (lead), Annika Meril, Roshini Ramkrishnan, Kanish Karthikeyan', options: { fontSize: 15, color: WHITE, breakLine: true } }, { text: 'Chennai Institute of Technology', options: { fontSize: 14, color: LINE } }], { x: x + 0.25, y: 5.36, w: w - 0.5, h: 1.34, valign: 'middle' });
+  T(s, [{ text: 'Zero Trust Issues', options: { bold: true, fontSize: 17, color: WHITE, breakLine: true } }, { text: 'Mahak Fahad Koradan (lead), Roshini Ramkrishnan, Annika Meril, Kanish Karthikeyan', options: { fontSize: 14, color: WHITE, breakLine: true } }, { text: 'Chennai Institute of Technology', options: { fontSize: 14, color: LINE } }], { x: x + 0.2, y: 5.36, w: w - 0.35, h: 1.34, valign: 'middle' });
 }
 
 // pptxgenjs writes Office's stock colours into the theme, so put ours in their place
