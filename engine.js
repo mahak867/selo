@@ -826,6 +826,7 @@
   // ---------- Verify a scan ----------
   // `read` is what OCR returned: the text, the place of every word and the fields, each marked sure or not.
   // Words must be clear, and a second reading must show the same problem, before it counts as a finding.
+  // One faint word in a longer clear phrase is allowed only when two other readings show the same problem.
   // Whatever fails that is listed as unread. It never becomes a finding, and never a clean result.
   var CLEAR = 50, ENOUGH = 0.6;
   var LATER = ' On a scan this could also be a stamp or note added later, so it only asks for a look.';
@@ -839,7 +840,8 @@
     function val(k) { return confirmed[k] !== undefined ? confirmed[k] : read[k] && read[k].sure ? read[k].value : null; }
     function mark(start, end) {
       var words = read.spans.filter(function (w) { return w.start < end && w.end > start; });
-      return { doc: 'scan', quote: read.text.slice(start, end), start: start, end: end, boxes: words.map(function (w) { return w.box; }), clear: words.length > 0 && words.every(function (w) { return w.confidence >= CLEAR; }) };
+      var faint = words.filter(function (w) { return w.confidence < CLEAR; }).length;
+      return { doc: 'scan', quote: read.text.slice(start, end), start: start, end: end, boxes: words.map(function (w) { return w.box; }), clear: words.length > 0 && !faint, oneFaint: words.length >= 3 && faint === 1 };
     }
     var date = val('date'), office = val('office'), livro = val('livro'), folio = val('folio');
     var people = read.people.filter(function (p) { return p.sure; });
@@ -895,7 +897,8 @@
         f.evidence = f.evidence.map(function (e) { return mark(e.start, e.end); });
         // Portuguese form names sit in the deed's own sentences. Anything else may be a later stamp.
         if (f.severity === 'high' && !/^formulario/.test(plain(f.evidence[0].quote))) { f.severity = 'medium'; f.explanation += LATER; }
-        if (f.evidence[0].clear && again[f.title]) findings.push(f); else unread.push({ title: f.title, evidence: f.evidence });
+        var agree = (again[f.title] || []).length, e = f.evidence[0];
+        if (e.clear ? agree >= 1 : e.oneFaint && agree >= 2) findings.push(f); else unread.push({ title: f.title, evidence: f.evidence });
       });
       // Two other readings agree on a problem the clearest one missed: say so, but do not count it.
       Object.keys(again).forEach(function (title) {
