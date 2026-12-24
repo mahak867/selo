@@ -33,7 +33,7 @@ Vercel runs `npm run build`: every test must pass, then only the files listed in
 ## Prototype limits
 
 - Tree heads are signed with HMAC and a published test key. Production would use an Ed25519 key in a hardware module and independent witnesses.
-- Scan reading works on typed pages only. Handwriting is not supported, and there is no accuracy figure for real scans yet. On 320 unseen made-up deeds, text only, Selo flagged 100 of 160 with an error and held none of 160 genuine ones, but sent 13 genuine ones for a look and could not judge 99; see `docs/BENCHMARK.md`.
+- Scan reading works on typed pages only. Handwriting is not supported, and there is no accuracy figure for real scans yet. As drawn, aged pictures of 320 unseen made-up deeds, Selo flagged 56 of 160 with an error (26 of 40 on clean pages) and held none of 160 genuine ones. On the same 320 deeds, text only, Selo flagged 100 of 160 with an error and held none of 160 genuine ones, but sent 13 genuine ones for a look and could not judge 99; see `docs/BENCHMARK.md`.
 - Alerts are drafted on screen and not sent.
 - Officer sign-in is simulated and holds are lost on reload.
 - A finding means "does not fit its date", not "forged". A careful forger can pass these checks.

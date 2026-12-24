@@ -35,6 +35,24 @@ Read it with these limits:
 - The kinds of error are ones a careful reader could date. A forger who avoids them all is not caught by these rules.
 - The set has now been seen. Rules changed after `39eff0e` need another new set.
 
+### The same deeds as pictures, 24 Dec 2026
+
+`bench/blind/pictures.js` types each blind deed on a sheet, ages it and reads it with the real OCR. The drawing and the
+scoring were committed first (`7777a9e`), then every page was read **once**. The rules differ from the text run by one
+change (`ab671db`), made without looking at these pictures.
+
+| 320 pictures | All | Clean scan | Aged | Worn | Phone |
+|---|---|---|---|---|---|
+| Forged deeds flagged | **56 of 160, 35.0%** (28.0 to 42.7) | 26 of 40 | 14 of 40 | 6 of 40 | 10 of 40 |
+| Flagged on the planted words | 47 of 160 | 22 of 40 | 11 of 40 | 5 of 40 | 9 of 40 |
+| Genuine deeds wrongly held | **0 of 160** (0 to 2.3) | 0 of 40 | 0 of 40 | 0 of 40 | 0 of 40 |
+| Genuine deeds sent for a look | 9 of 160 | 4 of 40 | 2 of 40 | 1 of 40 | 2 of 40 |
+| Could not judge, forged | 96 of 160 | 12 of 40 | 22 of 40 | 34 of 40 | 28 of 40 |
+| Could not judge, genuine | 128 of 160 | 27 of 40 | 30 of 40 | 38 of 40 | 33 of 40 |
+
+The pages are drawn, not real scans, and use one typeface. Selo was sure of a date that differs from the set's own on 34 of 320 pictures
+(56 of 320 as text), so a sure date still needs an officer's eye. The full figures are in `bench/blind/pictures.json`.
+
 `node bench/blind/score.js` prints the numbers again. Its sources are in `bench/blind/README.md`.
 
 ## Why it is separate
