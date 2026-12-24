@@ -143,12 +143,17 @@ function numbered(doc, re) {
   }
   return out;
 }
-const books = (doc) => numbered(doc, /(?<!\p{L})livros?(?:\s+de\s+notas)?(?:\s+(?:para|de)\s+escrituras?(?:\s+diversas)?)?\s*[,:]?\s*/giu);
+const books = (doc) => numbered(doc, /(?<!\p{L})livros?(?:\s+de\s+(?:notas|testamentos|procura[çc][õo]es))?(?:\s+(?:para|de)\s+escrituras?(?:\s+diversas)?)?(?:\s+deste\s+cart[óo]rio)?\s*[,:]?\s*/giu);
 const folios = (doc) => numbered(doc, /(?<!\p{L})(?:folhas?|fls?\s?\.?|fol\.)\s*/giu);
 
+// One notary's office is named by its comarca or by the town it sits in, so both count as the same place.
+const SEAT = { margao: 'salcete', mapuca: 'bardez', mapusa: 'bardez', pangim: 'ilhas', panjim: 'ilhas', panaji: 'ilhas', 'nova goa': 'ilhas' };
 function offices(doc) {
-  const re = /(?<!\p{L})(?:Cart[óo]rio(?:\s+Notarial)?|CART[ÓO]RIO(?:\s+NOTARIAL)?)\s+(?:(?:d[aeo]|D[AEO])\s+(?:Comarca|Julgado(?:\s+Municipal)?|Concelho|COMARCA|JULGADO(?:\s+MUNICIPAL)?|CONCELHO)\s+)?(d[aeo]s?|D[AEO]S?)\s+(Nova\s+Goa|NOVA\s+GOA|\p{Lu}\p{L}+)/gu;
-  return all(doc.text, re).map((m) => ({ start: m.index, end: m.index + m[0].length, value: plain('cartorio notarial ' + m[1] + ' ' + m[2]).replace(/\s+/g, ' ') }));
+  const re = /(?<!\p{L})(?:[Cc]art[óo]rio|CART[ÓO]RIO|[Ss]ecretaria|SECRETARIA|[Nn]otas\s+do\s+[Nn]ot[áa]rio|[Nn]ot[áa]rio(?:\s+[Pp][úu]blico)?(?=\s+d[ao]\s+[Cc]omarca))(?:\s+(?:[Nn]otarial|NOTARIAL|[Pp][úu]blic[oa]|do\s+[Nn]ot[áa]rio(?:\s+[Pp][úu]blico)?))?\s+(?:(?:d[aeo]|D[AEO]|n[ao])\s+(?:[Cc]omarca|[Jj]ulgado(?:\s+[Mm]unicipal)?|[Cc]oncelho|[Vv]ila|[Cc]idade|COMARCA|JULGADO(?:\s+MUNICIPAL)?|CONCELHO)\s+)?(d[aeo]s?|D[AEO]S?|em|EM)\s+(Nova\s+Goa|NOVA\s+GOA|\p{Lu}\p{L}+)/gu;
+  return all(doc.text, re).map((m) => {
+    const town = plain(m[2]).replace(/\s+/g, ' ');
+    return { start: m.index, end: m.index + m[0].length, value: 'cartorio notarial ' + plain(m[1]) + ' ' + town, same: SEAT[town] || town };
+  });
 }
 
 const surveys = (doc) => all(doc.text, /(?<!\p{L})(?:n[úu]meros?|n\s?[.,]?\s?[ºo°]\s?\.?)\s*(\d{1,4}\s?\/\s?\d{1,3}(?:-?\p{Lu}(?!\p{L}))?)(?![\d/])/giu)
@@ -164,14 +169,16 @@ function areas(doc) {
 
 // Names of the people who appear before the notary. Someone named after "de", "em" or "com" is a relative or a place.
 const TITLES = /^(?:senhor(?:es|as?)?|sr|sra|don?a|dom|doutora?|dr|dra|padre|reverendo|exm[oa]|excelentissim[oa]|primeir[oa]s?|segund[oa]s?|terceir[oa]s?|quart[oa]s?|outorgantes?|vendedor(?:es|as?)?|comprador(?:es|as?)?|doador(?:es|as?)?|donatari[oa]s?|como|e|os?|as?|ele|ela)$/;
-const NOT_PEOPLE = /^(?:rua|largo|avenida|travessa|bairro|estrada|praca|cartorio|conservatoria|comarca|concelho|freguesia|estado|republica|repartica?o|portugal|portuguesa?|india|goa|ilhas|nova|velha|banco|camara|municipal|comunidade|companhia|sociedade|igreja|notarial|notario|codigo|decreto|bilhete|identidade)$/;
+const NOT_PEOPLE = /^(?:rua|largo|avenida|travessa|bairro|estrada|praca|cartorio|conservatoria|comarca|concelho|freguesia|estado|republica|repartica?o|portugal|portuguesa?|india|goa|ilhas|nova|velha|banco|camara|municipal|comunidade|companhia|sociedade|igreja|notarial|notario|codigo|decreto|bilhete|identidade|uniao|indiana|provincia|reino|mocambique|angola|lisboa|bombaim|lourenco|marques|ministerio|direccao|direcao|direccoes|fazenda|registo|predial|civil|tribunal|juizo|juiz|matriz|predio|sao|santo|santa|nosso|nossa|jesus|cristo|deus|livro|folhas?|escritura|testamento|procuracao|contrato|recibo|declaracao|certidao|governo|administracao|district[oa]|district|vila|cidade|aldeia|taluka|secretaria|janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)$/;
 function people(doc) {
+  // Where nobody "appears", as in a private contract, a will or a declaration, the parties are still named early on.
   const from = /compar[ec]\p{L}{3,}/iu.exec(doc.text);
-  if (!from) return [];
-  const start = from.index + from[0].length, rest = doc.text.slice(start, start + 1400);
+  const start = from ? from.index + from[0].length : 0, rest = doc.text.slice(start, start + 1400);
   const stop = /(?<!\p{L})(?:foi\s+dito|disser?am?|declar(?:ou|aram|am?)|pel[oa]s?\s+(?:vended|compra|primei|segund|outorg|doad|dit|mesm|referid)\p{L}*|e\s+por\s+el[ea]s?|o\s+prédio|cuja\s+identidade|verifiquei|reconhe[cç]\p{L}+)(?!\p{L})/iu.exec(rest);
-  const part = stop ? rest.slice(0, stop.index) : rest, out = [];
-  const WORD = "(?:\\p{Lu}['’])?\\p{Lu}\\p{L}+", re = new RegExp("(?<![\\p{L}'’])" + WORD + "(?:\\s+(?:(?:d[aeo]s?|D[AEO]S?)\\s+|[dD]['’])?" + WORD + ')+', 'gu');
+  const part = stop && (from || stop.index > 300) ? rest.slice(0, stop.index) : rest, out = [];
+  const WORD = "(?:\\p{Lu}['’])?\\p{Lu}\\p{L}+", re = new RegExp("(?<![\\p{L}'’])" + WORD + "(?:\\s+(?:(?:d[aeo]s?|D[AEO]S?)\\s+|[dD]['’])?" + WORD + ')+' +
+    // "Rosa Botelho e Vaz" is one person. "Rosa Botelho e João Vaz" is two.
+    "(?:\\s+e\\s+" + WORD + "(?![\\p{L}'’])(?!\\s+(?:(?:d[aeo]s?|D[AEO]S?)\\s+|[dD]['’])?\\p{Lu}))?", 'gu');
   let relative = false, lastEnd = -1;
   for (const m of all(part, re)) {
     const before = plain(part.slice(Math.max(0, m.index - 40), m.index));
@@ -179,6 +186,8 @@ function people(doc) {
     relative = chained || /(?:filh|net|viuv|herdeir)[oa]s?\s+(?:legitim[oa]\s+)?d[aeo]s?\s*$/.test(before);
     lastEnd = m.index + m[0].length;
     if (chained || /(?:^|[^a-z])(?:d[aeo]s?|n[ao]s?|em|com|sobre)\s*$/.test(before)) continue;
+    // The notary is not one of the parties.
+    if (!from && /(?:notari[oa]|ajudante|escriva\w*)[,:]?\s*(?:\S+\s*)?$/.test(before)) continue;
     const ws = all(m[0], /[\p{L}'’]+/gu);
     while (ws.length && TITLES.test(plain(ws[0][0]))) ws.shift();
     while (ws.length && TITLES.test(plain(ws[ws.length - 1][0]))) ws.pop();
@@ -190,30 +199,102 @@ function people(doc) {
 }
 
 // Which of several values is this deed's own? `alone` is false when that is not certain, and then a person must say.
+const pick = (doc, f, alone) => ({ ...at(doc, f.start, f.end, f.value), alone });
+const kinds = (found) => new Set(found.map((f) => f.same || f.value)).size;
 function own(doc, found, opening) {
   if (!found.length) return null;
   const early = opening === null ? found : found.filter((f) => f.start < opening);
-  let pool = early.length ? early : found;
-  const opens = pool.filter((f) => f.opens);
-  if (new Set(opens.map((f) => f.value)).size === 1) pool = opens;
-  const f = pool[0];
-  return { ...at(doc, f.start, f.end, f.value), alone: early.length > 0 && new Set(pool.map((x) => x.value)).size === 1 };
+  if (early.length) return pick(doc, early[0], kinds(early) === 1);
+  // Some deeds give their book and folio in the closing line: "Lavrada a folhas doze do livro de notas número quarenta".
+  const closing = found.filter((f) => closes(doc.text, f.start));
+  return closing.length ? pick(doc, closing[0], kinds(closing) === 1) : pick(doc, found[0], false);
 }
+
+// The words just before `at`, back to the start of its sentence. "n.º" and "fls." do not end one.
+function clause(text, at, far) {
+  const t = text.slice(Math.max(0, at - (far || 160)), at + 1);
+  let cut = 0;
+  for (const m of all(t, /[;:]\s|(?<!(?<!\p{L})n\.)(?<!(?<![\p{L}\d])(?:\p{L}|no|nos|na|art|arts|liv|fl|fls|fol|num|reg|desc|sr|sra|dr|dra|exmo|exma|esc|rs|pe|sto|sta|st|av|cx|tel|prof|eng|ob|cit))[.º]\.?\s+(?=[\p{Lu}"«“])/gu)) if (!/^º/.test(m[0]) || /^º\.?\s+\p{Lu}/u.test(m[0])) cut = m.index + m[0].length;
+  return plain(t.slice(cut, -1));
+}
+
+// "This deed was drawn up at folio 12 ...", not "by the deed drawn up at folio 12 ...".
+const RECITES = /\b(?:por|pela|segundo|conforme|mediante|da|na|uma|outra|dita|referida|citada|aquela) (?:\w+ ){0,2}(?:escritura|titulo|testamento|contrato|sentenca|certidao|procuracao|instrumento)|\b(?:descrit|inscrit|registad|averbad|havid|adquirid|houve|matriz|conservatoria|transcri)/;
+function closes(text, start) {
+  const c = clause(text, start, 220);
+  return !RECITES.test(c) && /\b(?:lavrad[ao]|exarad[ao]|escrit[ao]|feit[ao]|outorgad[ao]|consta|fica|ficou|registo deste|presente|esta escritura)\b/.test(c);
+}
+
+// ---------- Which date is the deed's own ----------
+const NOTE = /(?<!\p{L})(?:averbamento|averbad[oa]|[àa]\s+margem|nota\s+(?:marginal|posterior|[àa]\s+margem)|carimbo|apostila|anota[çc][ãa]o|cota\s+(?:marginal|posterior)|visto\s+em|apresentad[oa]\s+(?:em|no|na|ao)|certid[ãa]o\s+passada|extra[ií]d[ao]|fotoc[óo]pia|c[óo]pia\s+(?:passada|extra[ií]da|autenticada)|est[áa]\s+conforme|[ée]\s+(?:p[úu]blica-forma|c[óo]pia|certid[ãa]o)|certifico|certified|stamp|endorse\w*|registered)(?!\p{L})/giu;
+// Words that say a date belongs to something else the deed mentions.
+const OTHER = /\b(?:nascid\w*|nasceu|nascimento|falec\w*|obito|morte|baptiz\w*|batiz\w*|casad[oa]s? (?:em|no|aos?|desde)|casamento|decreto\w*|lei|portaria|diploma|alvara|codigo|act|regulation|concordata|desde|ate|vencimento|vencer\w*|vencivel|prazo|termo|partir|contar|registad\w*|inscri\w*|descri\w*|averbad\w*|matriz|adquiri\w*|comprad\w*|comprou|havid\w*|houve\w*|herd\w*|sentenca|despacho|deliberacao|acta|bilhete|cedula|passaporte|emitid\w*|passad[oa] (?:em|pel\w)|datad[oa]|sessao|anterior\w*|ultim[oa]|prestac\w*|recibo de|carta de|planta|medicao|levantad\w*|falecid\w*|obras?|constru\w*|pagar\w*|entregar\w*|obrig\w*|venc\w*|posse|inventario|arquiv\w*|processo)\b/;
+const THIS = /\b(?:hoje|nesta data|data de hoje|presente|esta (?:escritura|declaracao|procuracao)|este (?:contrato|recibo|testamento|instrumento|auto|documento|titulo))\b/;
+
+function ownDate(doc, found, opening) {
+  if (!found.length) return null;
+  const text = doc.text, notes = all(text, NOTE);
+  // In a certified copy the deed starts after "do teor seguinte", and the day the copy was made comes before or after it.
+  const teor = /teor\s+(?:é\s+o\s+)?seguinte|seguinte\s+teor|é\s+do\s+teor/iu.exec(text);
+  const first = teor && found.find((f) => f.start > teor.index && f.value && !RECITES.test(clause(text, f.start, 200)));
+  const scored = found.map((f) => {
+    const c = clause(text, f.start, 200), after = plain(text.slice(f.end, f.end + 60));
+    const note = first ? f !== first && f.value !== first.value && (f.start < teor.index || f.value > first.value)
+      : notes.some((n) => n.index < f.start && f.start - n.index < 220 && (n.index > opening || !/[.;]\s+\p{Lu}/u.test(text.slice(n.index, f.start + 1))));
+    let score = 0;
+    // "Aos vinte dias do mês de ..." opens a deed; "Margão, 3 de Maio de 1950" closes one.
+    if (f.opens && !/\b(?:lavrad|exarad|escrit|outorgad|datad|celebrad|assinad)\w* $/.test(c + ' ')) score += 2;
+    if (/^\s*$/.test(c)) score += 2;
+    if (/^(?:feit[ao]|dad[ao]|passad[ao]|lavrad[ao]|escrit[ao]|assinad[ao]|outorgad[ao]|celebrad[ao])?\s*(?:em |no |na |nesta |neste )?(?:(?:vila|cidade|aldeia|freguesia|cartorio|comarca)\w* (?:notarial )?(?:d[aeo]s? )?)?[a-z]+(?: (?:d[aeo]s? )?[a-z]+){0,2},? ?(?:ao?s?|em)? ?$/.test(c) && !OTHER.test(c)) score += 3;
+    if (THIS.test(c)) score += 2;
+    if (/^,? ?(?:nesta|neste|na cidade|na vila|na minha|no meu|no cartorio|perante|compar|eu,|em casa|pelas)/.test(after)) score += 2;
+    if (RECITES.test(c) && !THIS.test(c)) score -= 4; else if (OTHER.test(c) && !THIS.test(c)) score -= 3;
+    if (note) score -= 4;
+    return { ...f, score, note };
+  });
+  const top = Math.max(...scored.map((f) => f.score));
+  const best = scored.filter((f) => f.score === top), good = scored.filter((f) => f.score > 0);
+  if (top <= 0) return pick(doc, best[0], false);
+  // Two dates that both look like the deed's own, such as an opening and a closing that disagree, need a person.
+  const rivals = good.filter((f) => f.value !== best[0].value && f.score >= (f.value === null ? top : top - 1));
+  return pick(doc, best[0], !rivals.length);
+}
+
+// Notes added to a page years later, such as an averbamento, use the words of their own day.
+// They are told apart by naming a later date themselves. An undated stamp is not excused.
+function laterNotes(doc, found, date) {
+  if (!date) return [];
+  const out = [];
+  for (const m of all(doc.text, NOTE)) {
+    const d = found.find((f) => f.value && f.value > date && f.start >= m.index && f.start - m.index < 260);
+    if (!d) continue;
+    const stop = /[.;]\s+(?=[\p{Lu}"«“])/gu;
+    stop.lastIndex = d.end;
+    const e = stop.exec(doc.text);
+    out.push({ start: m.index, end: e ? e.index + 1 : doc.text.length, date: d.value });
+  }
+  return out;
+}
+const blank = (text, notes) => notes.reduce((t, n) => t.slice(0, n.start) + ' '.repeat(n.end - n.start) + t.slice(n.end), text);
 
 function fields(words) {
   const doc = layout(words);
   const appear = /compar[ec]\p{L}{3,}|(?<!\p{L})outorgantes?(?!\p{L})/iu.exec(doc.text);
   const opening = appear ? appear.index : Math.max(400, doc.text.length * 0.4);
+  const found = dates(doc), date = ownDate(doc, found, opening);
+  const notes = laterNotes(doc, found, date && date.alone && date.value);
   return {
     text: doc.text,
     spans: doc.spans,
     office: own(doc, offices(doc), opening),
     livro: own(doc, books(doc), opening),
     folio: own(doc, folios(doc), opening),
-    date: own(doc, dates(doc), opening),
+    date,
     survey: own(doc, surveys(doc), null),
     area: own(doc, areas(doc), null),
-    people: people(doc)
+    people: people(doc),
+    notes,
+    body: blank(doc.text, notes)
   };
 }
 
@@ -221,6 +302,7 @@ function fields(words) {
 // at most one says something else, one of those that agree saw the words clearly, and it is plainly the deed's own.
 function vote(readings) {
   const [best, ...rest] = readings, out = { ...best };
+  delete out.body;
   for (const k of ['office', 'livro', 'folio', 'date', 'survey', 'area']) {
     const f = best[k];
     if (!f) continue;
@@ -231,4 +313,4 @@ function vote(readings) {
   return out;
 }
 
-module.exports = { SURE, number, layout, wordsAt, fields, vote };
+module.exports = { SURE, number, layout, wordsAt, dates, fields, vote };

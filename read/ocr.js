@@ -64,7 +64,7 @@ async function read(base) {
     passes.push({ name, confidence: data.confidence, fields: fields(words) });
   }
   passes.sort((a, b) => b.confidence - a.confidence);
-  return { width, height, ms: Date.now() - started, cleanUp: passes[0].name, confidence: passes[0].confidence, ...vote(passes.map((p) => p.fields)), others: passes.slice(1).map((p) => p.fields.text) };
+  return { width, height, ms: Date.now() - started, cleanUp: passes[0].name, confidence: passes[0].confidence, ...vote(passes.map((p) => p.fields)), others: passes.slice(1).map((p) => p.fields.body) };
 }
 
 // Pages are read one at a time, in the order they came. `startBy` and `limit` keep one slow page from blocking the rest.

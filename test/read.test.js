@@ -72,7 +72,7 @@ test('a page from a book the demo does not hold is not called missing', () => {
 // Four identical, clear readings of a page, unless `others` says what the other readings saw.
 function page(text, others) {
   const all = [text, ...(others || [text, text, text])].map((t) => fields(asWords(t)));
-  return { ...vote(all), others: all.slice(1).map((f) => f.text) };
+  return { ...vote(all), others: all.slice(1).map((f) => f.body) };
 }
 const PARTIES = 'compareceram como vendedor Pedro Gomes, casado, proprietário, e como comprador João Gomes, solteiro, lavrador. ';
 const REST = 'Pelo vendedor foi dito que é senhor do prédio sito em Colva, com a área de oitocentos metros quadrados (800 m²), número 45/7, e que o vende pelo preço de duas mil rupias, que declara ter recebido. Assinaram vendedor, comprador e testemunhas.';
@@ -226,4 +226,49 @@ test('a date with a missing or misread part is not guessed', () => {
 test('when a deed cites another before the parties appear, a person must say which is its own', () => {
   const p = page('Livro 41, folha 12. Averbado no Livro 77, folha 33. ' + OPEN.slice(OPEN.indexOf('Aos')) + PARTIES + REST);
   assert.deepEqual([p.livro.sure, p.folio.sure, p.date.sure], [false, false, true]);
+});
+
+// ---------- Wider rules ----------
+const FORMS = {
+  'a notary deed': (y, x) => `Livro de notas n.º 31, folhas 44. Aos doze dias do mês de Março de mil novecentos e ${y[1]}, nesta cidade de Goa, no Cartório Notarial da Comarca de Ilhas, perante mim, Aleixo da Costa, notário, compareceram Caetano Vicente Fernandes, casado, e Maria Esperança de Sousa, viúva. E pelo primeiro foi dito que vende à segunda o prédio denominado Oitona, sito em Chorão. ${x} Assim o disseram e outorgaram, do que dou fé.`,
+  'a private contract': (y, x) => `CONTRATO PARTICULAR. Entre Joaquim Piedade Lobo, casado, proprietário, como senhorio, e Inácio Rodrigues, solteiro, lavrador, como arrendatário, é celebrado o presente contrato. ${x} Margão, 12 de Março de ${y[0]}. Joaquim Piedade Lobo. Inácio Rodrigues.`,
+  'a certified copy': (y, x) => `Certifico que a folhas 18 do livro de notas n.º 212 deste cartório se acha exarada uma escritura do teor seguinte: No dia doze de Março de mil novecentos e ${y[1]}, no Cartório Notarial de Salcete, compareceram Lourenço Mascarenhas e Pedro Paulo Viegas, ambos casados. ${x} Está conforme o original. Margão, 4 de Maio de 1974. O Notário.`
+};
+const Y53 = [1953, 'cinquenta e três'], Y67 = [1967, 'sessenta e sete'], Y60 = [1960, 'sessenta'];
+const NORMAL = [
+  [Y53, 'O prédio foi havido por escritura de 3 de Abril de 1931, a folhas 7 do livro 12.'],
+  [Y53, 'O pagamento será feito em prestações, vencendo-se a última em 31 de Dezembro de 1958.'],
+  [Y53, 'O filho menor, nascido em 4 de Junho de 1945, é representado por sua mãe.'],
+  [Y53, 'O segundo outorgante possui prédios em Bombaim com Survey No. 41, Hissa No. 3.'],
+  [Y53, 'Os prédios somam 1.965 metros quadrados e valem 1972 rupias.'],
+  [Y53, 'Atravessa o rio Maputo a propriedade que possui em Lourenço Marques.'],
+  [Y53, 'Averbamento: por escritura de 6 de Maio de 1971 o prédio foi vendido a Rama Naik, Survey No. 12/3, Panaji.'],
+  [Y60, 'O preço de doze mil escudos foi pago neste acto; o prédio custara em 1940 a quantia de novecentas rupias.'],
+  [Y67, 'O prédio foi adquirido por alvará do Governador-Geral do Estado da Índia de 1948.']
+];
+const WRONG = [
+  [Y53, 'O prédio confronta com a sede do Village Panchayat.', 'early-a-village-panchayat'],
+  [Y53, 'O prédio foi havido por escritura de 3 de Abril de 1961.', 'later'],
+  [Y53, 'Conforme o censo de 1960.', 'later'],
+  [Y53, 'A posse foi dada em 31 de Abril de 1952.', 'calendar'],
+  [Y53, 'O outorgante nasceu em 4 de Junho de 1955.', 'birth'],
+  [Y53, 'O cheque foi sacado sobre o State Bank of India.', 'early-the-State-Bank-of-India'.toLowerCase()],
+  [Y53, 'O prédio tem o Survey No. 45/7 da aldeia.', 'early-an-indian-survey-number-or-record-of-rights'],
+  [Y67, 'A venda foi autorizada pelo Governador-Geral do Estado da Índia, por despacho de 1 de Setembro de 1966.', 'governor']
+];
+for (const [form, write] of Object.entries(FORMS)) test('period and date rules work in ' + form, () => {
+  for (const [y, x] of NORMAL) {
+    const c = check(write(y, x));
+    assert.deepEqual(ids(c).filter((i) => !/:low$/.test(i)), [], x);
+  }
+  for (const [y, x, want] of WRONG) {
+    const c = check(write(y, x));
+    assert.equal(c.verdict, 'Review', x);
+    assert.ok(c.findings.some((f) => f.id === want), x + ' -> ' + ids(c));
+  }
+});
+
+test('a later note is left out and the officer is told', () => {
+  const c = check(FORMS['a notary deed'](Y53, 'Averbamento: por escritura de 6 de Maio de 1971 o prédio foi vendido a Rama Naik, Survey No. 12/3, Panaji.'));
+  assert.ok(c.skipped.some((s) => s.check === 'Later notes' && /1971-05-06/.test(s.why)));
 });
