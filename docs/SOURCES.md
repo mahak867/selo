@@ -46,6 +46,8 @@ Opened on 24 Dec 2026. The Commission items are what a witness told the inquiry,
 | Form X notices posted to unknown addresses, with no returned envelopes on file (pages 14 and 16 to 18) | Same report |
 | 787 complaints; 75 people arrested, six of them government officials | [Herald Goa, undated](https://www.heraldgoa.in/goa/goa/goa-land-grab-probe-exposes-deep-systemic-rot-as-victims-await-justice-and-land-reversion/425911) |
 | Archive land records 10% digitised | [The Goan, 16 Jul 2025](https://www.thegoan.net/goa-news/govt-begins-digitising-land-records-to-curb-manipulation/133277.html) |
-| Hotscan is live | [hotscan.in](https://www.hotscan.in/) |
-| Team projects and hackathon results on slide 9 | Stated by Mahak, not checked elsewhere |
+| Team projects on slide 9 are live | Opened on 24 Dec 2026: [Guidewise](https://guidewise-kohl.vercel.app/), [HomeWard](https://homeward-itmp.onrender.com/), [ClaimBack](https://claimback-eight.vercel.app/), [Hotscan](https://www.hotscan.in/) |
+| Guidewise by Mahak and Roshini for CodeNova; HomeWard for Operation Ward Zero | The READMEs of those projects. HomeWard's README names only its team, so that credit is as stated by Mahak |
+| Hackathon places on slide 9 | Stated by Mahak, not checked elsewhere |
+| 32 public repositories | GitHub's own search of mahak867's public repositories, 24 Dec 2026 |
 | Trial figures on slide 4, as text and as pictures | `docs/BENCHMARK.md`. Made-up deeds and drawn pictures, not real scans |
