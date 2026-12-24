@@ -8,6 +8,35 @@ Everything here is synthetic. The people, holdings, prices and book numbers are 
 offices are real places. No page is a copy of a real deed, and each picture says so in its file name and
 metadata.
 
+## Latest result: the blind set, 24 Dec 2026
+
+The 720 deeds below were scored as text on 23 Dec and showed the field reader missing most errors (38 of 270). The
+reader and rules were then widened with those deeds open, so they count as development deeds from that day on.
+
+`bench/blind/` is a new set written by an AI agent that had not opened the rules, the field reader or any other deed
+in this repository. 320 invented deeds in 16 styles: 160 with one clear error (32 kinds, 5 each) and 160 genuine, of
+which 60 only look suspicious. The rules were committed first (`39eff0e`) and then run on it **once**.
+
+| Exact text only | Before (`4610a0b`) | After (`39eff0e`) |
+|---|---|---|
+| Forged deeds flagged for a closer look | 14 of 160, 8.8% (5.3 to 14.2) | **100 of 160, 62.5%** (54.8 to 69.6) |
+| Flagged on the planted words themselves | 11 of 160, 6.9% (3.9 to 11.9) | 89 of 160, 55.6% (47.9 to 63.1) |
+| Genuine deeds wrongly held | 0 of 160 (0 to 2.3) | **0 of 160** (0 to 2.3) |
+| Genuine deeds sent for a look for nothing | 4 of 160, 2.5% (1.0 to 6.3) | 13 of 160, 8.1% (4.8 to 13.4) |
+| Could not judge, forged | 130 of 160 | 46 of 160 |
+| Could not judge, genuine | 142 of 160 | 99 of 160 |
+
+Read it with these limits:
+
+- **Made-up deeds, exact text.** No scan noise, no stamps, no handwriting. A real scan will do worse.
+- "Flagged" is Hold or Review. All 100 were Review: a period error alone asks an officer to look, it never holds.
+- Selo still could not judge 99 of the 160 genuine deeds, mostly because the office, book
+  or folio was not clear enough to look up. It says so instead of calling the deed clean.
+- The kinds of error are ones a careful reader could date. A forger who avoids them all is not caught by these rules.
+- The set has now been seen. Rules changed after `39eff0e` need another new set.
+
+`node bench/blind/score.js` prints the numbers again. Its sources are in `bench/blind/README.md`.
+
 ## Why it is separate
 
 `bench/deeds.js` is the development set: the rules were tuned on it, so its scores prove nothing. The deeds in
@@ -19,7 +48,7 @@ The list of planted errors, with the date of each change and the sources opened,
 `bench/heldout/facts.js`. **Do not read it, or the by-kind table, while the rules can still change.** Once
 someone tunes the rules to this set it becomes a second development set, and a new one is needed.
 
-## The deeds
+## The 720 development deeds
 
 | Group | Text | Also as pictures | What it is |
 |---|---|---|---|
