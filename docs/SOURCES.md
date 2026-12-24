@@ -35,3 +35,17 @@ Opened on 23 Dec 2026. Every one only asks an officer to look. None can hold a d
 
 Left out because no source could be opened: voter cards, and the dates Belagavi, Kochi and Thiruvananthapuram were renamed.
 
+## Facts added to the Round 1 deck
+
+Opened on 24 Dec 2026. The Commission items are what a witness told the inquiry, not its findings. Name no private person from it.
+
+| Fact | Source |
+|---|---|
+| Pages "inserted" in an archive book, held to it "by means of a loose string" (Exhibit 36, witness 1, page 4, paragraph 8) | [Jadhav Commission of Inquiry report, laid in the Goa Assembly](https://static.goavidhansabha.gov.in/goalpub/docs/papers_laid/file_efae03b4-aa1e-462f-b13f-b69087ca399c.pdf) |
+| A deed dated 26 Nov 1951 for a man who died on 5 Apr 1951 (pages 9 and 10, paragraph 22b) | Same report |
+| Form X notices posted to unknown addresses, with no returned envelopes on file (pages 14 and 16 to 18) | Same report |
+| 787 complaints; 75 people arrested, six of them government officials | [Herald Goa, undated](https://www.heraldgoa.in/goa/goa/goa-land-grab-probe-exposes-deep-systemic-rot-as-victims-await-justice-and-land-reversion/425911) |
+| Archive land records 10% digitised | [The Goan, 16 Jul 2025](https://www.thegoan.net/goa-news/govt-begins-digitising-land-records-to-curb-manipulation/133277.html) |
+| Hotscan is live | [hotscan.in](https://www.hotscan.in/) |
+| Team projects and hackathon results on slide 9 | Stated by Mahak, not checked elsewhere |
+| Trial: 100 of 160 forged deeds flagged, 13 of 160 genuine flagged, 0 of 160 genuine held | `docs/BENCHMARK.md`. Made-up deeds as typed text, not pictures |
