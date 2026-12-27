@@ -24,6 +24,10 @@ const PUBLIC = [
   'samples/forged-worn.jpg',
   'samples/forged-bad.jpg',
   'samples/genuine-worn.jpg',
+  'samples/thumb-forged-clean.jpg',
+  'samples/thumb-forged-worn.jpg',
+  'samples/thumb-forged-bad.jpg',
+  'samples/thumb-genuine-worn.jpg',
   'samples/recorded.json'
 ];
 
