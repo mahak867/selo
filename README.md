@@ -1,8 +1,14 @@
 # Selo: a guard for Goa's land records
 
-Concept prototype by team **Zero Trust Issues** (Chennai Institute of Technology) for **Goa Buildathon '27**.
+Selo reads a Portuguese-era deed, finds what does not fit its date, and tells the owner and the officer before the land changes hands. It also seals archive pages in a log, so a page swapped later shows.
 
-Selo watches Goa's land records for owners who can't watch them, checks Portuguese-era deeds the way an expert would, and seals archive pages in a public log so a swapped page shows. **Selo flags, holds and explains. People decide title.**
+**[Take the guided tour](https://selo-chi.vercel.app/?tour=1)** (fourteen steps, about two and a half minutes, no sign-in)
+
+![The Selo home page: a made-up 1960 deed with five phrases marked and a Hold verdict beside the reasons](docs/home.png)
+
+**Selo flags, holds and explains. People decide title.**
+
+> **This is the Round 1 prototype** by team Zero Trust Issues (Chennai Institute of Technology) for Goa Buildathon '27. It shows the idea works. Our finale code and designs will start from an empty repository at the event, as the rules ask.
 
 > Every person, firm, deed, notice and record in this repository is fictional and synthetic. Village and taluka names are real places in Goa. Selo is not used by the Government of Goa; it is built to plug into the state's own mutation notice feed.
 
@@ -19,6 +25,18 @@ Selo watches Goa's land records for owners who can't watch them, checks Portugue
 ## Demo scenario
 
 Lydia Menezes lives in Lisbon. Sunvista Realty LLP files a mutation on her plot in Benaulim, Salcete, relying on a 1960 deed in Livro 77, folio 33. Selo alerts her, finds 7 problems in the deed (the index lists a different deed at that folio, the page first appears in 2024 although Livro 77 was sealed in 2019, a death is recorded in the seller's name in 1952, money is stated in rupias after the escudo switch, the capital is called Panaji, it cites Forms I and XIV years before the land code existed, and the translation enlarges the area tenfold). The officer holds the mutation, an insider's attempt to rewrite the 2019 seal fails the consistency check, and Lydia's objection is drafted.
+
+## How it was tested
+
+- More than 160 automated tests cover the rules, the guided tour, the scan reader and the API. Every one must pass before a change goes live.
+- We ran Selo on 320 made-up deeds it had never seen, half of them with a planted error. An AI agent wrote them without seeing the rules.
+
+| 320 unseen deeds | Forged ones flagged | Genuine ones held by mistake |
+|---|---|---|
+| As text | 100 of 160 | 0 of 160 |
+| As aged pictures | 56 of 160 | 0 of 160 |
+
+[docs/BENCHMARK.md](docs/BENCHMARK.md) has the method, the misses and the earlier, weaker results. No real deeds have been tested yet.
 
 ## Run it
 
@@ -40,6 +58,6 @@ Vercel runs `npm run build`: every test must pass, then only the files listed in
 - Page "content" stands in for scanned image bytes.
 - Planned for the finale, built from an empty repository: Postgres on Neon, Ed25519 seals, an outside witness and live alerts.
 
-## Round 1 deck
+## Sources and credits
 
-`tools/deck/build.js` builds the deck. `docs/SOURCES.md` lists the source for each fact and `docs/RIVALS.md` the projects it is compared with.
+[docs/SOURCES.md](docs/SOURCES.md) lists where each fact comes from, and [docs/CREDITS.md](docs/CREDITS.md) the open-source parts and their licences. `tools/deck/build.js` builds the Round 1 deck.
