@@ -1,4 +1,4 @@
-# Rivals, read 22 and 23 Dec 2026
+# Rivals, read 22 to 27 Dec 2026
 
 | Project | Strength | Gap we can use |
 |---|---|---|
@@ -19,3 +19,17 @@ The crowded idea is "AI reading plus a hash plus a fraud score". Lead with perio
 
 We found none that checks Portuguese-era deeds for period errors, seals archive page scans, or needs two different
 officers to release a hold. Say "we found none", never "first".
+
+## Scan of 27 Dec 2026
+
+The code of the eight projects compared in the deck has not changed since 23 Dec, so the comparison stands.
+
+Sixteen more projects read. None tests a deed's words against its year.
+
+- Goa Buildathon entries: RIPTIDE (rip currents), SilentLeak (payment leaks), AccessLens AI (accessibility), SoundHalo
+  (fire guidance), Meridian (agent recorder), NEXUS and MONSOONMESH (disasters). None is about land records.
+- Land projects elsewhere: TrueDeed, LandSentry, LandVerify, Ardh, LandRecordAI, BhoomiSetu and blockchain registries.
+  The closest ideas are double-selling checks, image forensics and hash logs.
+- One repository had no README and was not assessed.
+
+RIPTIDE and SoundHalo are the most polished public entries. Entries that are not public cannot be seen.
