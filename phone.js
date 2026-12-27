@@ -1,0 +1,2 @@
+const go = () => document.querySelectorAll('iframe').forEach((f) => { f.src = '/' + decodeURIComponent(location.hash.slice(1)); f.onload = () => { const y = +new URLSearchParams(location.search).get('y') || 0; setTimeout(() => { f.contentWindow.scrollTo(0, y); f.title = f.contentDocument.documentElement.scrollWidth + ' of ' + f.width; document.title = [...document.querySelectorAll('iframe')].map((x) => x.title).join(', '); }, 1200); }; });
+go(); addEventListener('hashchange', () => location.reload());

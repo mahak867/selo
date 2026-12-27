@@ -10,6 +10,8 @@ const path = require('node:path');
 // Everything a visitor may fetch. To publish a new page, script or sample, add a line here.
 const PUBLIC = [
   'index.html',
+  'phone.html',
+  'phone.js',
   'styles.css',
   'favicon.svg',
   'data.js',
