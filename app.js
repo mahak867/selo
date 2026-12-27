@@ -36,6 +36,39 @@
   function next(href, label) { return h('p', { class: 'next' }, h('a', { class: 'btn', href: href, text: label })); }
 
   // ---------- Home ----------
+  // The forged deed as Selo sees it: its own findings, numbered where they stand in the text.
+  var HERO_NOTES = {
+    index: 'The book index lists another deed here, and this page changed after the book was sealed',
+    place: 'The capital was not called Panaji in 1960',
+    civil: 'A death is on record in the seller\'s name, in 1952',
+    forms: 'Forms I and XIV did not exist yet',
+    currency: 'Rupias, after the escudo took over'
+  };
+  function markedDeed() {
+    var deed = D.deeds['DEED-ILH-77-33'], r = S.checkDeed(deed, ctx), seen = {}, spots = [];
+    r.findings.forEach(function (f) {
+      if (!HERO_NOTES[f.id]) return;
+      var e = f.evidence.filter(function (x) { return x.doc === 'original' && x.start >= 0; })[0];
+      if (e && !seen[e.start]) { seen[e.start] = true; spots.push({ s: e.start, e: e.end, id: f.id, sev: f.severity }); }
+    });
+    spots.sort(function (x, y) { return x.s - y.s; });
+    var out = [], pos = 0;
+    spots.forEach(function (x, i) {
+      out.push(deed.original.slice(pos, x.s), h('mark', { class: 'ink sev-' + x.sev + ' at' + (i + 1) }, [deed.original.slice(x.s, x.e), h('sup', { text: String(i + 1) })]));
+      pos = x.e;
+    });
+    out.push(deed.original.slice(pos));
+    return h('figure', { class: 'exhibit' }, [
+      h('div', { class: 'paper' }, [
+        h('p', { lang: 'pt', class: 'typed' }, out),
+        h('p', { class: 'stamp', role: 'img', 'aria-label': 'Selo\'s verdict: ' + r.verdict + ', risk ' + r.risk + ' of 100' }, [h('span', { class: 'stamp-word', text: r.verdict }), h('span', { class: 'stamp-risk', text: 'risk ' + r.risk + ' / 100' })])
+      ]),
+      h('figcaption', null, [
+        h('ol', { class: 'margin' }, spots.map(function (x) { return h('li', { text: HERO_NOTES[x.id] }); })),
+        h('a', { href: '#/verify', text: 'See all ' + r.findings.length + ' findings on this fictional deed' })
+      ])
+    ]);
+  }
   function home() {
     var steps = [
       ['1', 'Watch', 'A mutation notice is posted for Lydia Menezes\'s land in Benaulim. She lives in Lisbon and would never see it. Selo matches it by ULPIN and prepares her alert with the hearing date.', '#/watch'],
@@ -45,17 +78,17 @@
       ['5', 'Objection', 'Selo drafts Lydia\'s objection to the Mamlatdar with the findings, ready for her to sign and file.', '#/objection']
     ];
     return [
-      h('section', { class: 'hero', 'data-tour': 'hero' }, [
-        h('h1', { text: 'A guard for Goa\'s land records' }),
+      h('section', { class: 'hero', 'data-tour': 'hero' }, [h('div', { class: 'hero-words' }, [
+        h('h1', null, ['A guard for Goa\'s ', h('span', { class: 'marker', text: 'land records' })]),
         h('p', { class: 'lede', text: 'Goa\'s land-grab cases ran on forged Portuguese-era deeds, pages slipped into archive books and owners who lived abroad and never saw the notice. Selo watches for owners who can\'t, checks old deeds the way an expert would, and seals archive pages in a public log so a swapped page shows.' }),
         h('p', { class: 'principle', text: 'Selo flags, holds and explains. People decide title.' }),
         h('p', { class: 'hero-cta' }, [h('button', { type: 'button', class: 'btn big', 'data-tour-start': '', text: 'Start the guided demo' }), h('button', { type: 'button', class: 'btn big ghost', 'data-tour-start': 'auto', text: 'Play it for me' }), h('span', { class: 'sd', text: ' About two and a half minutes, fourteen steps.' })])
-      ]),
+      ]), markedDeed()]),
       h('ol', { class: 'steps' }, steps.map(function (s) {
         return h('li', null, h('a', { href: s[3], class: 'step' }, [h('span', { class: 'num', text: s[0] }), h('span', { class: 'st', text: s[1] }), h('span', { class: 'sd', text: s[2] })]));
       })),
       section('Three agents and a ledger', null, [
-        h('ul', { class: 'plain' }, [
+        h('ul', { class: 'agents' }, [
           h('li', null, [h('strong', { text: 'Watch' }), ' reads public mutation notices and matches them to an owner\'s watchlist, using ULPIN where it exists.']),
           h('li', null, [h('strong', { text: 'Verify' }), ' checks a deed against the archive index, the seal ledger, civil death records, Goa\'s currency history, place names and land code forms.']),
           h('li', null, [h('strong', { text: 'Desk' }), ' gives officers a queue sorted by risk. Holding takes one officer; releasing takes two.']),
@@ -83,11 +116,11 @@
           }))
         ]))
       ]),
-      formX(lydia.notice),
+      h('div', { class: 'pair' }, [formX(lydia.notice),
       section('The message Lydia gets in Lisbon', 'Matched by ' + lydia.matchedBy + '. Survey 112/4 next door is not matched.', [
         phone(lydia),
         next('#/verify', 'See what Selo found in the deed')
-      ])
+      ])])
     ];
   }
 
@@ -169,12 +202,13 @@
       section('Verify: reading the deed like an expert', 'Selo checks the Portuguese original and its certified translation. Each finding points to the words it is about.', [
         picker,
         h('p', null, h('a', { href: '#/scan', text: 'Read a deed from a scan instead' })),
-        h('div', { class: 'verdict', 'data-tour': 'verdict' }, [badge(r.verdict), h('span', { text: ' Risk ' + r.risk + ' of 100 · ' + r.findings.length + ' finding' + (r.findings.length === 1 ? '' : 's') + ' · ' + deed.office.replace('Cartorio', 'Cartório') + ', Livro ' + deed.livro + ', folha ' + deed.folio })]),
-        h('div', { class: 'docs' }, [
+        h('div', { class: 'verdict', 'data-tour': 'verdict' }, [badge(r.verdict), h('span', { text: ' Risk ' + r.risk + ' of 100 · ' + r.findings.length + ' finding' + (r.findings.length === 1 ? '' : 's') + ' · ' + deed.office.replace('Cartorio', 'Cartório') + ', Livro ' + deed.livro + ', folha ' + deed.folio })])
+      ]),
+      h('div', { class: 'work' }, [
+        h('section', { class: 'card docs', 'aria-label': 'The deed', tabindex: '0' }, [
           h('article', { class: 'doc' }, [h('h3', { text: 'Portuguese original' }), h('p', { lang: 'pt' }, highlighted(deed.original, 'original', r.findings))]),
           h('article', { class: 'doc' }, [h('h3', { text: 'Certified translation' }), h('p', null, highlighted(deed.translation, 'translation', r.findings))])
-        ])
-      ]),
+        ]),
       section('Findings', r.findings.length ? 'Select a finding to mark its words in the deed.' : 'No problems found. The deed matches the index, its page matches its first seal, and its dates, money and names fit the period.', [
         h('ol', { class: 'findings' }, r.findings.map(function (f) {
           return h('li', { class: 'finding sev-' + f.severity + (activeFinding === f.id ? ' active' : ''), 'data-tour': 'finding-' + f.id }, [
@@ -186,16 +220,16 @@
           ]);
         })),
         r.verdict === 'Hold' ? next('#/desk', 'Send to the officer\'s desk') : null
-      ])
+      ])])
     ];
   }
 
   // ---------- Read a scan ----------
   var SAMPLES = [
-    { file: 'forged-clean', label: 'Forged deed, clean page' },
-    { file: 'forged-worn', label: 'Forged deed, worn page' },
-    { file: 'forged-bad', label: 'Forged deed, badly worn' },
-    { file: 'genuine-worn', label: 'Genuine deed, worn page' }
+    { file: 'forged-clean', thumb: 'samples/thumb-forged-clean.jpg', label: 'Forged deed, clean page' },
+    { file: 'forged-worn', thumb: 'samples/thumb-forged-worn.jpg', label: 'Forged deed, worn page' },
+    { file: 'forged-bad', thumb: 'samples/thumb-forged-bad.jpg', label: 'Forged deed, badly worn' },
+    { file: 'genuine-worn', thumb: 'samples/thumb-genuine-worn.jpg', label: 'Genuine deed, worn page' }
   ];
   var FIELDS = [['office', 'Office'], ['livro', 'Book'], ['folio', 'Folio'], ['date', 'Date'], ['survey', 'Survey number'], ['area', 'Area']];
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -404,10 +438,18 @@
   function scanView() {
     var s = scan, busy = s.phase === 'reading';
     var file = h('input', { id: 'scan-file', type: 'file', accept: 'image/jpeg,image/png,image/webp', disabled: busy, onchange: function (e) { var f = e.target.files[0]; if (f) readPage(function () { return Promise.resolve(f); }); } });
+    var drop = h('label', { class: 'drop' + (busy ? ' off' : ''), for: 'scan-file' }, [file, h('strong', { text: 'Choose a picture' }), h('span', { text: ' or drop one here. JPEG, PNG or WebP.' })]);
+    drop.addEventListener('dragover', function (e) { e.preventDefault(); if (!busy) drop.classList.add('over'); });
+    drop.addEventListener('dragleave', function () { drop.classList.remove('over'); });
+    drop.addEventListener('drop', function (e) {
+      e.preventDefault(); drop.classList.remove('over');
+      var f = e.dataTransfer && e.dataTransfer.files[0];
+      if (f && !busy) readPage(function () { return Promise.resolve(f); });
+    });
     function sampleButton(x) {
-      return h('button', { type: 'button', class: 'chip' + (s.sample === x.file ? ' on' : ''), disabled: busy, 'data-key': 'sample-' + x.file, 'aria-pressed': s.sample === x.file ? 'true' : 'false', text: x.label, onclick: function () {
+      return h('button', { type: 'button', class: 'sample' + (s.sample === x.file ? ' on' : ''), disabled: busy, 'data-key': 'sample-' + x.file, 'aria-pressed': s.sample === x.file ? 'true' : 'false', onclick: function () {
         readPage(function () { return fetch('samples/' + x.file + '.jpg').then(function (r) { if (!r.ok) throw new TypeError(); return r.blob(); }); }, x.file);
-      } });
+      } }, [h('img', { src: x.thumb, alt: '', width: '320', height: '221' }), h('span', { text: x.label })]);
     }
     var body = null;
     if (busy) body = h('div', { class: 'scan' }, [pageView(s), h('div', null, h('p', { class: 'lede', text: 'Reading the page four times and comparing the results. This can take up to half a minute.' }))]);
@@ -415,8 +457,8 @@
     else if (s.phase === 'done') body = h('div', { class: 'scan' }, [pageView(s), h('div', null, scanResult(s))]);
     return [
       section('Read a scan', 'Selo reads a typed Portuguese deed from a picture, then runs its rules on the words it read. If a word is unclear, Selo says so instead of guessing. Handwriting is not supported.', [
-        h('div', { class: 'chips', role: 'group', 'aria-label': 'Try a synthetic deed' }, SAMPLES.map(sampleButton)),
-        h('p', { class: 'field' }, [h('label', { for: 'scan-file', text: 'Or choose a picture' }), file]),
+        h('div', { class: 'samples', role: 'group', 'aria-label': 'Try a synthetic deed' }, SAMPLES.map(sampleButton)),
+        drop,
         h('p', { class: 'note', text: 'This is a prototype, so please do not send real documents. The picture is read on Selo\'s server and is not saved. The archive index, seals and death records it is compared with are fictional.' })
       ]),
       body ? h('section', { class: 'card', 'aria-busy': busy ? 'true' : null }, body) : null
@@ -452,7 +494,7 @@
             var st = desk.state(q.mutationNo);
             var action;
             var lydiaRow = q.mutationNo === D.notices[0].mutationNo;
-            if (st.status === 'Pending') action = h('button', { type: 'button', 'data-key': 'act-' + q.mutationNo, class: 'btn small' + (q.verdict === 'Hold' ? ' danger' : ''), onclick: function () { act(function () { desk.hold(q.mutationNo, actingOfficer, q.result.findings.length + ' findings'); }); }, text: 'Place hold', 'data-tour': lydiaRow ? 'desk-action' : null });
+            if (st.status === 'Pending') action = h('button', { type: 'button', 'data-key': 'act-' + q.mutationNo, class: 'btn small' + (q.verdict === 'Hold' ? ' danger' : ' ghost'), onclick: function () { act(function () { desk.hold(q.mutationNo, actingOfficer, q.result.findings.length + ' findings'); }); }, text: 'Place hold', 'data-tour': lydiaRow ? 'desk-action' : null });
             else if (st.status === 'Held') action = h('button', { type: 'button', 'data-key': 'act-' + q.mutationNo, class: 'btn small ghost', onclick: function () { act(function () { desk.requestRelease(q.mutationNo, actingOfficer); }); }, text: 'Request release' });
             else if (st.status === 'Release requested') action = h('button', { type: 'button', 'data-key': 'act-' + q.mutationNo, class: 'btn small ghost', onclick: function () { act(function () { desk.approveRelease(q.mutationNo, actingOfficer); }); }, text: 'Approve release' });
             else action = h('span', { 'data-key': 'act-' + q.mutationNo, tabindex: '-1', text: 'Released' });
@@ -466,7 +508,7 @@
             ]);
           }))
         ])),
-        desk.log.length ? h('div', { 'data-tour': 'audit' }, [h('h3', { text: 'Audit trail' }), h('ul', { class: 'plain log' }, desk.log.map(function (l) {
+        desk.log.length ? h('div', { class: 'audit', 'data-tour': 'audit' }, [h('h3', { text: 'Audit trail' }), h('ul', { class: 'plain log' }, desk.log.map(function (l) {
           return h('li', { text: l.at.replace('T', ' ').slice(0, 19) + ' · ' + l.mutationNo + ' · ' + l.action.replace('-', ' ') + ' · ' + officerName(l.officer) });
         }))]) : null,
         next('#/ledger', 'See how the changed page was caught')
@@ -558,6 +600,8 @@
     var nodes = view(p.params);
     main.replaceChildren.apply(main, nodes);
     placeTags();
+    var deedCard = main.querySelector('.work .docs'), marked = deedCard && deedCard.querySelector('mark.active');
+    if (marked && deedCard.scrollHeight > deedCard.clientHeight) deedCard.scrollTop = Math.max(0, marked.getBoundingClientRect().top - deedCard.getBoundingClientRect().top - 80);
     main.querySelectorAll('[data-key]').forEach(function (el) {
       var k = el.getAttribute('data-key');
       if (open.indexOf(k) !== -1) el.open = true;

@@ -13,7 +13,7 @@ textarea:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
 textarea:disabled, select:disabled { background: var(--bg); color: var(--muted); }
 .loading { color: var(--muted); margin: 0; }
 .proof h3 { font-family: var(--sans); font-size: 17px; }
-.proof.unsure { border-left: 5px solid var(--amber); background: #FBF3E2; }
+.proof.unsure { border-color: #EAD9B4; background: #FBF3E2; }
 .facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 16px; margin: 10px 0; }
 .facts dt { color: var(--muted); }
 .facts dd { margin: 0; overflow-wrap: anywhere; }
