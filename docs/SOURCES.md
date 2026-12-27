@@ -49,5 +49,5 @@ Opened on 24 Dec 2026. The Commission items are what a witness told the inquiry,
 | Team projects on slide 9 are live | Opened on 24 Dec 2026: [Guidewise](https://guidewise-kohl.vercel.app/), [HomeWard](https://homeward-itmp.onrender.com/), [ClaimBack](https://claimback-eight.vercel.app/), [Hotscan](https://www.hotscan.in/) |
 | Guidewise by Mahak and Roshini for CodeNova; HomeWard for Operation Ward Zero | The READMEs of those projects. HomeWard's README names only its team, so that credit is as stated by Mahak |
 | Hackathon places on slide 9 | Stated by Mahak, not checked elsewhere |
-| 32 public repositories | GitHub's own search of mahak867's public repositories, 24 Dec 2026 |
+| 30+ public repositories | GitHub's own search of mahak867's public repositories showed 34 on 27 Dec 2026 |
 | Trial figures on slide 4, as text and as pictures | `docs/BENCHMARK.md`. Made-up deeds and drawn pictures, not real scans |
