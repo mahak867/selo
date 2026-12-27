@@ -33,7 +33,9 @@ Opened on 23 Dec 2026. Every one only asks an officer to look. None can hold a d
 | Goa's landmarks | Dabolim airport 1955, Mandovi bridge 1970, Zuari bridge 1983, Goa University 1984, Konkan Railway 1990 |
 | Technology | E-mail 1971, mobile phone 1973, the web 1989, QR code 1994 |
 
-Left out because no source could be opened: voter cards, and the dates Belagavi, Kochi and Thiruvananthapuram were renamed.
+Added on 27 Dec 2026, each with its page opened that day (the link is beside each rule in `engine.js`): GPS 1973, United Arab Emirates 1971, Regional Plan for Goa 1986, 500-rupee Reserve Bank note 1987, Coastal Regulation Zone 1991, voter card 1993, Joseph Vaz's beatification 1995, Overseas Citizenship of India 2005, Real Estate (Regulation and Development) Act 2016, and the Civil Code approved in November 1966.
+
+Left out because no source could be opened: the dates Belagavi, Kochi and Thiruvananthapuram were renamed.
 
 ## Facts added to the Round 1 deck
 

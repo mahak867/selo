@@ -68,7 +68,8 @@ function numberFrom(text, from) {
   let end = 0, next = null;
   for (let m; (m = re.exec(rest));) {
     const w = plain(m[1]);
-    if (w !== 'e' && !isNumber(w)) { next = w; break; }
+    // A word after a comma, or "diante de mim", is not a misread number.
+    if (w !== 'e' && !isNumber(w)) { if (!m[0].includes(',') && w !== 'diante') next = w; break; }
     run.push(w);
     if (w !== 'e') end = re.lastIndex;
   }
@@ -110,8 +111,9 @@ function dates(doc) {
   const { text } = doc, out = [];
   for (const m of all(text, new RegExp('(?<!\\p{L})(?:' + MONTHS.join('|').replace('marco', 'mar[çc]o') + ')(?!\\p{L})', 'giu'))) {
     const month = MONTHS.indexOf(plain(m[0])) + 1;
-    const glue = /(?:\s+dias?)?(?:\s*,)?(?:\s+d[eo]\s+(?:corrente\s+)?m[êeé]s)?(?:\s+d[eo])?\s*$/iu.exec(text.slice(0, m.index));
-    const day = numberBefore(text, glue.index);
+    const glue = /(?:\s+dias?)?(?:\s*,)?(?:\s+d[eo]\s+(?:corrente\s+)?m[êeé][sz])?(?:\s+d[eo])?\s*$/iu.exec(text.slice(0, m.index));
+    // "Aos dqze dias do mês de Março de ..." has lost its day, but its year still counts.
+    const day = numberBefore(text, glue.index) || (/dias?(?!\p{L})/iu.test(glue[0]) ? { value: 0, start: glue.index } : null);
     if (!day) continue;
     let from = m.index + m[0].length, start = day.start;
     from += /^(?:\s*,)?(?:\s+d[eo]\s+ano)?(?:\s+da\s+gra[çc]a)?(?:\s+d[eo](?!\p{L}))?\s*/iu.exec(text.slice(from))[0].length;
@@ -127,9 +129,12 @@ function dates(doc) {
     // A year in words that ends at the century has probably lost its last words.
     const y = year && !year.cut && !(year.value % 100 === 0 && /\p{L}/u.test(text[year.end - 1])) ? year.value : 0;
     const lead = /(?<!\p{L})(?:aos?|no\s+dia|em|dia)\s*$/iu.exec(text.slice(0, start));
-    out.push({ start: lead ? lead.index : start, end, value: day.value >= 1 && day.value <= 31 ? isoDate(y, month, day.value) : null, opens: !!lead || start !== day.start });
+    const value = day.value >= 1 && day.value <= 31 ? isoDate(y, month, day.value) : null;
+    // "mil novecentos e trinta e ..." still says the thirties.
+    const ten = year && !y && year.value % 10 === 0 && year.value % 100 && year.value > 1700 && year.value < 2100 ? year.value : 0;
+    out.push({ start: lead ? lead.index : start, end, value, opens: !!lead || start !== day.start, from: value || (y ? y + '-01-01' : ten ? ten + '-01-01' : null), to: value || (y ? y + '-12-31' : ten ? ten + 9 + '-12-31' : null) });
   }
-  for (const m of all(text, /(?<![\d/.-])(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})(?![\d/-])/g)) out.push({ start: m.index, end: m.index + m[0].length, value: isoDate(+m[3], +m[2], +m[1]), opens: false });
+  for (const m of all(text, /(?<![\d/.-])(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})(?![\d/-])/g)) { const value = isoDate(+m[3], +m[2], +m[1]); out.push({ start: m.index, end: m.index + m[0].length, value, opens: false, from: value, to: value }); }
   return out.sort((a, b) => a.start - b.start);
 }
 
@@ -229,6 +234,7 @@ function closes(text, start) {
 const NOTE = /(?<!\p{L})(?:averbamento|averbad[oa]|[àa]\s+margem|nota\s+(?:marginal|posterior|[àa]\s+margem)|carimbo|apostila|anota[çc][ãa]o|cota\s+(?:marginal|posterior)|visto\s+em|apresentad[oa]\s+(?:em|no|na|ao)|certid[ãa]o\s+passada|extra[ií]d[ao]|fotoc[óo]pia|c[óo]pia\s+(?:passada|extra[ií]da|autenticada)|est[áa]\s+conforme|[ée]\s+(?:p[úu]blica-forma|c[óo]pia|certid[ãa]o)|certifico|certified|stamp|endorse\w*|registered)(?!\p{L})/giu;
 // Words that say a date belongs to something else the deed mentions.
 const OTHER = /\b(?:nascid\w*|nasceu|nascimento|falec\w*|obito|morte|baptiz\w*|batiz\w*|casad[oa]s? (?:em|no|aos?|desde)|casamento|decreto\w*|lei|portaria|diploma|alvara|codigo|act|regulation|concordata|desde|ate|vencimento|vencer\w*|vencivel|prazo|termo|partir|contar|registad\w*|inscri\w*|descri\w*|averbad\w*|matriz|adquiri\w*|comprad\w*|comprou|havid\w*|houve\w*|herd\w*|sentenca|despacho|deliberacao|acta|bilhete|cedula|passaporte|emitid\w*|passad[oa] (?:em|pel\w)|datad[oa]|sessao|anterior\w*|ultim[oa]|prestac\w*|recibo de|carta de|planta|medicao|levantad\w*|falecid\w*|obras?|constru\w*|pagar\w*|entregar\w*|obrig\w*|venc\w*|posse|inventario|arquiv\w*|processo)\b/;
+const AHEAD = /\b(?:ate|vencimento|vencer\w*|vencivel|prazo|termo|terminar\w*|findar\w*|pagar\w*|pagav\w*|entregar\w*|prestac\w*)\b/;
 const THIS = /\b(?:hoje|nesta data|data de hoje|presente|esta (?:escritura|declaracao|procuracao)|este (?:contrato|recibo|testamento|instrumento|auto|documento|titulo))\b/;
 
 function ownDate(doc, found, opening) {
@@ -237,6 +243,7 @@ function ownDate(doc, found, opening) {
   // In a certified copy the deed starts after "do teor seguinte", and the day the copy was made comes before or after it.
   const teor = /teor\s+(?:é\s+o\s+)?seguinte|seguinte\s+teor|é\s+do\s+teor/iu.exec(text);
   const first = teor && found.find((f) => f.start > teor.index && f.value && !RECITES.test(clause(text, f.start, 200)));
+  const front = found.find((f) => f.start < Math.max(400, text.length * 0.25));
   const scored = found.map((f) => {
     const c = clause(text, f.start, 200), after = plain(text.slice(f.end, f.end + 60));
     const note = first ? f !== first && f.value !== first.value && (f.start < teor.index || f.value > first.value)
@@ -247,17 +254,32 @@ function ownDate(doc, found, opening) {
     if (/^\s*$/.test(c)) score += 2;
     if (/^(?:feit[ao]|dad[ao]|passad[ao]|lavrad[ao]|escrit[ao]|assinad[ao]|outorgad[ao]|celebrad[ao])?\s*(?:em |no |na |nesta |neste )?(?:(?:vila|cidade|aldeia|freguesia|cartorio|comarca)\w* (?:notarial )?(?:d[aeo]s? )?)?[a-z]+(?: (?:d[aeo]s? )?[a-z]+){0,2},? ?(?:ao?s?|em)? ?$/.test(c) && !OTHER.test(c)) score += 3;
     if (THIS.test(c)) score += 2;
-    if (/^,? ?(?:nesta|neste|na cidade|na vila|na minha|no meu|no cartorio|perante|compar|eu,|em casa|pelas)/.test(after)) score += 2;
+    // "..., hoje, 27 de Novembro", "Data: 28 de Julho", "com a data de 6 de Novembro".
+    if (/\b(?:hoje,?|data:?|com a data de) $/.test(c + ' ') && !RECITES.test(c)) score += 3;
+    // Every deed gives its own date near the top, so the first date there counts for something unless it belongs to something else.
+    if (f === front && !RECITES.test(c) && !OTHER.test(c)) score += 1;
+    if (/^[,:.]? ?(?:nesta|neste|na cidade|na vila|na minha|no meu|no cartorio|no primeiro cartorio|no segundo cartorio|perante|diante de mim|compar|eu,|em casa|pelas|lugar)/.test(after)) score += 2;
+    // "..., no dia 27 de Agosto de 1969, diante de mim" is the day of the deed; "em 29 de Abril faleceu" is a death.
+    if (/^[,:.]? ?(?:diante|perante|ante) (?:de )?mim/.test(after) && f.opens) { score += 4; } else if (/^[,:.]? ?(?:faleceu|nasceu|casou|morreu)/.test(after) || /\b(?:casad|nascid|falecid)[oa]s? ?$/.test(c)) score -= 4;
     if (RECITES.test(c) && !THIS.test(c)) score -= 4; else if (OTHER.test(c) && !THIS.test(c)) score -= 3;
     if (note) score -= 4;
-    return { ...f, score, note };
+    return { ...f, score, note, before: c };
   });
   const top = Math.max(...scored.map((f) => f.score));
   const best = scored.filter((f) => f.score === top), good = scored.filter((f) => f.score > 0);
   if (top <= 0) return pick(doc, best[0], false);
+  const between = span(good.filter((f) => f.score >= top - 1), scored);
   // Two dates that both look like the deed's own, such as an opening and a closing that disagree, need a person.
   const rivals = good.filter((f) => f.value !== best[0].value && f.score >= (f.value === null ? top : top - 1));
-  return pick(doc, best[0], !rivals.length);
+  return { ...pick(doc, best[0], !rivals.length), between };
+}
+
+// The first and last day the deed can have, from every date that may be its own. A deed is newer than the past dates it
+// quotes, so those can only move the last day later. Null when one of its own dates gives no year at all.
+function span(own, every) {
+  if (!own.length || own.some((f) => !f.to)) return null;
+  const latest = every.filter((f) => f.to && !AHEAD.test(f.before)).map((f) => f.to);
+  return { from: own.map((f) => f.from).sort()[0], to: [...own.map((f) => f.to), ...latest].sort().pop() };
 }
 
 // Notes added to a page years later, such as an averbamento, use the words of their own day.
@@ -309,6 +331,9 @@ function vote(readings) {
     const said = readings.map((r) => r[k]).filter((g) => g && g.value !== null), same = said.filter((g) => g.value === f.value && g.alone);
     out[k] = { ...f, sure: f.value !== null && f.alone && same.length >= 2 && said.length - same.length <= 1 && Math.max(...same.map((g) => g.confidence)) >= SURE };
   }
+  // Where the exact day is not sure, two readings that place the deed between the same limits still say when it cannot be.
+  const limits = readings.map((r) => r.date && r.date.between).filter(Boolean);
+  if (limits.length >= 2) out.between = { from: limits.map((l) => l.from).sort()[0], to: limits.map((l) => l.to).sort().pop() };
   out.people = best.people.map((p) => ({ ...p, sure: p.confidence >= SURE && rest.some((r) => r.people.some((q) => plain(q.value) === plain(p.value))) }));
   return out;
 }
