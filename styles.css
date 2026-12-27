@@ -335,3 +335,16 @@ button.chip:disabled { opacity: .55; cursor: default; }
 .chip:hover:not(:disabled) { border-color: var(--cobalt); }
 @media (max-width: 640px) { .paper { padding: 16px 16px 84px; } .typed { font-size: 12px; } }
 @media (prefers-reduced-motion: reduce) { .btn, .step, .sample, .chip, .drop { transition: none; } .step:hover, .sample:hover:not(:disabled), .btn:active:not(:disabled), .sample:active:not(:disabled) { transform: none; } }
+
+/* On a phone the sections sit in one row that scrolls sideways, so the page itself starts higher */
+@media (max-width: 640px) {
+  .banner { font-size: 12px; line-height: 1.4; padding: 6px 14px; }
+  .top { gap: 8px; padding: 10px 16px 14px; }
+  .mark { font-size: 26px; }
+  nav { flex-wrap: nowrap; align-items: center; width: calc(100% + 32px); margin: 0 -16px; padding: 3px 16px; overflow-x: auto; scrollbar-width: none; }
+  nav::-webkit-scrollbar { display: none; }
+  nav > * { flex: none; }
+  nav .tour-btn { order: -1; margin: 0 4px 0 0; }
+  main { padding-top: 16px; }
+  .hero-cta .btn { width: 100%; }
+}
