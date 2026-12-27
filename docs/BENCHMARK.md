@@ -8,7 +8,36 @@ Everything here is synthetic. The people, holdings, prices and book numbers are 
 offices are real places. No page is a copy of a real deed, and each picture says so in its file name and
 metadata.
 
-## Latest result: the blind set, 24 Dec 2026
+## Latest result: a second unseen set, 27 Dec 2026
+
+The first blind set below was opened after its run and used to repair the reader: a cleaner way of preparing faded
+pages, dates that were misread because "diante" looks like "vinte", and death or marriage dates taken for the day of
+the deed. So its deeds count as development deeds now, and a new set was needed.
+
+`bench/blind2/` was written by another AI agent that had not opened the rules, the reader or any other deed in this
+repository: 160 forged deeds (32 kinds, 5 each) and 160 genuine ones, of which 60 only look suspicious. The rules and
+the reader were committed first (`450de34`). Then the set was read **once** as text and **once** as pictures.
+Its sha256 is `720f9659c3194e473d9c1ec4038f1b4e39ad90e8eea89d4af147e2f4127d718e`.
+
+| 320 deeds | As text | As pictures | Clean scan | Aged | Worn | Phone |
+|---|---|---|---|---|---|---|
+@@ROWS@@
+
+For comparison, the rules from before the repair flag 83 of these 160 forged deeds as text, hold none and also send
+2 genuine ones for a look. So the repair helped the text a little. The score is lower than on the first blind set (100 of 160) because this
+set asks for other kinds of error. Selo missed every one that rests on photocopies, a governor named after 1961, the
+Ministério do Ultramar before 1951, an age that does not fit the birth date, or modern spelling.
+
+Read it with these limits:
+
+- **Made-up deeds on drawn pages, in one typeface.** No real scan and no genuine archive deed has been tested yet.
+- Planted errors mostly sit in a sentence of their own, which is easier to spot than a clever forgery.
+- "Flagged" is Hold or Review. A period error alone asks an officer to look; it never holds.
+- The set has now been seen. Rules changed after `450de34` need another new set.
+
+`SET=blind2 node bench/blind/score.js` prints the text numbers again. Sources are in `bench/blind2/README.md`.
+
+## The first blind set, 24 Dec 2026
 
 The 720 deeds below were scored as text on 23 Dec and showed the field reader missing most errors (38 of 270). The
 reader and rules were then widened with those deeds open, so they count as development deeds from that day on.
