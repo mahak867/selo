@@ -270,7 +270,7 @@ button.chip:disabled { opacity: .55; cursor: default; }
 .hero { display: grid; gap: 28px 40px; align-items: center; }
 .marker { background: linear-gradient(transparent 58%, #F6DDD7 58% 92%, transparent 92%); }
 .exhibit { margin: 0; min-width: 0; }
-.paper { position: relative; padding: 22px 22px 26px; background: #FBF7EC; border: 1px solid #E6DCC3; border-radius: 6px; box-shadow: 0 1px 2px rgba(20, 33, 61, .06), 0 14px 32px -18px rgba(20, 33, 61, .35); }
+.paper { position: relative; padding: 22px 22px 72px; background: #FBF7EC; border: 1px solid #E6DCC3; border-radius: 6px; box-shadow: 0 1px 2px rgba(20, 33, 61, .06), 0 14px 32px -18px rgba(20, 33, 61, .35); }
 .typed { margin: 0; font: 13px/1.85 'Courier New', Courier, var(--mono); color: #2A2A28; }
 .ink { position: relative; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 .ink sup { font: 700 10px/1 var(--sans); margin-left: 2px; color: #87301F; vertical-align: 5px; }
