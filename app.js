@@ -106,7 +106,7 @@
     var lydia = alerts.filter(function (a) { return a.owner === 'Lydia Menezes'; })[0];
     return [
       section('Watch: notices nobody abroad would see', 'Selo reads the public mutation notices (Form XIII) posted for each taluka and checks every one against owners who asked to be watched. Goa\'s land records portal already offers alerts by survey number. It tells you a notice exists; Selo tells you why it is suspicious and what to file. This demo uses synthetic notices.', [
-        h('div', { class: 'scroll' }, h('table', null, [
+        h('div', { class: 'scroll' }, h('table', { class: 'notices' }, [
           h('thead', null, h('tr', null, ['Mutation', 'Village, taluka', 'Survey', 'Applicant', 'Hearing', 'Watched owner'].map(function (t) { return h('th', { scope: 'col', text: t }); }))),
           h('tbody', null, D.notices.map(function (n) {
             return h('tr', { class: matched[n.mutationNo] ? 'hit' : '', 'data-tour': matched[n.mutationNo] === 'Lydia Menezes' ? 'watch-row' : null }, [
