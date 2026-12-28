@@ -5,6 +5,7 @@ Opened on 22 Dec 2026 unless marked. "Not opened" must not be used in the deck.
 | Fact | Status | Source |
 |---|---|---|
 | Land Revenue Code: assent 31 Jul 1969, published 4 Sep 1969 (Series I No. 23), sections 4 to 198 in force 1 Mar 1971 | Opened | Official compilation, linked in `SOURCES.forms` |
+| Mutation steps: rule 10(1) Mamlatdar scrutinises the report within seven days and issues notice in Form X; rule 11 decides objections; rule 13 certifies the entry | Opened 28 Dec 2026 | [Goa, Daman and Diu Land Revenue (Record of Rights and Register of Cultivators) Rules, 1969](https://www.legitquest.com/act/goa-daman-and-diu-land-revenue-record-of-rights-and-register-of-cultivators-rules-1969/E467) |
 | Indian rupee legal tender in Goa from 29 Dec 1961; escudo withdrawn 15 May 1962 | Opened, medium (Wikipedia, citing an RBI bulletin we have not opened) | [Portuguese Indian escudo](https://en.wikipedia.org/wiki/Portuguese_Indian_escudo) |
 | Escudo as unit of account from 1 Jan 1959 | Opened, medium-high | Wikipedia, Portuguese Indian escudo; RBI confirms the year |
 | Nova Goa renamed May 1947 | Opened, medium; order not found; sources conflict | Goa Tourism PDF |
