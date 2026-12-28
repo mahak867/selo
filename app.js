@@ -542,7 +542,7 @@
       }
       var open = Array.prototype.map.call(list.querySelectorAll('details[open]'), function (d) { return d.getAttribute('data-key'); });
       list.replaceChildren(found.length ? h('ul', { class: 'findings' }, found.map(function (f) {
-        return h('li', { class: 'finding sev-' + f.severity }, [h('h3', { class: 'yr-t', text: f.title }), h('p', { class: 'ev', text: f.check + ' · ' + f.severity }), h('p', { text: f.explanation }), basis(f)]);
+        return h('li', { class: 'finding sev-' + f.severity }, [h('h3', { class: 'yr-t', text: f.title }), h('p', { class: 'fmeta', text: f.check + ' · ' + f.severity }), h('p', { text: f.explanation }), basis(f)]);
       })) : calm());
       list.querySelectorAll('details').forEach(function (d) { if (open.indexOf(d.getAttribute('data-key')) !== -1) d.open = true; });
     }
@@ -559,20 +559,18 @@
 
     fresh();
     return [
-      section('Change the year and the same words turn suspicious', 'The deed below never changes. Move the year and Selo marks the words that could not have been written then.', [
+      section('Change the year and the same words turn suspicious', 'The deed below never changes. Move its year and Selo marks the words that do not belong to that time.', [
         h('div', { class: 'yr-dial' }, [
           h('div', { class: 'yr-head' }, [h('label', { for: 'yr', text: 'If this deed were dated' }), num, tally, play]),
           h('div', { class: 'yr-strip' }, [bars, range]),
           h('div', { class: 'yr-axis', 'aria-hidden': 'true' }, [1900, 1920, 1940, 1960, 1980, 2000].map(function (y) { return h('span', { class: 'y' + y, text: String(y) }); })),
-          quiet, said
+          quiet, said,
+          h('div', { class: 'yr-mend' }, [h('p', { class: 'fine', text: 'Now play the forger. Mend each word for 1960 and watch which years are left.' }), chips])
         ])
       ]),
       h('div', { class: 'yr-work' }, [
         h('section', { class: 'card', 'aria-label': 'The deed' }, [
           h('div', { class: 'paper yr-paper' }, paper),
-          h('h3', { class: 'yr-h', text: 'Now mend the words' }),
-          h('p', { class: 'fine yr-tip', text: 'Swap each suspicious word for one that fits 1960 and watch the years that are left.' }),
-          chips,
           h('details', { class: 'basis' }, [
             h('summary', { text: 'Type your own words' }),
             h('label', { class: 'vh', for: 'yr-text', text: 'Deed text in Portuguese' }), box,

@@ -389,8 +389,10 @@ button.chip:disabled { opacity: .55; cursor: default; }
 .yr-quiet { margin: 4px 0 0; }
 .yr-paper { padding-bottom: 22px; }
 .yr-paper mark { font-weight: 700; }
-.yr-h { margin: 20px 0 0; font-size: 17px; }
-.yr-tip { margin: 2px 0 10px; }
+.yr-mend { margin-top: 8px; padding-top: 14px; border-top: 1px solid var(--line); }
+.yr-mend .fine { margin: 0 0 10px; font-size: 14px; }
+.yr-mend .chips { margin: 0; }
+.yr-paper + .basis { margin-top: 14px; }
 .yr-t { margin: 0; font: 700 16px/1.4 var(--sans); }
 .finding.sev-high .yr-t { color: var(--laterite); }
 .yr-calm { border: 1px solid #BFDCCF; background: #F3FAF6; border-radius: 12px; padding: 14px 16px; }
