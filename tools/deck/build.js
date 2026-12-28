@@ -67,7 +67,7 @@ function deed(s, x, y, w, o) {
   const s = pres.addSlide({ masterName: 'COVER', sectionTitle: 'Cover' });
   s.addText('Selo', { placeholder: 'title' });
   s.addText("A guard for Goa's land records", { placeholder: 'sub' });
-  T(s, 'Selo reads an old Portuguese-era deed, finds what does not fit its date, and tells the officer before the land changes hands.', { x: M, y: 3.05, w: 4.95, h: 1.35, fontSize: 20, color: WHITE });
+  T(s, 'Selo reads an old Portuguese-era deed, finds what does not fit its date, and tells the officer before the land record changes.', { x: M, y: 3.05, w: 4.95, h: 1.35, fontSize: 20, color: WHITE });
   T(s, [{ text: 'Zero Trust Issues', options: { bold: true, fontSize: 18, color: WHITE, breakLine: true } },
     { text: 'Mahak Fahad Koradan (lead), Annika Meril,', options: { fontSize: 14, color: LINE, breakLine: true } },
     { text: 'Roshini Ramkrishnan, Kanish Karthikeyan', options: { fontSize: 14, color: LINE, breakLine: true } },
@@ -84,15 +84,15 @@ function deed(s, x, y, w, o) {
 // 2 Problem -----------------------------------------------------------------------------------
 {
   const jadhav = 'https://static.goavidhansabha.gov.in/goalpub/docs/papers_laid/file_efae03b4-aa1e-462f-b13f-b69087ca399c.pdf';
-  const s = content('Problem statement', 'Police say forged old deeds took land in Goa', [
+  const s = content('Problem statement', 'Investigators say forged old deeds took land in Goa', [
     { text: 'Sources: ' }, { text: 'ThePrint, 29 Dec 2025', options: { hyperlink: { url: 'https://theprint.in/the-fineprint/rs-1500-crore-counting-how-ancestral-lands-were-grabbed-in-goa-one-fake-heir-at-a-time/2809717' } } },
     { text: ' (figures); ' }, { text: 'Jadhav Commission report', options: { hyperlink: { url: jadhav } } }, { text: ", evidence of witness 1, laid in the Goa Assembly. All are allegations, not court findings." }],
-    'Figures are as reported by ThePrint on 29 Dec 2025 from the Enforcement Directorate and the police Special Investigation Team, and may have moved since. The three steps are what a practising advocate said on oath about her own village; they are her evidence, not findings of the commission. ThePrint also reports a Dubai owner whose mother died in 1988, while a 1996 sale deed allegedly moved her plot.');
+    'Figures are as reported by ThePrint on 29 Dec 2025 from the Enforcement Directorate and the police Special Investigation Team, and may have moved since. The three steps are what witness 1, who said she spoke as a whistle-blower and not as an advocate, told the commission on oath; they are her evidence, not findings of the commission. ThePrint also reports a Dubai owner whose mother died in 1988, while a 1996 sale deed allegedly moved her plot.');
   const st = [['179', 'plots with old papers one accused allegedly admitted altering'], ['Rs 1,500 crore+', 'of property attached by the Enforcement Directorate'], ['51 FIRs', 'by the police investigation team, with 100+ people charged']];
   const cw = (W - 0.6) / 3;
   st.forEach(([a, b], i) => { const x = M + i * (cw + 0.3); T(s, a, { x, y: 1.74, w: cw, h: 0.75, fontSize: 40, bold: true, color: i === 1 ? RED : COBALT, valign: 'middle' }); T(s, b, { x, y: 2.5, w: cw - 0.2, h: 0.6, fontSize: 15 }); });
-  T(s, 'How it is done, as one lawyer told a state inquiry on oath', { x: M, y: 3.38, w: W, h: 0.36, fontSize: 18, bold: true });
-  const st2 = [['LuStamp', 'Forge', 'A man who died in April 1951 "signs" a sale deed in November 1951.', 'checks date and death records'], ['LuArchive', 'Plant', 'The false pages are tied into the archive book with loose string.', 'checks index and page seal'], ['LuBell', 'Transfer', 'Notices go to unknown addresses, with no proof that anyone got them.', 'alerts the owner directly']];
+  T(s, 'How it is done, as one witness told a state inquiry on oath', { x: M, y: 3.38, w: W, h: 0.36, fontSize: 18, bold: true });
+  const st2 = [['LuStamp', 'Forge', 'A man who died in April 1951 "signs" a sale deed in November 1951.', 'checks date and death records'], ['LuArchive', 'Plant', 'The false pages are tied into the archive book with loose string.', 'checks index and page seal'], ['LuBell', 'Transfer', 'Notices go to unknown addresses, with no proof that anyone got them.', 'drafts an alert for the owner']];
   st2.forEach(([ic, a, b, does], i) => { const x = M + i * (cw + 0.3);
     box(s, x, 3.9, cw, 2.7, TINT);
     icon(s, ic, x + 0.2, 4.08, 0.46, COBALT, a);
@@ -104,13 +104,13 @@ function deed(s, x, y, w, o) {
 
 // 3 Solution ----------------------------------------------------------------------------------
 {
-  const s = content('Proposed solution', 'Selo checks the deed before the land record changes', 'Screens are from our prototype, with fictional people and records. The alert is drafted on screen today; sending it is planned for the finale.',
-    'Selo flags, holds and explains. People decide title. A seal cannot tell whether a page was already false when it was sealed; it protects the page from that day on.');
+  const s = content('Proposed solution', 'Selo checks the deed before the land record changes', 'Prototype screens, fictional people and records. Sending alerts is planned. The two-officer hold needs a government order. Step: Goa Record of Rights Rules 1969, rules 10 and 13.',
+    'Selo flags, holds and explains. People decide title. The step it joins is rule 10 of the Goa, Daman and Diu Land Revenue (Record of Rights and Register of Cultivators) Rules, 1969: the Mamlatdar scrutinises the report within seven days and issues notice in Form X; objections are decided under rule 11 and the entry is certified under rule 13. Until an order says otherwise, Selo only advises that officer. Today the Mamlatdar alone examines a mutation and decides objections, so the two-officer hold would need a government order. A seal cannot tell whether a page was already false when it was sealed; it protects the page from that day on.');
   const cw = (W - 0.3) / 2, ch = 2.02;
-  const c = [['LuBell', 'Watch', 'Tells the owner, wherever they live, when a transfer is filed.', 'a_alert_line.png', 1158 / 252, 'Alert drafted for a fictional owner abroad'],
+  const c = [['LuBell', 'Watch', 'Drafts an alert to the owner, wherever they live, when a transfer is filed.', 'a_alert_line.png', 1158 / 252, 'Alert drafted for a fictional owner abroad'],
     ['LuScanSearch', 'Check', "Marks each word that does not fit the deed's date, and says why.", 'a_check_lines.png', 590 / 147, 'Deed lines with the words that do not fit boxed'],
-    ['LuHand', 'Hold', 'One officer can hold a file. Releasing it takes a second officer.', 'a_desk_row.png', 462 / 132, 'Officer desk with one file on hold'],
-    ['LuStamp', 'Seal', 'Fingerprints each archive page, and protects it from the day it is sealed.', null, 0, '']];
+    ['LuHand', 'Hold', 'We propose that one officer can hold a file and two must release it.', 'a_desk_row.png', 462 / 132, 'Officer desk with one file on hold'],
+    ['LuStamp', 'Seal', 'Fingerprints each stored scan. It cannot vouch for a page faked before.', null, 0, '']];
   c.forEach(([ic, h, t, im, r, alt], i) => { const x = M + (i % 2) * (cw + 0.3), y = 1.78 + (i >> 1) * (ch + 0.22);
     box(s, x, y, cw, ch, WHITE, { line: LINE, shadow: true });
     icon(s, ic, x + 0.2, y + 0.2, 0.46, COBALT, h);
@@ -121,24 +121,31 @@ function deed(s, x, y, w, o) {
     if (im) { const w = Math.min(iw - 0.24, (bh - 0.2 - (desk ? 0.4 : 0)) * r), hh = w / r; if (ic === 'LuBell') box(s, ix + (iw - w) / 2, y + 0.2 + (bh - hh) / 2, w, hh + 0.12, WHITE);
       img(s, im, ix + (iw - w) / 2, y + 0.2 + (desk ? 0.12 : (bh - hh) / 2), w, hh, alt);
       if (desk) T(s, 'Release needs a second officer', { x: ix + 0.12, y: y + 0.2 + bh - 0.48, w: iw - 0.24, h: 0.4, fontSize: 13, bold: true, color: RED, valign: 'middle' }); }
-    else { T(s, [{ text: 'Book 77, page 33', options: { bold: true, fontSize: 16, breakLine: true } }, { text: 'Sealed in 2019', options: { fontSize: 14, color: GREEN, bold: true } }], { x: ix + 0.2, y: y + 0.36, w: iw - 0.4, h: 0.65 }); chip(s, 'Changed after sealing', ix + 0.2, y + 1.24, 2.1, RED, { fs: 13, h: 0.36 }); } });
-  s.addText([{ text: 'People decide title, not Selo. ', options: { bold: true } }, { text: 'A finding means "does not fit its date", never "forged".' }], { shape: pres.ShapeType.roundRect, rectRadius: 0.08, x: M, y: 6.26, w: W, h: 0.5, fill: { color: INK }, line: { type: 'none' }, color: WHITE, fontSize: 16, margin: [14, 14, 4, 4], valign: 'middle', objectName: 'Principle' });
+    else { T(s, [{ text: 'Book 77, page 33', options: { bold: true, fontSize: 16, breakLine: true } }, { text: 'Sealed in 2019 (sample)', options: { fontSize: 14, color: GREEN, bold: true } }], { x: ix + 0.2, y: y + 0.36, w: iw - 0.4, h: 0.65 }); chip(s, 'Changed after sealing', ix + 0.2, y + 1.24, 2.1, RED, { fs: 13, h: 0.36 }); } });
+  s.addText([{ text: 'Where it fits: ', options: { bold: true } }, { text: "in the Mamlatdar's seven-day scrutiny, before the change of owner is certified.", options: { breakLine: true } }, { text: 'People decide title, not Selo. ', options: { bold: true } }, { text: 'A finding means "does not fit its date", never "forged".' }], { shape: pres.ShapeType.roundRect, rectRadius: 0.08, x: M, y: 6.2, w: W, h: 0.68, fill: { color: INK }, line: { type: 'none' }, color: WHITE, fontSize: 16, margin: [14, 14, 4, 4], valign: 'middle', objectName: 'Principle' });
 }
 
 // 4 Working proof -----------------------------------------------------------------------------
 {
-  const s = content('Working prototype', 'It already marks what does not fit, and says why', 'Everything pictured is synthetic. Red can hold a file; amber asks for a look. Trial run on 24 Dec 2026; 9 genuine deeds were sent for a look from pictures.',
-    'Open https://selo-chi.vercel.app/?tour=1 for the guided demo. The pictured deed takes about 14 seconds and all seven fields are read. In the trial, every flag asked an officer to look and none held a deed by itself. The same 320 deeds were read twice: as typed text, and as pictures we drew and aged ourselves (clean, yellowed, worn and phone-style, 80 of each). On pictures Selo flagged 26 of 40 clean forged pages and 30 of the other 120. When a page is too faint it says it cannot judge, which it did for 96 forged and 128 genuine pictures. Reading worn pages better is the first job of the finale plan.');
+  const s = content('Working prototype', 'It marks what does not fit, and says why', 'Synthetic sample. Red can hold a file; amber asks for a look. Trial read once, 28 Dec 2026; it had no office records to check. No genuine archive deed tested yet.',
+    'Open https://selo-chi.vercel.app/?tour=1 for the guided demo. The pictured deed takes about 14 seconds and all seven fields are read. In the trial only the word and date checks could work, because invented deeds have no matching book index, death record or seal. Every flag asked an officer to look and none held a deed by itself. The 320 deeds were written by an AI agent that never saw the rules, then read once as typed text and once as pictures we drew and aged ourselves (clean, yellowed, worn and phone-style, 80 of each). It is the third such set: each is used for one test, then for repairs. Our version of 24 Dec caught 42 of the same forged deeds from text. When a page is too faint Selo says it cannot judge, which it did for 64 forged and 69 genuine pictures. On 17 of 320 pictures it was sure of a wrong date, mostly on worn pages. Reading worn pages better is the first job of the finale plan.');
   const pw = 4.95; deed(s, M, 1.74, pw);
   const x = 5.95, w = 13.333 - M - x;
   chip(s, 'HOLD', x, 1.74, 0.95, RED, { fs: 14, h: 0.36 });
   T(s, 'each problem found, with its reason', { x: x + 1.1, y: 1.74, w: w - 1.1, h: 0.36, fontSize: 17, bold: true, valign: 'middle' });
-  const f = [['1', RED, 'Page belongs to another deed', 'The archive index lists a lease. The page also differs from its 2019 seal.'], ['2', AMBER, 'Wrong city name', 'In Portuguese the city was Pangim, not Panaji.'], ['3', AMBER, "Seller's name in a 1952 death record", 'The deed says he signed it in 1960.'], ['4', RED, 'Forms I and XIV did not exist yet', 'They belong to the land code of 1969.'], ['5', AMBER, 'Wrong currency', 'Goa counted in escudos, not rupias, from 1 January 1959.']];
+  const f = [['1', RED, 'Page belongs to another deed', 'Our sample index lists a lease here, and the page differs from its sample seal.'], ['2', AMBER, 'Wrong city name', 'Portuguese papers of the time wrote Pangim, not Panaji.'], ['3', AMBER, "Seller's name in a 1952 death record", 'He signs here in 1960. Namesakes exist, so an officer looks.'], ['4', RED, 'Forms I and XIV did not exist yet', "They came with Goa's Land Revenue Code and its 1969 rules."], ['5', AMBER, 'Wrong currency', 'Goa counted in escudos, not rupias, from 1 January 1959.']];
   f.forEach(([k, c, h, t], i) => { const y = 2.24 + i * 0.6; chip(s, k, x, y + 0.06, 0.34, c, { fs: 13, h: 0.34 }); T(s, [{ text: h, options: { bold: true, fontSize: 15.5, breakLine: true } }, { text: t, options: { fontSize: 14 } }], { x: x + 0.5, y, w: w - 0.5, h: 0.55 }); });
-  const y2 = 5.4, h2 = 1.36, lw = 7.75;
+  const y2 = 5.32, h2 = 1.5, lw = 7.75;
   box(s, M, y2, lw, h2, INK);
-  T(s, 'Trial on 320 made-up deeds the rules had never seen: 160 forged, 160 genuine', { x: M + 0.3, y: y2 + 0.09, w: lw - 0.6, h: 0.28, fontSize: 14, bold: true, color: LINE, valign: 'middle' });
-  [['100 of 160', 'forged flagged\nfrom typed text', 0, 2.2], ['56 of 160', 'forged flagged from pictures; 26 of 40 when clean', 2.45, 2.3], ['0 of 160', 'genuine held; 13 sent for a look from text', 5.0, 2.2]].forEach(([a, b, dx, bw]) => { const xx = M + 0.3 + dx; T(s, a, { x: xx, y: y2 + 0.37, w: bw, h: 0.46, fontSize: 28, bold: true, color: WHITE, valign: 'middle' }); T(s, b, { x: xx, y: y2 + 0.83, w: bw, h: 0.45, fontSize: 13, color: C.accent6 }); });
+  // [forged sent for a look, genuine sent for a look], each out of 160; neither run held any deed; from docs/BENCHMARK.md
+  const TRIAL = { text: ['73', '7'], picture: ['50', '7'] };
+  const num = (v, c) => ({ text: [{ text: v, options: { bold: true, fontSize: 20, color: c || WHITE } }, { text: ' of 160', options: { fontSize: 13, color: C.accent6 } }], options: { align: 'left', valign: 'middle' } });
+  const hd = (t) => ({ text: t, options: { fontSize: 13, bold: true, color: LINE, valign: 'middle' } });
+  const rw = (t) => ({ text: t, options: { fontSize: 15, bold: true, color: WHITE, valign: 'middle' } });
+  s.addTable([[hd('Words alone, 320 new deeds'), hd('Forged, sent for a look'), hd('Genuine, sent for a look')],
+    [rw('From typed text'), ...TRIAL.text.map((v) => num(v))], [rw('From pictures'), ...TRIAL.picture.map((v) => num(v))]],
+  { x: M + 0.2, y: y2 + 0.08, w: lw - 0.4, colW: [2.75, 2.3, 2.3], rowH: [0.3, 0.38, 0.38], margin: [0, 0.08, 0, 0.08], objectName: 'Trial results' });
+  T(s, 'None of the 320 was held. Words alone miss most forgeries, so Selo also checks office records.', { x: M + 0.28, y: y2 + 1.17, w: lw - 0.4, h: 0.28, fontSize: 13.5, bold: true, color: WHITE, valign: 'middle' });
   const qx = M + lw + 0.3, qw = W - lw - 0.3;
   box(s, qx, y2, qw, h2, TINT);
   img(s, 'a_qr.png', qx + 0.12, y2 + 0.12, 1.12, 1.12, 'QR code to the guided demo');
@@ -163,34 +170,38 @@ function deed(s, x, y, w, o) {
   const hd = (t, o = {}) => ({ text: t, options: { bold: true, fontSize: 15, color: o.c || INK, fill: { color: o.f || WHITE }, align: 'left', valign: 'middle', border: [{ type: 'none' }, { type: 'none' }, { type: 'solid', pt: 1.5, color: INK }, { type: 'none' }] } });
   const bd = [{ type: 'none' }, { type: 'none' }, { type: 'solid', pt: 0.75, color: LINE }, { type: 'none' }];
   const cell = (t, o = {}) => ({ text: t, options: { fontSize: 15, color: o.c || INK, bold: !!o.b, fill: { color: o.f || WHITE }, valign: 'middle', border: bd } });
-  const rows = [["Tests the words against the deed's year", 'No', 'None found', 'Works today'], ['Shows that a sealed page was changed', 'No', 'Some, run by one operator', 'Works on sample pages'], ['Needs two officers to release a hold', 'No', 'None found', 'Works in the demo']];
+  const rows = [['Tells the owner a transfer was filed', 'Yes, if you subscribe', 'Some', 'Drafted; sending is planned'], ["Tests the words against the deed's year", 'No', 'None found', 'Works on typed samples'], ['Shows that a sealed page was changed', 'No', 'Some', 'Works on sample pages'], ['Needs two officers to release a hold', 'No', 'None found', 'Works in the demo']];
   s.addTable([[hd(''), hd("Goa's own alerts"), hd('8 similar projects'), hd('Selo', { c: WHITE, f: COBALT })],
     ...rows.map((r) => [cell(r[0], { b: true }), cell(r[1], { c: MUTE }), cell(r[2], { c: MUTE }), cell(r[3], { b: true, f: TINT })])],
-    { x: M, y: 4.46, w: W, colW: [4.1, 1.9, 2.8, 3.333], rowH: [0.46, 0.58, 0.58, 0.58], margin: [0.04, 0.1, 0.04, 0.1], objectName: 'Comparison table' });
+    { x: M, y: 4.2, w: W, colW: [4.1, 2.3, 2.6, 3.133], rowH: [0.42, 0.42, 0.42, 0.42, 0.42], margin: [0.04, 0.1, 0.04, 0.1], objectName: 'Comparison table' });
+  T(s, [{ text: 'A careful forger avoids late words. ', options: { bold: true } }, { text: 'So Selo also checks the book index, death records and page seals.' }], { x: M, y: 6.42, w: W, h: 0.34, fontSize: 15, valign: 'middle' });
 }
 
 // 6 Users and impact --------------------------------------------------------------------------
 {
-  const s = content('Target users and impact', 'Built for families abroad and the officers who sign', [{ text: 'Sources: ' }, { text: 'Herald Goa', options: { hyperlink: { url: 'https://www.heraldgoa.in/goa/goa/goa-land-grab-probe-exposes-deep-systemic-rot-as-victims-await-justice-and-land-reversion/425911' } } }, { text: ' (complaints, arrests); ' }, { text: 'The Goan, 16 Jul 2025', options: { hyperlink: { url: 'https://www.thegoan.net/goa-news/govt-begins-digitising-land-records-to-curb-manipulation/133277.html' } } }, { text: ' (archives). The pilot is our proposal; no office has agreed yet.' }],
-    'The three targets are our own proposals, not results. Weeks 1 and 2 record the current figures so that the review compares like with like. Selo can check the words on a photo of a typed deed with no office data. The archive index, death records and seals need an office to share them.');
-  const u = [['LuPlane', '787', "complaints reached Goa's land-grab police team", 'Families, many living away, hear in time to object.'], ['LuLandmark', '6', 'government officials among 75 people arrested', 'Taluka land officers see the reasons, and no one can release a hold alone.'], ['LuArchive', '10%', "of Goa's archive land records were digitised by July 2025", 'Selo can seal each page as the state scans the rest.']];
-  u.forEach(([ic, k, h, t], i) => { const y = 1.8 + i * 1.66; icon(s, ic, M, y + 0.1, 0.6, COBALT, h);
-    T(s, k, { x: M + 0.8, y, w: 1.35, h: 0.8, fontSize: 40, bold: true, color: i === 1 ? RED : COBALT, valign: 'middle' });
-    T(s, h, { x: M + 2.15, y, w: 3.55, h: 0.8, fontSize: 16, bold: true, valign: 'middle' });
-    T(s, t, { x: M + 0.8, y: y + 0.84, w: 4.9, h: 0.6, fontSize: 15 }); });
+  const s = content('Target users and impact', 'Built for families abroad and the officers who sign', [{ text: 'Sources: ' }, { text: 'O Heraldo, 25 Jun 2023', options: { hyperlink: { url: 'https://www.heraldgoa.in/goa/seraulim-sisters-expose-fraudulent-transfer-of-ancestral-land/377759' } } }, { text: ' (quote); ' }, { text: 'Herald Goa', options: { hyperlink: { url: 'https://www.heraldgoa.in/goa/goa/goa-land-grab-probe-exposes-deep-systemic-rot-as-victims-await-justice-and-land-reversion/425911' } } }, { text: ' (complaints, arrests; undated report); ' }, { text: 'The Goan, 16 Jul 2025', options: { hyperlink: { url: 'https://www.thegoan.net/goa-news/govt-begins-digitising-land-records-to-curb-manipulation/133277.html' } } }, { text: ' (archives). The pilot is our proposal; no office has agreed yet.' }],
+    'The quote is from a press conference reported by O Heraldo. The family has filed a civil suit and a police complaint; it is their allegation, not a finding. We have not spoken to them. The three targets are our own proposals, not results. Weeks 1 and 2 test Selo on genuine deeds, set when it may ask for a hold, and record the current figures so that the review compares like with like. Hearing in time is measured by the alert date against the hearing date; justified holds by the final decision of the officer; minutes by the desk log. The Herald Goa report says 676 of the 787 complaints were disposed of and 12 cases charge-sheeted; ThePrint on 29 Dec 2025 counted 15 charge sheets. In the Seraulim case the family says a false death record was used, which is what the death record check in Selo is for; Selo has not been run on that case. Selo can check the words on a photo of a typed deed with no office data. The archive index, death records and seals need an office to share them.');
+  const u = [['LuPlane', '787', "complaints made to Goa's land-grab police team", 'Selo works before the record changes, not after.'], ['LuLandmark', '6', 'government officials among 75 people arrested', 'Every hold shows its reason. Release would take two.'], ['LuArchive', '10%', "of Goa's archive land records were digitised by July 2025", 'Selo can check the index, then seal each new scan.']];
+  box(s, M, 1.78, 5.75, 1.5, TINT);
+  T(s, [{ text: '\u201CI was shocked to note that my aunts died twice in 1973 and 1987.\u201D', options: { fontSize: 18, bold: true, italic: true, breakLine: true } },
+    { text: 'Carmelina Da Cunha, whose family says forged papers took its land in Seraulim. Selo checks sellers against death records.', options: { fontSize: 14 } }], { x: M + 0.2, y: 1.78, w: 5.4, h: 1.5, valign: 'middle' });
+  u.forEach(([ic, k, h, t], i) => { const y = 3.46 + i * 1.12; icon(s, ic, M, y + 0.12, 0.6, COBALT, h);
+    T(s, k, { x: M + 0.8, y, w: 1.35, h: 0.66, fontSize: 36, bold: true, color: i === 1 ? RED : COBALT, valign: 'middle' });
+    T(s, h, { x: M + 2.1, y, w: 3.7, h: 0.66, fontSize: 16, bold: true, valign: 'middle' });
+    T(s, t, { x: M + 0.8, y: y + 0.68, w: 5.0, h: 0.32, fontSize: 14 }); });
   const x = 6.75, w = 13.333 - M - x;
   box(s, x, 1.78, w, 4.92, INK);
-  T(s, 'Proposed pilot: one taluka, 90 days', { x: x + 0.3, y: 2.0, w: w - 0.6, h: 0.42, fontSize: 22, bold: true, color: WHITE, valign: 'middle' });
-  const ph = [['Weeks 1-2', 'Set up'], ['3-6', 'Watch notices'], ['7-10', 'Officers try it'], ['11-13', 'Review']], ws = [2.4, 3.6, 4, 3], tw = w - 0.6; let cx = x + 0.3;
+  T(s, '90-day pilot: one Mamlatdar office', { x: x + 0.3, y: 2.0, w: w - 0.6, h: 0.42, fontSize: 22, bold: true, color: WHITE, valign: 'middle' });
+  const ph = [['Weeks 1-2', 'Real deeds'], ['3-6', 'Watch notices'], ['7-10', 'Officers try it'], ['11-13', 'Review']], ws = [2.4, 3.6, 4, 3], tw = w - 0.6; let cx = x + 0.3;
   ph.forEach(([a, b], i) => { const pw = tw * ws[i] / 13; s.addText([{ text: a, options: { bold: true, fontSize: 14, breakLine: true } }, { text: b, options: { fontSize: 13 } }], { shape: pres.ShapeType.rect, x: cx, y: 2.66, w: pw - 0.05, h: 0.8, fill: { color: i % 2 ? COBALT : C.accent5 }, line: { type: 'none' }, color: WHITE, align: 'center', valign: 'middle', margin: 0, objectName: `Pilot phase ${i + 1}` }); cx += pw; });
-  T(s, 'Our targets for the pilot', { x: x + 0.3, y: 3.8, w: w - 0.6, h: 0.34, fontSize: 17, bold: true, color: LINE, valign: 'middle' });
-  const m = [['9 in 10', 'owners hear in time to object'], ['19 in 20', 'holds turn out to be justified'], ['5 minutes', 'or less for an officer to review a flagged file']];
+  T(s, 'Our goals for the pilot, not results', { x: x + 0.3, y: 3.8, w: w - 0.6, h: 0.34, fontSize: 17, bold: true, color: LINE, valign: 'middle' });
+  const m = [['9 in 10', 'owners hear in time to object'], ['19 in 20', 'holds turn out to be justified'], ['5 minutes', 'or less for an officer to review a flagged typed deed']];
   m.forEach(([a, b], i) => { const y = 4.26 + i * 0.76; T(s, a, { x: x + 0.3, y, w: 1.95, h: 0.62, fontSize: 26, bold: true, color: WHITE, valign: 'middle' }); T(s, b, { x: x + 2.35, y, w: w - 2.6, h: 0.62, fontSize: 16, color: WHITE, valign: 'middle' }); });
 }
 
 // 7 Tech --------------------------------------------------------------------------------------
 {
-  const s = content('Tech stack', 'Fixed rules give the verdict. AI only reads the page', 'Open-source parts in the prototype: Tesseract.js 7 (Apache-2.0), Portuguese language data (MIT), sharp (Apache-2.0). The page log follows RFC 9162.',
+  const s = content('Tech stack', 'Fixed rules give the verdict. AI only reads the page', 'Open-source parts in the prototype: Tesseract.js 7 (Apache-2.0), Portuguese language data (MIT), sharp (Apache-2.0). The page log is modelled on RFC 9162.',
     'In the prototype, seals are signed with a published test key and the case state lives in the browser. The finale build replaces both.');
   chip(s, 'Works in the prototype', M, 1.76, 2.1, GREEN, { fs: 12 }); chip(s, 'Planned for the finale', M + 2.25, 1.76, 2.1, WHITE, { fs: 12, color: RED, line: RED });
   const node = (x, y, w, h, a, b, live) => { box(s, x, y, w, h, WHITE, { line: live ? GREEN : RED, lw: 1.75, dash: live ? undefined : 'dash' }); T(s, [{ text: a, options: { bold: true, fontSize: 16, breakLine: true } }, { text: b, options: { fontSize: 14 } }], { x: x + 0.12, y, w: w - 0.2, h, valign: 'middle' }); };
@@ -202,7 +213,7 @@ function deed(s, x, y, w, o) {
   node(X(4), y1, nw, h1, 'Owner', 'Alert and objection, drafted', true);
   for (let i = 0; i < 4; i++) arrow(s, X(i) + nw + 0.04, y1 + h1 / 2, X(i + 1) - 0.04, y1 + h1 / 2, { color: COBALT });
   const y2 = 3.98, h2 = 1.0;
-  node(X(0), y2, nw, h2, 'Outside witness', 'Keeps old seals and raises the alarm', false);
+  node(X(0), y2, nw, h2, 'Outside witness', 'A copy of the seals, kept outside the office', false);
   node(X(1), y2, nw, h2, 'Signed seals', 'Ed25519, with a private key', false);
   node(X(2), y2, nw, h2, 'Page log', 'Shows changes made after sealing', true);
   node(X(3), y2, nw, h2, 'Database', 'Cases, roles and an audit trail', false);
@@ -213,14 +224,16 @@ function deed(s, x, y, w, o) {
   arrow(s, X(2) - 0.04, y2 + h2 / 2, X(1) + nw + 0.04, y2 + h2 / 2, { color: MUTE, dash: 'dash' });
   arrow(s, X(1) - 0.04, y2 + h2 / 2, X(0) + nw + 0.04, y2 + h2 / 2, { color: MUTE, dash: 'dash' });
   const st = [['Front end', 'HTML, CSS, JavaScript'], ['API', 'Node.js on Vercel'], ['Reading', 'Tesseract.js, sharp'], ['Seals', 'SHA-256 hash log'], ['Data (finale)', 'Neon Postgres']];
-  box(s, M, 5.42, W, 1.22, TINT);
-  st.forEach(([a, b], i) => T(s, [{ text: a, options: { bold: true, fontSize: 15, color: COBALT, breakLine: true } }, { text: b, options: { fontSize: 15 } }], { x: X(i) + 0.15, y: 5.42, w: nw - 0.1, h: 1.22, valign: 'middle' }));
+  st.forEach(([a, b], i) => T(s, [{ text: a, options: { bold: true, fontSize: 14, color: COBALT, breakLine: true } }, { text: b, options: { fontSize: 14 } }], { x: X(i), y: 5.12, w: nw + 0.2, h: 0.55, valign: 'middle' }));
+  box(s, M, 5.82, W, 0.92, TINT);
+  T(s, [{ text: 'Records it needs from offices: ', options: { bold: true } }, { text: 'archive index, death register, transfer notices, owner contacts. Sample data today.', options: { breakLine: true } },
+    { text: 'Who sees what: ', options: { bold: true } }, { text: 'the land office runs it, owners see only their own plots, and seals hold no names.' }], { x: M + 0.2, y: 5.82, w: W - 0.4, h: 0.92, fontSize: 15, valign: 'middle' });
 }
 
 // 8 Plan --------------------------------------------------------------------------------------
 {
   const s = content('Implementation plan', 'Working end to end by hour 18 of 36', 'All finale code and designs start from an empty repository at the event, as the rules ask.',
-    'Four lanes, one team member leading each. If build time runs short, live alerts drop first and the outside witness second; the hour-18 loop is the demo.');
+    'Four lanes, one team member leading each. If build time runs short, live alerts drop first; the hour-18 loop is the demo.');
   const lx = M + 2.05, tw = W - 2.05, H = (h) => lx + tw * h / 36, top = 2.18, rh = 0.62;
   [0, 8, 18, 28, 36].forEach((h, i) => { T(s, h === 0 ? 'Hour 0' : String(h), { x: H(h) - (i === 4 ? 0.8 : i === 0 ? 0 : 0.4), y: 1.78, w: 0.8, h: 0.28, fontSize: 14, bold: true, color: MUTE, align: i === 4 ? 'right' : i === 0 ? 'left' : 'center', valign: 'middle' }); });
   const L = [['Reading and rules', 'Dated rules', 'Reader marks the page', 'Test on unseen deeds'], ['Data and desk', 'Database, audit log', 'Two-officer release', 'Try to break access'], ['Seals and witness', 'Page seals and log', 'Outside witness', 'Try an insider swap'], ['Screens and story', 'Design, sample cases', 'Alert, objection, desk', 'Phone pass, script']];
@@ -231,28 +244,32 @@ function deed(s, x, y, w, o) {
   s.addText([{ text: 'Freeze', options: { bold: true, fontSize: 16, breakLine: true } }, { text: 'Fix, rehearse, record a backup demo', options: { fontSize: 14 } }], { shape: pres.ShapeType.roundRect, rectRadius: 0.05, x: H(28) + 0.03, y: top, w: H(36) - H(28) - 0.03, h: gh, fill: { color: INK }, line: { type: 'none' }, color: WHITE, align: 'center', valign: 'middle', margin: 6, objectName: 'Freeze block' });
   [[8, 'Typed deed held by rules'], [18, 'Full loop works: our demo'], [28, 'No new features']].forEach(([h, t]) => { const y = top + gh + 0.12; s.addShape(pres.ShapeType.diamond, { x: H(h) - 0.1, y, w: 0.2, h: 0.2, fill: { color: RED }, line: { type: 'none' }, objectName: `Milestone ${h}` }); T(s, t, { x: H(h) + 0.18, y: y - 0.05, w: h === 28 ? 2 : 2.6, h: 0.3, fontSize: 14, bold: true, color: RED, valign: 'middle' }); });
   const cw = (W - 0.6) / 3;
-  [['Page cannot be read?', 'An officer types the fields. Rules and seals still work.'], ['Real deed looks wrong?', 'Only strong findings can hold it, and two officers can clear it.'], ['Running late?', 'We drop live alerts, then the outside witness. The core loop stays.']].forEach(([h, t], i) => { const x = M + i * (cw + 0.3); box(s, x, 5.5, cw, 1.2, TINT); T(s, [{ text: h, options: { bold: true, fontSize: 17, color: COBALT, breakLine: true } }, { text: t, options: { fontSize: 15 } }], { x: x + 0.2, y: 5.5, w: cw - 0.35, h: 1.2, valign: 'middle' }); });
+  [['Handwritten or faint?', 'An officer types what the deed says. Rules and seals still work.'], ['Real deed looks wrong?', 'Only strong findings can hold it, and two officers can clear it.'], ['Running late?', 'We drop live alerts first. The core loop and outside witness stay.']].forEach(([h, t], i) => { const x = M + i * (cw + 0.3); box(s, x, 5.5, cw, 1.2, TINT); T(s, [{ text: h, options: { bold: true, fontSize: 17, color: COBALT, breakLine: true } }, { text: t, options: { fontSize: 15 } }], { x: x + 0.2, y: 5.5, w: cw - 0.35, h: 1.2, valign: 'middle' }); });
 }
 
 // 9 Team --------------------------------------------------------------------------------------
 {
-  const s = content('Team', 'Two hackathon wins, and Selo is already live', 'Links and repository count checked on 27 Dec 2026. Selo commits are for this Round 1 prototype; finale code starts fresh.',
-    'Mahak and Roshini built Guidewise, HomeWard, ClaimBack and Hotscan. Mahak led Guidewise and wrote its backend and AI; Roshini did its frontend and design. Selo is the entry of all four team members.');
-  const lw = 7.2, gap = 0.3, cw = (lw - gap) / 2, ph = cw / 2.2;
+  const s = content('Team', 'Two hackathon wins, and a lead for every part', 'Links and repository count checked on 27 Dec 2026. Selo commits are for this Round 1 prototype; finale code starts fresh.',
+    'Each person leads one lane of the plan on slide 8. Mahak and Roshini built Guidewise, HomeWard, ClaimBack and Hotscan. Mahak led Guidewise and wrote its backend and AI; Roshini did its frontend and design. Annika also built HeatScape, a map of heat hotspots in Chennai from NASA data. Kanish also worked on household energy prediction in Python.');
+  const lw = 7.5, gap = 0.3, cw = (lw - gap) / 2, pw = 2.75, ph = pw / 2.2;
   [['a_guidewise.png', 'CodeNova India 2026', 'Guidewise', 'https://guidewise-kohl.vercel.app/', ' finds risky claims in adverts and cites the rule.', 'Guidewise flags a guaranteed exam result in a sample advert'],
     ['a_homeward.png', 'Operation Ward Zero', 'HomeWard', 'https://homeward-itmp.onrender.com/', ' watches patients at home and calls for help early.', 'HomeWard alerts carers that a sample patient has lost oxygen supply']].forEach(([pic, event, name, url, does, alt], i) => {
     const x = M + i * (cw + gap);
-    img(s, pic, x, 1.74, cw, ph, alt);
-    s.addShape(pres.ShapeType.rect, { x, y: 1.74, w: cw, h: ph, fill: { type: 'none' }, line: { color: LINE, width: 1 }, objectName: `${name} frame` });
-    T(s, [{ text: '1st place', options: { bold: true, fontSize: 28, color: COBALT, breakLine: true } }, { text: event, options: { bold: true, fontSize: 16, breakLine: true } }, { text: name, options: { fontSize: 15, color: COBALT, hyperlink: { url } } }, { text: does, options: { fontSize: 15, breakLine: true } }, { text: 'By Mahak and Roshini', options: { fontSize: 14, color: MUTE } }], { x, y: 1.74 + ph + 0.12, w: cw, h: 1.7 });
+    img(s, pic, x, 1.74, pw, ph, alt);
+    s.addShape(pres.ShapeType.rect, { x, y: 1.74, w: pw, h: ph, fill: { type: 'none' }, line: { color: LINE, width: 1 }, objectName: `${name} frame` });
+    T(s, [{ text: '1st place', options: { bold: true, fontSize: 26, color: COBALT, breakLine: true } }, { text: event, options: { bold: true, fontSize: 16, breakLine: true } }, { text: name, options: { fontSize: 15, color: COBALT, hyperlink: { url } } }, { text: does, options: { fontSize: 15 } }], { x, y: 1.74 + ph + 0.1, w: cw - 0.1, h: 1.36 });
   });
-  [['ClaimBack', 'https://claimback-eight.vercel.app/', 'Checks insurance rejection letters against the rules and drafts the appeal.'], ['Hotscan', 'https://www.hotscan.in/', 'Prices a toy car in India from one photo.']].forEach(([a, url, b], i) => { const x = M + i * (cw + gap); box(s, x, 5.36, cw, 1.34, TINT); T(s, [{ text: 'Also live: ', options: { bold: true, fontSize: 16 } }, { text: a, options: { bold: true, fontSize: 16, color: COBALT, hyperlink: { url }, breakLine: true } }, { text: b, options: { fontSize: 14 } }], { x: x + 0.18, y: 5.36, w: cw - 0.3, h: 1.34, valign: 'middle' }); });
-  const x = M + lw + 0.45, w = 13.333 - M - x;
-  const r = [['2nd', 'PARALLAX 2026', 'Software track, 143 teams'], ['Top 10', 'Into The Void 2.0', 'Of 40 security finalists'], ['30+', 'public repositories', 'github.com/mahak867', 'https://github.com/mahak867'], ['100+', 'commits on Selo', 'Since 12 December']];
-  r.forEach(([k, a, b, url], i) => { const y = 1.74 + i * 0.86; T(s, k, { x, y, w: 1.55, h: 0.7, fontSize: 30, bold: true, color: COBALT, valign: 'middle' });
-    T(s, [{ text: a, options: { bold: true, fontSize: 16, breakLine: true } }, { text: b, options: { fontSize: 14, ...(url ? { color: COBALT, hyperlink: { url } } : {}) } }], { x: x + 1.6, y, w: w - 1.6, h: 0.7, valign: 'middle' }); });
-  box(s, x, 5.36, w, 1.34, INK);
-  T(s, [{ text: 'Zero Trust Issues', options: { bold: true, fontSize: 17, color: WHITE, breakLine: true } }, { text: 'Mahak Fahad Koradan (lead), Roshini Ramkrishnan, Annika Meril, Kanish Karthikeyan', options: { fontSize: 14, color: WHITE, breakLine: true } }, { text: 'Chennai Institute of Technology', options: { fontSize: 14, color: LINE } }], { x: x + 0.2, y: 5.36, w: w - 0.35, h: 1.34, valign: 'middle' });
+  const x = M + lw + 0.35, w = 13.333 - M - x;
+  const r = [['2nd', 'PARALLAX 2026', 'Software track, 143 teams'], ['Top 10', 'Into The Void 2.0', 'Of 40 security finalists'], ['30+', 'public repositories', 'github.com/mahak867', 'https://github.com/mahak867'], ['100+', 'commits on Selo', 'github.com/mahak867/selo', 'https://github.com/mahak867/selo']];
+  r.forEach(([k, a, b, url], i) => { const y = 1.7 + i * 0.75; T(s, k, { x, y, w: 1.45, h: 0.64, fontSize: 28, bold: true, color: COBALT, valign: 'middle' });
+    T(s, [{ text: a, options: { bold: true, fontSize: 16, breakLine: true } }, { text: b, options: { fontSize: 14, ...(url ? { color: COBALT, hyperlink: { url } } : {}) } }], { x: x + 1.5, y, w: w - 1.5, h: 0.64, valign: 'middle' }); });
+  const tw = (W - 3 * 0.2) / 4;
+  [['Mahak Fahad Koradan', 'Team lead. Reading and rules', 'Led Guidewise and wrote its backend and AI. Also shipped ClaimBack and Hotscan, both live.'],
+    ['Annika Meril', 'Seals and witness', 'Built CodeGuardian, which finds security holes in Java code and shows the line.'],
+    ['Kanish Karthikeyan', 'Data and desk', 'Top 100 of nearly 1,000 entries at CreateX. Built a site for running an NGO with a team.'],
+    ['Roshini Ramkrishnan', 'Screens and story', "Built Guidewise's screens. TaanaBaana Credit turns a weaver's records into proof for a loan."]].forEach(([a, b, c], i) => {
+    const x = M + i * (tw + 0.2), dark = i === 0; box(s, x, 4.86, tw, 1.86, dark ? INK : TINT);
+    T(s, [{ text: a, options: { bold: true, fontSize: 17, color: dark ? WHITE : INK, breakLine: true } }, { text: b, options: { bold: true, fontSize: 14, color: dark ? LINE : COBALT, breakLine: true } }, { text: c, options: { fontSize: 14, color: dark ? WHITE : INK } }], { x: x + 0.16, y: 4.98, w: tw - 0.28, h: 1.65 }); });
 }
 
 // pptxgenjs writes Office's stock colours into the theme, so put ours in their place

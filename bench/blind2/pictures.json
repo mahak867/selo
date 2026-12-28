@@ -1,0 +1,58 @@
+{
+ "pages": 320,
+ "all": {
+  "forged flagged": "51 of 160 (31.9%, 25.2 to 39.4)",
+  "flagged on the planted words": "48 of 160 (30.0%, 23.4 to 37.5)",
+  "forged held": "0 of 160 (0.0%, 0.0 to 2.3)",
+  "forged not judged": "92 of 160 (57.5%, 49.8 to 64.9)",
+  "genuine held": "0 of 160 (0.0%, 0.0 to 2.3)",
+  "genuine sent for a look": "2 of 160 (1.3%, 0.3 to 4.4)",
+  "genuine not judged": "97 of 160 (60.6%, 52.9 to 67.9)",
+  "date sure but wrong": "3 of 320 (0.9%, 0.3 to 2.7)",
+  "pages refused": 0
+ },
+ "clean": {
+  "forged flagged": "13 of 40 (32.5%, 20.1 to 48.0)",
+  "flagged on the planted words": "13 of 40 (32.5%, 20.1 to 48.0)",
+  "forged held": "0 of 40 (0.0%, 0.0 to 8.8)",
+  "forged not judged": "17 of 40 (42.5%, 28.5 to 57.8)",
+  "genuine held": "0 of 40 (0.0%, 0.0 to 8.8)",
+  "genuine sent for a look": "0 of 40 (0.0%, 0.0 to 8.8)",
+  "genuine not judged": "14 of 40 (35.0%, 22.1 to 50.5)",
+  "date sure but wrong": "0 of 80 (0.0%, 0.0 to 4.6)",
+  "pages refused": 0
+ },
+ "aged": {
+  "forged flagged": "20 of 40 (50.0%, 35.2 to 64.8)",
+  "flagged on the planted words": "19 of 40 (47.5%, 32.9 to 62.5)",
+  "forged held": "0 of 40 (0.0%, 0.0 to 8.8)",
+  "forged not judged": "17 of 40 (42.5%, 28.5 to 57.8)",
+  "genuine held": "0 of 40 (0.0%, 0.0 to 8.8)",
+  "genuine sent for a look": "1 of 40 (2.5%, 0.4 to 12.9)",
+  "genuine not judged": "20 of 40 (50.0%, 35.2 to 64.8)",
+  "date sure but wrong": "1 of 80 (1.3%, 0.2 to 6.7)",
+  "pages refused": 0
+ },
+ "worn": {
+  "forged flagged": "6 of 40 (15.0%, 7.1 to 29.1)",
+  "flagged on the planted words": "5 of 40 (12.5%, 5.5 to 26.1)",
+  "forged held": "0 of 40 (0.0%, 0.0 to 8.8)",
+  "forged not judged": "33 of 40 (82.5%, 68.1 to 91.3)",
+  "genuine held": "0 of 40 (0.0%, 0.0 to 8.8)",
+  "genuine sent for a look": "0 of 40 (0.0%, 0.0 to 8.8)",
+  "genuine not judged": "38 of 40 (95.0%, 83.5 to 98.6)",
+  "date sure but wrong": "1 of 80 (1.3%, 0.2 to 6.7)",
+  "pages refused": 0
+ },
+ "phone": {
+  "forged flagged": "12 of 40 (30.0%, 18.1 to 45.4)",
+  "flagged on the planted words": "11 of 40 (27.5%, 16.1 to 42.8)",
+  "forged held": "0 of 40 (0.0%, 0.0 to 8.8)",
+  "forged not judged": "25 of 40 (62.5%, 47.0 to 75.8)",
+  "genuine held": "0 of 40 (0.0%, 0.0 to 8.8)",
+  "genuine sent for a look": "1 of 40 (2.5%, 0.4 to 12.9)",
+  "genuine not judged": "25 of 40 (62.5%, 47.0 to 75.8)",
+  "date sure but wrong": "1 of 80 (1.3%, 0.2 to 6.7)",
+  "pages refused": 0
+ }
+}

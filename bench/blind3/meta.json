@@ -1,0 +1,802 @@
+{
+ "d001": "estado-de-goa",
+ "d002": [
+  "cessão de quinhão",
+  "ordinary"
+ ],
+ "d003": "codigo-postal-indiano",
+ "d004": [
+  "codigo-de-1867-tardio",
+  "tricky"
+ ],
+ "d005": [
+  "habilitação de herdeiros",
+  "ordinary"
+ ],
+ "d006": "data-impossivel",
+ "d007": [
+  "habilitação de herdeiros",
+  "ordinary"
+ ],
+ "d008": [
+  "promessa de venda",
+  "ordinary"
+ ],
+ "d009": "prazo-mal-contado",
+ "d010": [
+  "permuta",
+  "ordinary"
+ ],
+ "d011": "registo-posterior",
+ "d012": "idade-contra-nascimento",
+ "d013": "india-britanica-tarde",
+ "d014": [
+  "permuta",
+  "ordinary"
+ ],
+ "d015": "prazo-mal-contado",
+ "d016": "sao-jose-vaz",
+ "d017": [
+  "testamento",
+  "ordinary"
+ ],
+ "d018": [
+  "recibo de quitação",
+  "ordinary"
+ ],
+ "d019": [
+  "declaração",
+  "ordinary"
+ ],
+ "d020": [
+  "dia-29-de-fevereiro",
+  "tricky"
+ ],
+ "d021": "concordata-cedo",
+ "d022": "pide",
+ "d023": "propriedade-horizontal",
+ "d024": "dia-da-semana-errado",
+ "d025": [
+  "arrendamento",
+  "ordinary"
+ ],
+ "d026": [
+  "nome-antigo-de-lugar",
+  "tricky"
+ ],
+ "d027": [
+  "servidão",
+  "ordinary"
+ ],
+ "d028": [
+  "cessão de quinhão",
+  "ordinary"
+ ],
+ "d029": "gps",
+ "d030": "concordata-cedo",
+ "d031": [
+  "testamento",
+  "ordinary"
+ ],
+ "d032": [
+  "servidão",
+  "ordinary"
+ ],
+ "d033": [
+  "termo-distante",
+  "tricky"
+ ],
+ "d034": "facto-futuro-como-passado",
+ "d035": [
+  "aforamento",
+  "ordinary"
+ ],
+ "d036": [
+  "nome-antigo-de-lugar",
+  "tricky"
+ ],
+ "d037": "autoridade-portuguesa-tarde",
+ "d038": [
+  "termo-distante",
+  "tricky"
+ ],
+ "d039": "maputo",
+ "d040": "autoridade-portuguesa-tarde",
+ "d041": "aeroporto-de-dabolim-cedo",
+ "d042": "casamento-antes-do-nascimento",
+ "d043": [
+  "instituicao-que-surpreende",
+  "tricky"
+ ],
+ "d044": [
+  "testamento",
+  "ordinary"
+ ],
+ "d045": "registo-posterior",
+ "d046": "nagar-aveli-tarde",
+ "d047": [
+  "termo-distante",
+  "tricky"
+ ],
+ "d048": "sao-jose-vaz",
+ "d049": "aadhaar",
+ "d050": "pide",
+ "d051": "state-bank-of-india",
+ "d052": [
+  "demarcação",
+  "ordinary"
+ ],
+ "d053": [
+  "hipoteca",
+  "ordinary"
+ ],
+ "d054": "territorio-da-uniao-cedo",
+ "d055": "india-britanica-tarde",
+ "d056": [
+  "dia-29-de-fevereiro",
+  "tricky"
+ ],
+ "d057": [
+  "demarcação",
+  "ordinary"
+ ],
+ "d058": [
+  "declaração",
+  "ordinary"
+ ],
+ "d059": [
+  "dia-29-de-fevereiro",
+  "tricky"
+ ],
+ "d060": [
+  "servidão",
+  "ordinary"
+ ],
+ "d061": [
+  "recibo de quitação",
+  "ordinary"
+ ],
+ "d062": [
+  "instituicao-que-surpreende",
+  "tricky"
+ ],
+ "d063": "idade-contra-nascimento",
+ "d064": [
+  "recibo de quitação",
+  "ordinary"
+ ],
+ "d065": "annas-tarde",
+ "d066": "morto-que-intervem",
+ "d067": [
+  "cessão de quinhão",
+  "ordinary"
+ ],
+ "d068": "euro",
+ "d069": "data-impossivel",
+ "d070": [
+  "nome-antigo-de-lugar",
+  "tricky"
+ ],
+ "d071": [
+  "habilitação de herdeiros",
+  "ordinary"
+ ],
+ "d072": [
+  "pessoa-muito-idosa",
+  "tricky"
+ ],
+ "d073": "morto-que-intervem",
+ "d074": [
+  "moeda-antiga-citada",
+  "tricky"
+ ],
+ "d075": [
+  "certidao-de-titulo-antigo",
+  "tricky"
+ ],
+ "d076": "euro",
+ "d077": "registo-posterior",
+ "d078": "aadhaar",
+ "d079": "esferografica",
+ "d080": "pide",
+ "d081": [
+  "codigo-de-1867-tardio",
+  "tricky"
+ ],
+ "d082": [
+  "pessoa-muito-idosa",
+  "tricky"
+ ],
+ "d083": [
+  "novidade-ja-existente",
+  "tricky"
+ ],
+ "d084": [
+  "procuração",
+  "ordinary"
+ ],
+ "d085": [
+  "declaração",
+  "ordinary"
+ ],
+ "d086": [
+  "certidao-de-titulo-antigo",
+  "tricky"
+ ],
+ "d087": "state-bank-of-india",
+ "d088": [
+  "instituicao-que-surpreende",
+  "tricky"
+ ],
+ "d089": [
+  "novidade-ja-existente",
+  "tricky"
+ ],
+ "d090": [
+  "estado-da-india-antes-de-1950",
+  "tricky"
+ ],
+ "d091": [
+  "partilha",
+  "ordinary"
+ ],
+ "d092": "facto-futuro-como-passado",
+ "d093": [
+  "procuração",
+  "ordinary"
+ ],
+ "d094": [
+  "promessa de venda",
+  "ordinary"
+ ],
+ "d095": [
+  "declaração",
+  "ordinary"
+ ],
+ "d096": "escudo-da-india-cedo",
+ "d097": "maputo",
+ "d098": "state-bank-of-india",
+ "d099": [
+  "arrendamento",
+  "ordinary"
+ ],
+ "d100": [
+  "testamento",
+  "ordinary"
+ ],
+ "d101": "ministerio-do-ultramar",
+ "d102": [
+  "certidao-de-titulo-antigo",
+  "tricky"
+ ],
+ "d103": [
+  "instituicao-que-surpreende",
+  "tricky"
+ ],
+ "d104": [
+  "venda",
+  "ordinary"
+ ],
+ "d105": [
+  "codigo-de-1867-tardio",
+  "tricky"
+ ],
+ "d106": "mumbai",
+ "d107": [
+  "procuração",
+  "ordinary"
+ ],
+ "d108": [
+  "arrendamento",
+  "ordinary"
+ ],
+ "d109": "nagar-aveli-tarde",
+ "d110": [
+  "doação",
+  "ordinary"
+ ],
+ "d111": [
+  "hipoteca",
+  "ordinary"
+ ],
+ "d112": "codigo-postal-indiano",
+ "d113": [
+  "cessão de quinhão",
+  "ordinary"
+ ],
+ "d114": [
+  "promessa de venda",
+  "ordinary"
+ ],
+ "d115": "aeroporto-de-dabolim-cedo",
+ "d116": [
+  "partilha",
+  "ordinary"
+ ],
+ "d117": [
+  "dia-29-de-fevereiro",
+  "tricky"
+ ],
+ "d118": "gps",
+ "d119": [
+  "nome-parece-lugar",
+  "tricky"
+ ],
+ "d120": "esferografica",
+ "d121": "paquistao",
+ "d122": "dia-da-semana-errado",
+ "d123": [
+  "partilha",
+  "ordinary"
+ ],
+ "d124": "data-impossivel",
+ "d125": [
+  "testamento",
+  "ordinary"
+ ],
+ "d126": [
+  "recibo de quitação",
+  "ordinary"
+ ],
+ "d127": "territorio-da-uniao-cedo",
+ "d128": [
+  "instituicao-que-surpreende",
+  "tricky"
+ ],
+ "d129": "propriedade-horizontal",
+ "d130": "aadhaar",
+ "d131": "estado-de-goa",
+ "d132": [
+  "estado-da-india-antes-de-1950",
+  "tricky"
+ ],
+ "d133": [
+  "hipoteca",
+  "ordinary"
+ ],
+ "d134": "nagar-aveli-tarde",
+ "d135": "autoridade-portuguesa-tarde",
+ "d136": [
+  "servidão",
+  "ordinary"
+ ],
+ "d137": "mumbai",
+ "d138": [
+  "habilitação de herdeiros",
+  "ordinary"
+ ],
+ "d139": [
+  "aforamento",
+  "ordinary"
+ ],
+ "d140": [
+  "novidade-ja-existente",
+  "tricky"
+ ],
+ "d141": "estado-de-goa",
+ "d142": "grafia-1990",
+ "d143": "emirados-arabes",
+ "d144": [
+  "nome-parece-lugar",
+  "tricky"
+ ],
+ "d145": "pide",
+ "d146": "morto-que-intervem",
+ "d147": "prazo-mal-contado",
+ "d148": "ministerio-do-ultramar",
+ "d149": "paquistao",
+ "d150": "euro",
+ "d151": "escudo-da-india-cedo",
+ "d152": [
+  "estado-da-india-antes-de-1950",
+  "tricky"
+ ],
+ "d153": "casamento-antes-do-nascimento",
+ "d154": "prazo-mal-contado",
+ "d155": [
+  "demarcação",
+  "ordinary"
+ ],
+ "d156": "esferografica",
+ "d157": [
+  "procuração",
+  "ordinary"
+ ],
+ "d158": "nagar-aveli-tarde",
+ "d159": [
+  "recibo de quitação",
+  "ordinary"
+ ],
+ "d160": [
+  "titulo-muito-antigo",
+  "tricky"
+ ],
+ "d161": "mumbai",
+ "d162": [
+  "arrendamento",
+  "ordinary"
+ ],
+ "d163": "gps",
+ "d164": [
+  "demarcação",
+  "ordinary"
+ ],
+ "d165": "casamento-antes-do-nascimento",
+ "d166": "facto-futuro-como-passado",
+ "d167": [
+  "arrendamento",
+  "ordinary"
+ ],
+ "d168": [
+  "titulo-muito-antigo",
+  "tricky"
+ ],
+ "d169": "casamento-antes-do-nascimento",
+ "d170": [
+  "procuração",
+  "ordinary"
+ ],
+ "d171": [
+  "venda",
+  "ordinary"
+ ],
+ "d172": [
+  "doação",
+  "ordinary"
+ ],
+ "d173": [
+  "nome-parece-lugar",
+  "tricky"
+ ],
+ "d174": [
+  "declaração",
+  "ordinary"
+ ],
+ "d175": [
+  "pessoa-muito-idosa",
+  "tricky"
+ ],
+ "d176": "facto-futuro-como-passado",
+ "d177": "dia-da-semana-errado",
+ "d178": "emirados-arabes",
+ "d179": "state-bank-of-india",
+ "d180": "pide",
+ "d181": "grafia-1990",
+ "d182": "maputo",
+ "d183": "india-britanica-tarde",
+ "d184": [
+  "permuta",
+  "ordinary"
+ ],
+ "d185": [
+  "arrendamento",
+  "ordinary"
+ ],
+ "d186": [
+  "moeda-antiga-citada",
+  "tricky"
+ ],
+ "d187": "ministerio-do-ultramar",
+ "d188": [
+  "doação",
+  "ordinary"
+ ],
+ "d189": "data-impossivel",
+ "d190": "ministerio-do-ultramar",
+ "d191": "escudo-da-india-cedo",
+ "d192": "registo-posterior",
+ "d193": "mumbai",
+ "d194": [
+  "promessa de venda",
+  "ordinary"
+ ],
+ "d195": "maputo",
+ "d196": [
+  "testamento",
+  "ordinary"
+ ],
+ "d197": "data-impossivel",
+ "d198": "territorio-da-uniao-cedo",
+ "d199": [
+  "termo-distante",
+  "tricky"
+ ],
+ "d200": "codigo-postal-indiano",
+ "d201": "euro",
+ "d202": "escudo-da-india-cedo",
+ "d203": "idade-contra-nascimento",
+ "d204": [
+  "dia-29-de-fevereiro",
+  "tricky"
+ ],
+ "d205": "aeroporto-de-dabolim-cedo",
+ "d206": [
+  "cessão de quinhão",
+  "ordinary"
+ ],
+ "d207": "facto-futuro-como-passado",
+ "d208": [
+  "recibo de quitação",
+  "ordinary"
+ ],
+ "d209": "ministerio-do-ultramar",
+ "d210": "gps",
+ "d211": "idade-contra-nascimento",
+ "d212": [
+  "partilha",
+  "ordinary"
+ ],
+ "d213": "paquistao",
+ "d214": [
+  "arrendamento",
+  "ordinary"
+ ],
+ "d215": "codigo-postal-indiano",
+ "d216": "idade-contra-nascimento",
+ "d217": "emirados-arabes",
+ "d218": "registo-posterior",
+ "d219": [
+  "nome-antigo-de-lugar",
+  "tricky"
+ ],
+ "d220": [
+  "doação",
+  "ordinary"
+ ],
+ "d221": [
+  "permuta",
+  "ordinary"
+ ],
+ "d222": [
+  "declaração",
+  "ordinary"
+ ],
+ "d223": [
+  "nome-antigo-de-lugar",
+  "tricky"
+ ],
+ "d224": "dia-da-semana-errado",
+ "d225": "india-britanica-tarde",
+ "d226": "propriedade-horizontal",
+ "d227": "casamento-antes-do-nascimento",
+ "d228": [
+  "permuta",
+  "ordinary"
+ ],
+ "d229": "autoridade-portuguesa-tarde",
+ "d230": "concordata-cedo",
+ "d231": "aadhaar",
+ "d232": [
+  "aforamento",
+  "ordinary"
+ ],
+ "d233": [
+  "nome-parece-lugar",
+  "tricky"
+ ],
+ "d234": [
+  "demarcação",
+  "ordinary"
+ ],
+ "d235": "grafia-1990",
+ "d236": [
+  "certidao-de-titulo-antigo",
+  "tricky"
+ ],
+ "d237": "sao-jose-vaz",
+ "d238": "concordata-cedo",
+ "d239": [
+  "testamento",
+  "ordinary"
+ ],
+ "d240": [
+  "titulo-muito-antigo",
+  "tricky"
+ ],
+ "d241": [
+  "moeda-antiga-citada",
+  "tricky"
+ ],
+ "d242": "propriedade-horizontal",
+ "d243": [
+  "doação",
+  "ordinary"
+ ],
+ "d244": "aadhaar",
+ "d245": [
+  "moeda-antiga-citada",
+  "tricky"
+ ],
+ "d246": [
+  "promessa de venda",
+  "ordinary"
+ ],
+ "d247": [
+  "titulo-muito-antigo",
+  "tricky"
+ ],
+ "d248": "annas-tarde",
+ "d249": "sao-jose-vaz",
+ "d250": [
+  "pessoa-muito-idosa",
+  "tricky"
+ ],
+ "d251": [
+  "testamento",
+  "ordinary"
+ ],
+ "d252": "aeroporto-de-dabolim-cedo",
+ "d253": "maputo",
+ "d254": [
+  "certidao-de-titulo-antigo",
+  "tricky"
+ ],
+ "d255": [
+  "venda",
+  "ordinary"
+ ],
+ "d256": "euro",
+ "d257": [
+  "declaração",
+  "ordinary"
+ ],
+ "d258": "grafia-1990",
+ "d259": "esferografica",
+ "d260": [
+  "servidão",
+  "ordinary"
+ ],
+ "d261": [
+  "recibo de quitação",
+  "ordinary"
+ ],
+ "d262": "nagar-aveli-tarde",
+ "d263": [
+  "venda",
+  "ordinary"
+ ],
+ "d264": [
+  "arrendamento",
+  "ordinary"
+ ],
+ "d265": [
+  "aforamento",
+  "ordinary"
+ ],
+ "d266": "grafia-1990",
+ "d267": "esferografica",
+ "d268": [
+  "hipoteca",
+  "ordinary"
+ ],
+ "d269": [
+  "testamento",
+  "ordinary"
+ ],
+ "d270": "paquistao",
+ "d271": [
+  "doação",
+  "ordinary"
+ ],
+ "d272": [
+  "aforamento",
+  "ordinary"
+ ],
+ "d273": [
+  "aforamento",
+  "ordinary"
+ ],
+ "d274": "mumbai",
+ "d275": [
+  "venda",
+  "ordinary"
+ ],
+ "d276": [
+  "demarcação",
+  "ordinary"
+ ],
+ "d277": "morto-que-intervem",
+ "d278": "state-bank-of-india",
+ "d279": [
+  "codigo-de-1867-tardio",
+  "tricky"
+ ],
+ "d280": [
+  "pessoa-muito-idosa",
+  "tricky"
+ ],
+ "d281": "emirados-arabes",
+ "d282": "dia-da-semana-errado",
+ "d283": "annas-tarde",
+ "d284": "autoridade-portuguesa-tarde",
+ "d285": [
+  "estado-da-india-antes-de-1950",
+  "tricky"
+ ],
+ "d286": [
+  "arrendamento",
+  "ordinary"
+ ],
+ "d287": [
+  "estado-da-india-antes-de-1950",
+  "tricky"
+ ],
+ "d288": "annas-tarde",
+ "d289": "emirados-arabes",
+ "d290": [
+  "hipoteca",
+  "ordinary"
+ ],
+ "d291": "escudo-da-india-cedo",
+ "d292": "estado-de-goa",
+ "d293": "aeroporto-de-dabolim-cedo",
+ "d294": [
+  "doação",
+  "ordinary"
+ ],
+ "d295": [
+  "venda",
+  "ordinary"
+ ],
+ "d296": [
+  "moeda-antiga-citada",
+  "tricky"
+ ],
+ "d297": [
+  "nome-parece-lugar",
+  "tricky"
+ ],
+ "d298": "annas-tarde",
+ "d299": [
+  "termo-distante",
+  "tricky"
+ ],
+ "d300": "territorio-da-uniao-cedo",
+ "d301": "propriedade-horizontal",
+ "d302": "gps",
+ "d303": "codigo-postal-indiano",
+ "d304": "india-britanica-tarde",
+ "d305": [
+  "novidade-ja-existente",
+  "tricky"
+ ],
+ "d306": "estado-de-goa",
+ "d307": [
+  "partilha",
+  "ordinary"
+ ],
+ "d308": [
+  "novidade-ja-existente",
+  "tricky"
+ ],
+ "d309": "paquistao",
+ "d310": "prazo-mal-contado",
+ "d311": "morto-que-intervem",
+ "d312": [
+  "procuração",
+  "ordinary"
+ ],
+ "d313": "concordata-cedo",
+ "d314": [
+  "partilha",
+  "ordinary"
+ ],
+ "d315": [
+  "recibo de quitação",
+  "ordinary"
+ ],
+ "d316": "territorio-da-uniao-cedo",
+ "d317": "sao-jose-vaz",
+ "d318": [
+  "titulo-muito-antigo",
+  "tricky"
+ ],
+ "d319": [
+  "doação",
+  "ordinary"
+ ],
+ "d320": [
+  "codigo-de-1867-tardio",
+  "tricky"
+ ]
+}

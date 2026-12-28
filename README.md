@@ -29,12 +29,14 @@ Lydia Menezes lives in Lisbon. Sunvista Realty LLP files a mutation on her plot 
 ## How it was tested
 
 - More than 160 automated tests cover the rules, the guided tour, the scan reader and the API. Every one must pass before a change goes live.
-- We ran Selo on 320 made-up deeds it had never seen, half of them with a planted error. An AI agent wrote them without seeing the rules.
+- We ran Selo on 320 made-up deeds it had never seen, half of them with a planted error. An AI agent wrote them without seeing the rules. This is the third such set, read once on 28 Dec 2026; each set is used for one test and then for repairs.
 
-| 320 unseen deeds | Forged ones flagged | Genuine ones held by mistake |
-|---|---|---|
-| As text | 100 of 160 | 0 of 160 |
-| As aged pictures | 56 of 160 | 0 of 160 |
+| 320 unseen deeds | Forged ones flagged | Same deeds, rules of 24 Dec | Genuine ones held by mistake |
+|---|---|---|---|
+| As text | 73 of 160 | 42 of 160 | 0 of 160 |
+| As aged pictures | 50 of 160 | 28 of 160 | 0 of 160 |
+
+Here a flag asks an officer to look; this run held no deed at all. Words alone miss most forgeries, so Selo also checks the book index, death records and page seals, which this test could not include.
 
 [docs/BENCHMARK.md](docs/BENCHMARK.md) has the method, the misses and the earlier, weaker results. No real deeds have been tested yet.
 
@@ -51,7 +53,7 @@ Vercel runs `npm run build`: every test must pass, then only the files listed in
 ## Prototype limits
 
 - Tree heads are signed with HMAC and a published test key. Production would use an Ed25519 key in a hardware module and independent witnesses.
-- Scan reading works on typed pages only. Handwriting is not supported, and there is no accuracy figure for real scans yet. As drawn, aged pictures of 320 unseen made-up deeds, Selo flagged 56 of 160 with an error (26 of 40 on clean pages) and held none of 160 genuine ones. On the same 320 deeds, text only, Selo flagged 100 of 160 with an error and held none of 160 genuine ones, but sent 13 genuine ones for a look and could not judge 99; see `docs/BENCHMARK.md`.
+- Scan reading works on typed pages only. Handwriting is not supported, and there is no accuracy figure for real scans yet. On the unseen set above, Selo sent 7 genuine deeds for a look from text and could not judge 27; from pictures it could not judge 69 of the genuine ones; see `docs/BENCHMARK.md`.
 - Alerts are drafted on screen and not sent.
 - Officer sign-in is simulated and holds are lost on reload.
 - A finding means "does not fit its date", not "forged". A careful forger can pass these checks.

@@ -231,7 +231,7 @@ test('dates, books, folios and offices are read in many wordings', () => {
 });
 
 test('a date with a missing or misread part is not guessed', () => {
-  for (const year of ['mil novecentos', 'mil novecentos e', 'mil novecentos e cinquenta e xinco', 'mil novecentos e sessanta']) {
+  for (const year of ['mil novecentos', 'mil novecentos e', 'mil novecentos e cinquenta e s###', 'mil novecentos e ###enta', 'mil novecentos e trinta P— AA']) {
     const p = page(OPEN.replace('mil novecentos e cinquenta e cinco', year) + PARTIES + REST);
     assert.ok(!p.date.sure, year);
   }
@@ -285,4 +285,86 @@ for (const [form, write] of Object.entries(FORMS)) test('period and date rules w
 test('a later note is left out and the officer is told', () => {
   const c = check(FORMS['a notary deed'](Y53, 'Averbamento: por escritura de 6 de Maio de 1971 o prédio foi vendido a Rama Naik, Survey No. 12/3, Panaji.'));
   assert.ok(c.skipped.some((s) => s.check === 'Later notes' && /1971-05-06/.test(s.why)));
+});
+
+test('newer things that a paper of 1953 cannot name', () => {
+  const list = {
+    'O outorgante trabalha nos Emirados Árabes Unidos.': 'the United Arab Emirates', 'O prédio fica no distrito do Sul de Goa.': 'the State of Goa',
+    'Situado no concelho de Dharbandora.': 'Dharbandora', 'Conforme decisão da bancada de Goa do High Court.': 'High Court bench', 'Segundo o Plano Regional de Goa.': 'Regional Plan',
+    'Está dentro da Coastal Regulation Zone.': 'Coastal Regulation', 'Nos termos do Código Civil de 1966.': '1966 Civil Code', 'Exibiu o seu cartão de eleitor.': 'voter card',
+    'Titular de um cartão OCI.': 'Overseas Citizenship', 'O preço foi pago em notas de quinhentas rupias do Reserve Bank.': '500-rupee', 'Confronta com a aerogare de Dabolim.': 'Dabolim airport',
+    'Confronta com a linha férrea do Konkan.': 'Konkan Railway', 'Confronta com a capela de São José Vaz.': 'Joseph Vaz', 'As coordenadas GPS constam da planta.': 'GPS', 'Residente em Bombaim, código postal 400 050.': 'PIN code'
+  };
+  for (const [x, want] of Object.entries(list)) {
+    const c = check(FORMS['a notary deed'](Y53, x));
+    assert.ok(c.findings.some((f) => (f.title + f.explanation).includes(want)), x + ' -> ' + c.findings.map((f) => f.title));
+  }
+  for (const x of ['Confronta com a capela de São José.', 'Pagou quinhentas rupias em notas do Banco Nacional Ultramarino.', 'Nos termos do Código Civil Português de 1867.', 'Confronta com o caminho de ferro de Mormugão.', 'Residente na costa do Concão.'])
+    assert.deepEqual(ids(check(FORMS['a notary deed'](Y53, x))).filter((i) => !/:low$/.test(i)), [], x);
+});
+
+test('a page whose day is unread is still checked against the years it can belong to', () => {
+  const say = (x, year) => FORMS['a notary deed']([0, year], x).replace('Aos doze dias', 'Aos dqze dias');
+  const late = check(say('O prédio confronta com a Universidade de Goa.', 'cinquenta'));
+  assert.equal(late.verdict, 'Review');
+  assert.match(late.findings[0].explanation, /exact date was not read clearly, but it is no later than 1950-12-31/);
+  assert.equal(check(say('Exibiu o seu bilhete de identidade.', 'cinquenta')).verdict, 'Unread', 'never called clean without its date');
+  assert.equal(check(say('O outorgante reside no Paquistão.', 'quarenta e ###')).verdict, 'Unread', 'right for some of the years is not a finding');
+});
+
+test('the day a notary wrote the deed wins over a death or marriage it mentions', () => {
+  const { dates, fields } = require('../read/extract.js');
+  const page = (t) => fields(t.split(/\s+/).map((w) => ({ text: w, confidence: 99, box: [0, 0, 1, 1] })));
+  // "diante" must not pass for a misread "vinte", and "mez" is the older spelling of "mês".
+  assert.equal(dates({ text: 'no dia primeiro do mez de Agosto de mil novecentos e trinta e dois, diante de mim' })[0].value, '1932-08-01');
+  const died = page('A folhas 81 do livro de notas n.º 283. No Cartório Notarial de Margão, no dia vinte e sete do mês de Agosto de mil novecentos e sessenta e nove, diante de mim, notário, compareceu Atmarama Borcar, e declarou: a) que em 29 de Abril de 1969 faleceu na sua casa Crisna Borcar, sem testamento.');
+  assert.equal(died.date.value, '1969-08-27');
+  const wed = page('No Cartório Notarial de Pondá, no dia dois do mês de Maio de mil novecentos e trinta e cinco, diante de mim, notário, compareceu Domingos Lourenço, casado em 7 de Janeiro de 1904 com Rosalina Vás.');
+  assert.equal(wed.date.value, '1935-05-02');
+});
+
+test('a smudge read as a lone euro sign is not a finding', () => {
+  const S = require('../engine.js'), { fields, vote } = require('../read/extract.js');
+  const see = (t) => { const f = fields(t.split(/\s+/).map((w) => ({ text: w, confidence: 99, box: [0, 0, 1, 1] }))); return S.checkScan({ ...vote([f, f]), others: [f.text] }, S.context(require('../data.js'))).findings.map((x) => x.id); };
+  const deed = (x) => 'Aos doze dias do mês de Maio de mil novecentos e cinquenta, em Margão, perante mim, notário, compareceram Roque Dias ' + x;
+  assert.ok(!see(deed('€ Ana Dias.')).includes('early-the-euro'));
+  assert.ok(see(deed('e pagou €500 no acto.')).includes('early-the-euro'));
+});
+
+test('a damaged date is put right only where one number or month is clearly nearest', () => {
+  const { dates } = require('../read/extract.js');
+  const read = (t) => (dates({ text: t })[0] || {}).value;
+  for (const [t, want] of [
+    ['a vinte À de Novembro de mil novecentos e quarenta e sete.', '1947-11-20'],
+    ['hoje, vinte e cifico de Novenbto de 1939, a pedido', '1939-11-25'],
+    ['Aos doze dias do mês de Dezembrofdo ano de mil novecentos e quarenta e sete, eu', '1947-12-12'],
+    ['a 3 de Maio de nil — nojecentos e % cinquenta e | dois, começa', '1952-05-03'],
+    ['Aos 3 de Maio de mil no ecentos e setenta, eu', '1970-05-03'],
+    ['dezassete de Novembro de 0947, começa', '1947-11-17'],
+    ['12 de Fevereiro def1942.', '1942-02-12'],
+    ['vinte e um de Julho de : 1965, nesta', '1965-07-21'],
+    ['ditou em 15-X-1936. Consta', '1936-10-15']
+  ]) assert.equal(read(t), want, t);
+  // Too damaged to say which: the year or the day stays open.
+  for (const t of ['a 3 de Maio de mil novecentos e ###enta e dois.', 'a 3 de Maio de mil novecentos e trinta e s##.', 'em sbis de Agosto de mil novecentos e trinta e um, eu']) assert.ok(!read(t), t);
+  // Every date still points at its own words on the page.
+  const t = 'Passada em Goa, a vinte À de Novembro de 1947. Fim', d = dates({ text: t })[0];
+  assert.match(t.slice(d.start, d.end), /vinte À de Novembro de 1947$/);
+});
+
+test('three readings that agree on the date outvote the one that lost it', () => {
+  const f = (t) => fields(asWords(t)), good = OPEN + PARTIES + REST;
+  const lost = good.replace('mil novecentos e cinquenta e cinco', '#### ####');
+  const p = vote([f(lost), f(good), f(good), f(good)]);
+  assert.deepEqual([p.date.value, p.date.sure], ['1955-06-21', true]);
+  const other = good.replace('cinquenta e cinco', 'cinquenta e dois');
+  assert.ok(!vote([f(good), f(good), f(other), f(other)]).date.sure, 'two against two needs a person');
+});
+
+test('other wordings of things a paper of 1938 cannot name', () => {
+  for (const [x, want] of [['Tirou uma cópia Xerox do título.', /Xerox/i], ['Requereu ao Ministério do Ultramar.', /Ultramar/], ['As coordenadas foram tiradas por posicionamento por satélite.', /GPS/]]) {
+    const c = check(FORMS['a notary deed']([1938, 'trinta e oito'], x));
+    assert.ok(c.findings.some((g) => want.test(g.title + g.explanation)), x + c.findings.map((g) => g.title));
+  }
+  for (const x of ['Requereu ao Ministério das Colónias.', 'Atravessa a ponte de barcas sobre o Mandovi.']) assert.deepEqual(check(FORMS['a notary deed']([1938, 'trinta e oito'], x)).findings.map((g) => g.id), [], x);
 });

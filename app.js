@@ -65,7 +65,8 @@
       ]),
       h('figcaption', null, [
         h('ol', { class: 'margin' }, spots.map(function (x) { return h('li', { text: HERO_NOTES[x.id] }); })),
-        h('a', { href: '#/verify', text: 'See all ' + r.findings.length + ' findings on this fictional deed' })
+        h('a', { href: '#/verify', text: 'See all ' + r.findings.length + ' findings on this fictional deed' }),
+        h('a', { href: '#/years', text: 'Change its year yourself' })
       ])
     ]);
   }
@@ -477,6 +478,111 @@
     ]);
   }
 
+  // ---------- Try a year ----------
+  // One deed, any year: the visitor turns the dial and the engine's dated rules answer.
+  function yearsView(params) {
+    var Y = window.SeloYears, sample = Y.sample(D.deeds['DEED-ILH-77-33']);
+    var asked = parseInt(params.y, 10), year = asked >= Y.FROM && asked <= Y.TO ? asked : 1960;
+    var on = {}, text = sample, own = false, cells, drawn = null, timer = null, typing = null;
+
+    var num = h('output', { class: 'yr-num', for: 'yr' });
+    var tally = h('p', { class: 'yr-tally' });
+    var said = h('p', { class: 'vh', role: 'status', 'aria-live': 'polite' });
+    var range = h('input', { type: 'range', id: 'yr', min: Y.FROM, max: Y.TO, step: 1, value: year, 'aria-describedby': 'yr-quiet',
+      oninput: function () { stop(); year = +range.value; show(); }, onchange: say });
+    var bars = h('div', { class: 'yr-bars', 'aria-hidden': 'true' });
+    var quiet = h('p', { class: 'yr-quiet', id: 'yr-quiet' });
+    var play = h('button', { type: 'button', class: 'btn ghost small', onclick: function () { if (timer) stop(); else start(); }, text: 'Play 1945 to 1975' });
+    var paper = h('p', { class: 'typed', lang: 'pt' });
+    var list = h('div', { class: 'yr-list' });
+    var chips = h('div', { class: 'chips', role: 'group', 'aria-label': 'Mend the words' }, Y.SWAPS.map(function (s) {
+      return h('button', { type: 'button', class: 'chip', 'aria-pressed': 'false', 'data-swap': s.id, onclick: function () {
+        stop(); on[s.id] = !on[s.id]; text = Y.swap(sample, on); box.value = text; fresh(); say();
+      }, text: s.label + ' → ' + s.to });
+    }));
+    var box = h('textarea', { id: 'yr-text', rows: 7, maxlength: Y.MAX, lang: 'pt', spellcheck: 'false', 'aria-describedby': 'yr-text-note', oninput: function () {
+      stop(); clearTimeout(typing);
+      typing = setTimeout(function () { text = box.value; own = true; on = {}; fresh(); say(); }, 200);
+    } });
+    box.value = text;
+    var back = h('button', { type: 'button', class: 'btn ghost small', onclick: function () { stop(); clearTimeout(typing); own = false; on = {}; text = sample; box.value = text; fresh(); say(); }, text: 'Put the sample back' });
+
+    function stop() { if (timer) { clearInterval(timer); timer = null; play.textContent = 'Play 1945 to 1975'; say(); } }
+    function start() {
+      year = 1945; show(); play.textContent = 'Stop';
+      timer = setInterval(function () {
+        if (!document.body.contains(range)) { clearInterval(timer); timer = null; return; }
+        if (year >= 1975) { stop(); return; }
+        year += 1; show();
+      }, 260);
+    }
+    function count(n) { return n === 0 ? 'nothing out of its time' : n === 1 ? '1 thing out of its time' : n + ' things out of their time'; }
+    function say() { if (!timer) said.textContent = year + ': ' + (text.trim() ? count(cells[year - Y.FROM].count) : 'no words to check') + '.'; }
+    function fresh() {
+      cells = Y.strip(text); drawn = null;
+      bars.replaceChildren.apply(bars, cells.map(function (c) { return h('i', { class: c.count ? 'n' + Math.min(c.count, 4) + ' w-' + c.worst : 'n0' }); }));
+      Array.prototype.forEach.call(chips.children, function (b) {
+        var is = !!on[b.getAttribute('data-swap')];
+        b.classList.toggle('on', is); b.setAttribute('aria-pressed', is ? 'true' : 'false'); b.disabled = own;
+      });
+      back.hidden = !own;
+      quiet.textContent = text.trim() ? Y.quietLine(cells) : 'Type some words from a deed, or put the sample back.';
+      show();
+    }
+    function show() {
+      var i = year - Y.FROM, c = cells[i], found = Y.at(text, year), key = found.map(function (f) { return f.id + f.title; }).join('|');
+      range.value = year; num.textContent = year;
+      range.setAttribute('aria-valuetext', year + ', ' + count(c.count));
+      tally.textContent = text.trim() ? count(c.count) : 'no words to check';
+      tally.className = 'yr-tally' + (c.count ? ' w-' + c.worst : '');
+      Array.prototype.forEach.call(bars.children, function (b, n) { b.classList.toggle('now', n === i); });
+      if (key !== drawn) {
+        paper.replaceChildren.apply(paper, text.trim() ? highlighted(text, 'original', found) : ['(empty)']);
+        drawn = key;
+      }
+      var open = Array.prototype.map.call(list.querySelectorAll('details[open]'), function (d) { return d.getAttribute('data-key'); });
+      list.replaceChildren(found.length ? h('ul', { class: 'findings' }, found.map(function (f) {
+        return h('li', { class: 'finding sev-' + f.severity }, [h('h3', { class: 'yr-t', text: f.title }), h('p', { class: 'fmeta', text: f.check + ' · ' + f.severity }), h('p', { text: f.explanation }), basis(f)]);
+      })) : calm());
+      list.querySelectorAll('details').forEach(function (d) { if (open.indexOf(d.getAttribute('data-key')) !== -1) d.open = true; });
+    }
+    function calm() {
+      if (!text.trim()) return h('div', { class: 'yr-calm' }, h('p', { text: 'There are no words to check yet.' }));
+      var mended = !own && Y.SWAPS.every(function (s) { return on[s.id]; });
+      return h('div', { class: 'yr-calm' }, [
+        h('p', null, h('strong', { text: mended ? 'The words now pass in ' + year + '. The forgery still does not.' : 'No dated rule objects in ' + year + '.' })),
+        h('p', { text: mended ? 'The book index lists another deed on this page, the page changed after its book was sealed, and the seller has a death on record in 1952. Words are one of Selo\'s checks, not the only one.'
+          : 'That does not make a deed genuine. Selo also checks the book index, the page seal and the death records.' }),
+        own ? null : h('p', null, h('a', { href: '#/verify', text: 'See every check on this deed' }))
+      ]);
+    }
+
+    fresh();
+    return [
+      section('Change the year and the same words turn suspicious', 'The deed below never changes. Move its year and Selo marks the words that do not belong to that time.', [
+        h('div', { class: 'yr-dial' }, [
+          h('div', { class: 'yr-head' }, [h('label', { for: 'yr', text: 'If this deed were dated' }), num, tally, play]),
+          h('div', { class: 'yr-strip' }, [bars, range]),
+          h('div', { class: 'yr-axis', 'aria-hidden': 'true' }, [1900, 1920, 1940, 1960, 1980, 2000].map(function (y) { return h('span', { class: 'y' + y, text: String(y) }); })),
+          quiet, said,
+          h('div', { class: 'yr-mend' }, [h('p', { class: 'fine', text: 'Now play the forger. Mend each word for 1960 and watch which years are left.' }), chips])
+        ])
+      ]),
+      h('div', { class: 'yr-work' }, [
+        h('section', { class: 'card', 'aria-label': 'The deed' }, [
+          h('div', { class: 'paper yr-paper' }, paper),
+          h('details', { class: 'basis' }, [
+            h('summary', { text: 'Type your own words' }),
+            h('label', { class: 'vh', for: 'yr-text', text: 'Deed text in Portuguese' }), box,
+            h('p', { class: 'fine', id: 'yr-text-note', text: 'Up to ' + Y.MAX + ' characters. The rules read Portuguese deeds. What you type stays in this browser.' }), back
+          ])
+        ]),
+        h('section', { class: 'card' }, [h('h2', { text: 'What Selo says' }), list])
+      ]),
+      h('p', { class: 'fine', text: 'Fictional deed. Each year is read as its 1 July. Only the dated word rules run on this page.' })
+    ];
+  }
+
   // ---------- Desk ----------
   function desk_() {
     var sel = h('select', { id: 'officer', 'data-key': 'officer', onchange: function (e) { actingOfficer = e.target.value; render(); } }, D.officers.map(function (o) {
@@ -579,7 +685,7 @@
 
   function notFound() { return [section('Page not found', null, [next('#/', 'Back to the start')])]; }
 
-  var routes = { '': home, 'watch': watch, 'verify': verify, 'scan': scanView, 'desk': desk_, 'ledger': ledgerView, 'objection': objection };
+  var routes = { '': home, 'watch': watch, 'verify': verify, 'years': yearsView, 'scan': scanView, 'desk': desk_, 'ledger': ledgerView, 'objection': objection };
 
   function parse() {
     var raw = location.hash.replace(/^#\/?/, '');
