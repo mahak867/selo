@@ -1,7 +1,7 @@
-// Scores the rules on the blind set, exact text only. Prints totals only. usage: node bench/blind/score.js [repo dir with other rules]
+// Scores the rules on the blind set, exact text only. Prints totals only. usage: [SET=blind2] node bench/blind/score.js [repo dir with other rules]
 const path=require('path');const R=path.resolve(process.argv[2]||path.join(__dirname,'../..'))+'/';const S=require(R+'engine.js'),ctx=S.context(require(R+'data.js'));const {fields,vote}=require(R+'read/extract.js');
 const {wilson}=require('../heldout/metrics.js');
-const set=JSON.parse(require('fs').readFileSync(path.join(__dirname,'set.json')));
+const set=JSON.parse(require('fs').readFileSync(path.join(__dirname,'..',process.env.SET||'blind','set.json')));
 const read=t=>{const f=fields(t.split(/\s+/).map(w=>({text:w,confidence:99,box:[0,0,1,1]})));return {...vote([f,f]),others:[f.text]}};
 const n=(a,b)=>{const w=wilson(a,b);return `${a}/${b} = ${(100*w.p).toFixed(1)}% (${(100*w.lo).toFixed(1)} to ${(100*w.hi).toFixed(1)})`};
 const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ');

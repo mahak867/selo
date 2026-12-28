@@ -1,6 +1,6 @@
 /*
- * Read a scanned page with Tesseract (Portuguese). Each page is read four times, cleaned lightly and
- * strongly at two sizes, and the readings vote on every field. The clearest reading is the one shown.
+ * Read a scanned page with Tesseract (Portuguese). Each page is read four times: once with a light clean-up and three
+ * times with its shadows and stains evened out. The readings vote on every field. The clearest reading is the one shown.
  */
 'use strict';
 const path = require('node:path');
@@ -14,9 +14,9 @@ const TALLEST = 2, WIDEST = 5; // legal paper is 1.65 times as tall as it is wid
 const SMALLEST = 200; // pixels on the shorter side
 const PASSES = [
   { name: 'light denoise', median: 3, scale: 1 },
-  { name: 'strong denoise', median: 5, scale: 1 },
-  { name: 'light denoise, larger', median: 3, scale: LARGER },
-  { name: 'strong denoise, larger', median: 5, scale: LARGER }
+  { name: 'even light', median: 3, scale: 1, even: 25 },
+  { name: 'even light, larger', median: 3, scale: LARGER, even: 32 },
+  { name: 'even light, strong denoise', median: 5, scale: 1, even: 25 }
 ];
 
 // A problem the sender can understand and fix. Anything else is reported without details.
@@ -50,15 +50,27 @@ async function prepare(bytes) {
   if (Math.min(w, h) < SMALLEST) throw new Refused(422, 'This picture is too small to read.');
   if (h > w * TALLEST || w > h * WIDEST) throw new Refused(422, 'This does not look like one upright page. Turn the picture so the writing reads across, and send one page at a time.');
   // Re-encode: this drops metadata and refuses anything that is not a real image.
-  return sharp(bytes, { limitInputPixels: MAX_PIXELS }).rotate().resize({ width: WIDTH, withoutEnlargement: true }).grayscale().png().toBuffer();
+  const at = (size) => sharp(bytes, { limitInputPixels: MAX_PIXELS }).rotate().resize({ width: size }).grayscale().png().toBuffer();
+  const size = Math.min(w, WIDTH);
+  return { width: size, height: Math.round(h * size / w), 1: await at(size), [LARGER]: await at(Math.round(size * LARGER)) };
 }
 
-async function read(base) {
-  const started = Date.now(), { width, height } = await sharp(base).metadata();
+// Divide the page by a blurred copy of itself. The paper comes out one even shade, so faded ink in a shadow or a stain
+// stands out as well as ink in good light.
+async function clean(image, { median, even }) {
+  if (!even) return sharp(await sharp(image).median(median).toBuffer()).normalise().png().toBuffer();
+  const raw = (x) => x.raw().toBuffer({ resolveWithObject: true });
+  const [{ data: ink, info }, { data: paper }] = await Promise.all([raw(sharp(image).median(median)), raw(sharp(image).median(5).blur(even))]);
+  const { width, height, channels } = info, out = Buffer.alloc(width * height);
+  for (let i = 0; i < out.length; i++) out[i] = Math.min(255, Math.round(ink[i * channels] / Math.max(1, paper[i * channels]) * 235));
+  return sharp(out, { raw: { width, height, channels: 1 } }).normalise().png().toBuffer();
+}
+
+async function read(page) {
+  const started = Date.now(), { width, height } = page;
   const w = await getWorker(), passes = [];
-  for (const { name, median, scale } of PASSES) {
-    const cleaned = await sharp(base).median(median).normalise().resize({ width: Math.round(width * scale) }).png().toBuffer();
-    const { data } = await w.recognize(cleaned, {}, { text: true, blocks: true });
+  for (const { name, scale, ...how } of PASSES) {
+    const { data } = await w.recognize(await clean(page[scale], how), {}, { text: true, blocks: true });
     const words = (data.blocks || []).flatMap((b) => b.paragraphs.flatMap((p) => p.lines.flatMap((l) => l.words)))
       .map((x) => ({ text: x.text, confidence: x.confidence, box: [x.bbox.x0, x.bbox.y0, x.bbox.x1, x.bbox.y1].map((n) => Math.round(n / scale)) }));
     passes.push({ name, confidence: data.confidence, fields: fields(words) });
@@ -70,12 +82,12 @@ async function read(base) {
 // Pages are read one at a time, in the order they came. `startBy` and `limit` keep one slow page from blocking the rest.
 let last = Promise.resolve();
 async function readScan(bytes, { startBy = Infinity, limit = 120000 } = {}) {
-  const base = await prepare(bytes);
+  const page = await prepare(bytes);
   const turn = last.then(async () => {
     if (Date.now() > startBy) throw new Refused(503, 'Selo is reading other scans. Please try again in a few seconds.');
     let timer;
     const late = new Promise((_, reject) => { timer = setTimeout(() => reject(new Refused(422, 'This page took too long to read. Try a clearer or smaller picture.')), limit); });
-    try { return await Promise.race([read(base), late]); }
+    try { return await Promise.race([read(page), late]); }
     catch (e) { await close(); throw e; } // a stopped or broken worker is never used again
     finally { clearTimeout(timer); }
   });
