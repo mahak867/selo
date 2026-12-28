@@ -14,6 +14,7 @@ const PUBLIC = [
   'favicon.svg',
   'data.js',
   'engine.js',
+  'years.js',
   'app.js',
   'tour.js',
   'check-log.html',

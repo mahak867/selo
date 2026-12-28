@@ -359,3 +359,50 @@ button.chip:disabled { opacity: .55; cursor: default; }
   .chips[aria-label="Choose a deed"] { display: grid; grid-template-columns: 1fr 1fr; }
   .chips[aria-label="Choose a deed"] .chip { border-radius: 14px; }
 }
+
+/* Try a year: the dial sits on a strip that shows how many rules object in each year */
+.yr-dial { display: grid; gap: 8px; }
+.yr-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+.yr-head label { color: var(--muted); }
+.yr-num { font: 700 56px/1 var(--serif); color: var(--ink); font-variant-numeric: tabular-nums; min-width: 2.3em; }
+.yr-tally { margin: 0; font-weight: 700; color: #22644A; }
+.yr-tally.w-medium, .yr-tally.w-low { color: #7A4F00; }
+.yr-tally.w-high { color: var(--laterite); }
+.yr-head .btn { margin-left: auto; min-height: 40px; }
+/* 111 years: each bar is centred under the thumb's position for that year (thumb 26px wide) */
+.yr-strip { position: relative; height: 96px; }
+.yr-bars { position: absolute; inset: 0 0 13px; display: grid; grid-template-columns: repeat(111, 1fr); align-items: end; padding: 0 calc(13px - (100% - 26px) / 220); border-bottom: 2px solid var(--line); }
+.yr-bars i { display: block; margin: 0 .5px; background: var(--amber); transform-origin: bottom; }
+.yr-bars .n0 { height: 3px; background: #9CC7B3; } .yr-bars .n1 { height: 26px; } .yr-bars .n2 { height: 48px; } .yr-bars .n3 { height: 66px; } .yr-bars .n4 { height: 80px; }
+.yr-bars .w-high { background: #C4705F; }
+.yr-bars .now { background: var(--ink); }
+.yr-strip input { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 100%; margin: 0; padding: 0; background: none; -webkit-appearance: none; appearance: none; cursor: grab; }
+.yr-strip input:active { cursor: grabbing; }
+.yr-strip input::-webkit-slider-runnable-track { height: 96px; background: none; }
+.yr-strip input::-moz-range-track { height: 96px; background: none; }
+.yr-strip input::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; margin-top: 70px; border: 3px solid #fff; border-radius: 50%; background: var(--ink); box-shadow: 0 1px 5px rgba(20, 33, 61, .45); }
+.yr-strip input::-moz-range-thumb { box-sizing: border-box; width: 26px; height: 26px; border: 3px solid #fff; border-radius: 50%; background: var(--ink); box-shadow: 0 1px 5px rgba(20, 33, 61, .45); transform: translateY(35px); }
+.yr-strip input:focus-visible { outline: 3px solid var(--amber); outline-offset: 4px; border-radius: 6px; }
+.yr-axis { position: relative; height: 18px; margin: 0 13px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.yr-axis span { position: absolute; transform: translateX(-50%); }
+.y1900 { left: 0; } .y1920 { left: 18.18%; } .y1940 { left: 36.36%; } .y1960 { left: 54.55%; } .y1980 { left: 72.73%; } .y2000 { left: 90.91%; }
+.yr-quiet { margin: 4px 0 0; }
+.yr-paper { padding-bottom: 22px; }
+.yr-paper mark { font-weight: 700; }
+.yr-mend { margin-top: 8px; padding-top: 14px; border-top: 1px solid var(--line); }
+.yr-mend .fine { margin: 0 0 10px; font-size: 14px; }
+.yr-mend .chips { margin: 0; }
+.yr-paper + .basis { margin-top: 14px; }
+.yr-t { margin: 0; font: 700 16px/1.4 var(--sans); }
+.finding.sev-high .yr-t { color: var(--laterite); }
+.yr-calm { border: 1px solid #BFDCCF; background: #F3FAF6; border-radius: 12px; padding: 14px 16px; }
+.yr-calm p { margin: 0 0 8px; } .yr-calm p:last-child { margin: 0; }
+#yr-text { display: block; width: 100%; padding: 10px 12px; border: 1.5px solid #9FB0CC; border-radius: 10px; font: 16px/1.6 var(--sans); color: var(--ink); resize: vertical; }
+#yr-text:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+.exhibit a + a { margin-left: 18px; }
+@media (min-width: 980px) {
+  .yr-work { display: grid; gap: 18px; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; margin: 18px 0; }
+  .yr-work > .card { margin: 0; }
+}
+@media (max-width: 640px) { .yr-num { font-size: 46px; } .yr-head label { width: 100%; } .yr-head .btn { min-height: 44px; margin-left: 0; } .exhibit a + a { display: block; margin: 8px 0 0; } }
+@media (prefers-reduced-motion: no-preference) { .yr-bars i { transition: height .2s ease-out; } .yr-paper mark { animation: ink .3s ease-out; } }
