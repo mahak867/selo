@@ -35,6 +35,8 @@ Opened on 23 Dec 2026. Every one only asks an officer to look. None can hold a d
 
 Added on 27 Dec 2026, each with its page opened that day (the link is beside each rule in `engine.js`): GPS 1973, United Arab Emirates 1971, Regional Plan for Goa 1986, 500-rupee Reserve Bank note 1987, Coastal Regulation Zone 1991, voter card 1993, Joseph Vaz's beatification 1995, Overseas Citizenship of India 2005, Real Estate (Regulation and Development) Act 2016, and the Civil Code approved in November 1966.
 
+Added on 28 Dec 2026 after the second unseen set, each with its page opened: the first xerographic copier 1949 (en.wikipedia.org/wiki/Xerox_914) and the Ministério das Colónias renamed Ministério do Ultramar in 1951 (pt.wikipedia.org/wiki/Ministério_do_Ultramar).
+
 Left out because no source could be opened: the dates Belagavi, Kochi and Thiruvananthapuram were renamed.
 
 ## Facts added to the Round 1 deck
