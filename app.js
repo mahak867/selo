@@ -80,7 +80,7 @@
     return [
       h('section', { class: 'hero', 'data-tour': 'hero' }, [h('div', { class: 'hero-words' }, [
         h('h1', null, ['A guard for Goa\'s ', h('span', { class: 'marker', text: 'land records' })]),
-        h('p', { class: 'lede', text: 'Goa\'s land-grab cases ran on forged Portuguese-era deeds, pages slipped into archive books and owners who lived abroad and never saw the notice. Selo watches for owners who can\'t, checks old deeds the way an expert would, and seals archive pages in a public log so a swapped page shows.' }),
+        h('p', { class: 'lede', text: 'Goa\'s land-grab cases ran on forged Portuguese-era deeds, swapped archive pages and owners abroad who never saw the notice. Selo watches for those owners, checks old deeds the way an expert would, and seals archive pages so a swap shows.' }),
         h('p', { class: 'principle', text: 'Selo flags, holds and explains. People decide title.' }),
         h('p', { class: 'hero-cta' }, [h('button', { type: 'button', class: 'btn big', 'data-tour-start': '', text: 'Start the guided demo' }), h('button', { type: 'button', class: 'btn big ghost', 'data-tour-start': 'auto', text: 'Play it for me' }), h('span', { class: 'sd', text: ' About two and a half minutes, fourteen steps.' })])
       ]), markedDeed()]),
@@ -106,7 +106,7 @@
     var lydia = alerts.filter(function (a) { return a.owner === 'Lydia Menezes'; })[0];
     return [
       section('Watch: notices nobody abroad would see', 'Selo reads the public mutation notices (Form XIII) posted for each taluka and checks every one against owners who asked to be watched. Goa\'s land records portal already offers alerts by survey number. It tells you a notice exists; Selo tells you why it is suspicious and what to file. This demo uses synthetic notices.', [
-        h('div', { class: 'scroll' }, h('table', null, [
+        h('div', { class: 'scroll' }, h('table', { class: 'notices' }, [
           h('thead', null, h('tr', null, ['Mutation', 'Village, taluka', 'Survey', 'Applicant', 'Hearing', 'Watched owner'].map(function (t) { return h('th', { scope: 'col', text: t }); }))),
           h('tbody', null, D.notices.map(function (n) {
             return h('tr', { class: matched[n.mutationNo] ? 'hit' : '', 'data-tour': matched[n.mutationNo] === 'Lydia Menezes' ? 'watch-row' : null }, [
