@@ -44,7 +44,7 @@ Opened on 24 Dec 2026. The Commission items are what a witness told the inquiry,
 | Pages "inserted" in an archive book, held to it "by means of a loose string" (Exhibit 36, witness 1, page 4, paragraph 8) | [Jadhav Commission of Inquiry report, laid in the Goa Assembly](https://static.goavidhansabha.gov.in/goalpub/docs/papers_laid/file_efae03b4-aa1e-462f-b13f-b69087ca399c.pdf) |
 | A deed dated 26 Nov 1951 for a man who died on 5 Apr 1951 (pages 9 and 10, paragraph 22b) | Same report |
 | Form X notices posted to unknown addresses, with no returned envelopes on file (pages 14 and 16 to 18) | Same report |
-| 787 complaints; 75 people arrested, six of them government officials | [Herald Goa, undated](https://www.heraldgoa.in/goa/goa/goa-land-grab-probe-exposes-deep-systemic-rot-as-victims-await-justice-and-land-reversion/425911) |
+| 787 complaints, 676 disposed of, 12 cases charge-sheeted; 75 people arrested, six of them government officials | [Herald Goa, undated](https://www.heraldgoa.in/goa/goa/goa-land-grab-probe-exposes-deep-systemic-rot-as-victims-await-justice-and-land-reversion/425911) |
 | Archive land records 10% digitised | [The Goan, 16 Jul 2025](https://www.thegoan.net/goa-news/govt-begins-digitising-land-records-to-curb-manipulation/133277.html) |
 | Team projects on slide 9 are live | Opened on 24 Dec 2026: [Guidewise](https://guidewise-kohl.vercel.app/), [HomeWard](https://homeward-itmp.onrender.com/), [ClaimBack](https://claimback-eight.vercel.app/), [Hotscan](https://www.hotscan.in/) |
 | Guidewise by Mahak and Roshini for CodeNova; HomeWard for Operation Ward Zero | The READMEs of those projects. HomeWard's README names only its team, so that credit is as stated by Mahak |

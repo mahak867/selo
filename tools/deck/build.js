@@ -127,7 +127,7 @@ function deed(s, x, y, w, o) {
 
 // 4 Working proof -----------------------------------------------------------------------------
 {
-  const s = content('Working prototype', 'It already marks what does not fit, and says why', 'Everything pictured is synthetic. Red can hold a file; amber asks for a look. Trial run on 24 Dec 2026; 9 genuine deeds were sent for a look from pictures.',
+  const s = content('Working prototype', 'It already marks what does not fit, and says why', 'Everything pictured is synthetic. Red can hold a file; amber asks for a look. Trial run on 24 Dec 2026; no genuine archive deed has been tested yet.',
     'Open https://selo-chi.vercel.app/?tour=1 for the guided demo. The pictured deed takes about 14 seconds and all seven fields are read. In the trial, every flag asked an officer to look and none held a deed by itself. The same 320 deeds were read twice: as typed text, and as pictures we drew and aged ourselves (clean, yellowed, worn and phone-style, 80 of each). On pictures Selo flagged 26 of 40 clean forged pages and 30 of the other 120. When a page is too faint it says it cannot judge, which it did for 96 forged and 128 genuine pictures. Reading worn pages better is the first job of the finale plan.');
   const pw = 4.95; deed(s, M, 1.74, pw);
   const x = 5.95, w = 13.333 - M - x;
@@ -137,8 +137,14 @@ function deed(s, x, y, w, o) {
   f.forEach(([k, c, h, t], i) => { const y = 2.24 + i * 0.6; chip(s, k, x, y + 0.06, 0.34, c, { fs: 13, h: 0.34 }); T(s, [{ text: h, options: { bold: true, fontSize: 15.5, breakLine: true } }, { text: t, options: { fontSize: 14 } }], { x: x + 0.5, y, w: w - 0.5, h: 0.55 }); });
   const y2 = 5.4, h2 = 1.36, lw = 7.75;
   box(s, M, y2, lw, h2, INK);
-  T(s, 'Trial on 320 made-up deeds the rules had never seen: 160 forged, 160 genuine', { x: M + 0.3, y: y2 + 0.09, w: lw - 0.6, h: 0.28, fontSize: 14, bold: true, color: LINE, valign: 'middle' });
-  [['100 of 160', 'forged flagged\nfrom typed text', 0, 2.2], ['56 of 160', 'forged flagged from pictures; 26 of 40 when clean', 2.45, 2.3], ['0 of 160', 'genuine held; 13 sent for a look from text', 5.0, 2.2]].forEach(([a, b, dx, bw]) => { const xx = M + 0.3 + dx; T(s, a, { x: xx, y: y2 + 0.37, w: bw, h: 0.46, fontSize: 28, bold: true, color: WHITE, valign: 'middle' }); T(s, b, { x: xx, y: y2 + 0.83, w: bw, h: 0.45, fontSize: 13, color: C.accent6 }); });
+  // [forged flagged, genuine sent for a look, genuine held], all out of 160, from docs/BENCHMARK.md
+  const TRIAL = { text: ['100', '13', '0'], picture: ['56', '9', '0'] };
+  const num = (v, c) => ({ text: [{ text: v, options: { bold: true, fontSize: 20, color: c || WHITE } }, { text: ' of 160', options: { fontSize: 13, color: C.accent6 } }], options: { align: 'left', valign: 'middle' } });
+  const hd = (t) => ({ text: t, options: { fontSize: 13, bold: true, color: LINE, valign: 'middle' } });
+  const rw = (t) => ({ text: t, options: { fontSize: 15, bold: true, color: WHITE, valign: 'middle' } });
+  s.addTable([[hd('Trial on 320 new made-up deeds'), hd('Forged, flagged'), hd('Genuine, sent for a look'), hd('Genuine, held')],
+    [rw('From typed text'), ...TRIAL.text.map((v) => num(v))], [rw('From pictures'), ...TRIAL.picture.map((v) => num(v))]],
+  { x: M + 0.2, y: y2 + 0.08, w: lw - 0.4, colW: [2.6, 1.4, 1.95, 1.4], rowH: [0.3, 0.42, 0.42], margin: [0, 0.08, 0, 0.08], objectName: 'Trial results' });
   const qx = M + lw + 0.3, qw = W - lw - 0.3;
   box(s, qx, y2, qw, h2, TINT);
   img(s, 'a_qr.png', qx + 0.12, y2 + 0.12, 1.12, 1.12, 'QR code to the guided demo');
