@@ -5,6 +5,7 @@ Opened on 22 Dec 2026 unless marked. "Not opened" must not be used in the deck.
 | Fact | Status | Source |
 |---|---|---|
 | Land Revenue Code: assent 31 Jul 1969, published 4 Sep 1969 (Series I No. 23), sections 4 to 198 in force 1 Mar 1971 | Opened | Official compilation, linked in `SOURCES.forms` |
+| Mutation steps: rule 10(1) Mamlatdar scrutinises the report within seven days and issues notice in Form X; rule 11 decides objections; rule 13 certifies the entry | Opened 28 Dec 2026 | [Goa, Daman and Diu Land Revenue (Record of Rights and Register of Cultivators) Rules, 1969](https://www.legitquest.com/act/goa-daman-and-diu-land-revenue-record-of-rights-and-register-of-cultivators-rules-1969/E467) |
 | Indian rupee legal tender in Goa from 29 Dec 1961; escudo withdrawn 15 May 1962 | Opened, medium (Wikipedia, citing an RBI bulletin we have not opened) | [Portuguese Indian escudo](https://en.wikipedia.org/wiki/Portuguese_Indian_escudo) |
 | Escudo as unit of account from 1 Jan 1959 | Opened, medium-high | Wikipedia, Portuguese Indian escudo; RBI confirms the year |
 | Nova Goa renamed May 1947 | Opened, medium; order not found; sources conflict | Goa Tourism PDF |
@@ -48,10 +49,12 @@ Opened on 24 Dec 2026. The Commission items are what a witness told the inquiry,
 | Pages "inserted" in an archive book, held to it "by means of a loose string" (Exhibit 36, witness 1, page 4, paragraph 8) | [Jadhav Commission of Inquiry report, laid in the Goa Assembly](https://static.goavidhansabha.gov.in/goalpub/docs/papers_laid/file_efae03b4-aa1e-462f-b13f-b69087ca399c.pdf) |
 | A deed dated 26 Nov 1951 for a man who died on 5 Apr 1951 (pages 9 and 10, paragraph 22b) | Same report |
 | Form X notices posted to unknown addresses, with no returned envelopes on file (pages 14 and 16 to 18) | Same report |
-| 787 complaints; 75 people arrested, six of them government officials | [Herald Goa, undated](https://www.heraldgoa.in/goa/goa/goa-land-grab-probe-exposes-deep-systemic-rot-as-victims-await-justice-and-land-reversion/425911) |
+| 787 complaints, 676 disposed of, 12 cases charge-sheeted; 75 people arrested, six of them government officials | [Herald Goa, undated](https://www.heraldgoa.in/goa/goa/goa-land-grab-probe-exposes-deep-systemic-rot-as-victims-await-justice-and-land-reversion/425911) |
 | Archive land records 10% digitised | [The Goan, 16 Jul 2025](https://www.thegoan.net/goa-news/govt-begins-digitising-land-records-to-curb-manipulation/133277.html) |
 | Team projects on slide 9 are live | Opened on 24 Dec 2026: [Guidewise](https://guidewise-kohl.vercel.app/), [HomeWard](https://homeward-itmp.onrender.com/), [ClaimBack](https://claimback-eight.vercel.app/), [Hotscan](https://www.hotscan.in/) |
 | Guidewise by Mahak and Roshini for CodeNova; HomeWard for Operation Ward Zero | The READMEs of those projects. HomeWard's README names only its team, so that credit is as stated by Mahak |
+| "I was shocked to note that my aunts died twice in 1973 and 1987." (slide 6) | Carmelina Da Cunha, quoted in [O Heraldo](https://www.heraldgoa.in/goa/seraulim-sisters-expose-fraudulent-transfer-of-ancestral-land/377759), opened on 27 Dec 2026. The family's allegation, not a finding. We have not spoken to them |
+| Projects of Annika, Kanish and Roshini on slide 9 | Stated in their own resumes, not checked elsewhere |
 | Hackathon places on slide 9 | Stated by Mahak, not checked elsewhere |
 | 30+ public repositories | GitHub's own search of mahak867's public repositories showed 34 on 27 Dec 2026 |
 | Trial figures on slide 4, as text and as pictures | `docs/BENCHMARK.md`. Made-up deeds and drawn pictures, not real scans |
