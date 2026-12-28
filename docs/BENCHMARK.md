@@ -8,7 +8,65 @@ Everything here is synthetic. The people, holdings, prices and book numbers are 
 offices are real places. No page is a copy of a real deed, and each picture says so in its file name and
 metadata.
 
-## Latest result: the blind set, 24 Dec 2026
+## Latest result: a third unseen set, 28 Dec 2026
+
+Each blind set is used once. After its run it is opened and used to repair the rules and the reader, so it stops being
+a fair test and a new set is written. This is the third.
+
+`bench/blind3/` was written by another AI agent that had not opened the rules, the reader or any other deed in this
+repository: 160 forged deeds (32 kinds of error, 5 each) and 160 genuine ones, of which 60 only look suspicious. The
+rules and the reader were committed first (`8298b45`). Then the set was read **once** as text and **once** as pictures.
+Its sha256 is `d796ccb5f78b83baf9df592a908116fc9c1395f11faceb04b6738431a685d9c3`.
+
+| 320 deeds | As text | As pictures | Clean scan | Aged | Worn | Phone |
+|---|---|---|---|---|---|---|
+| Forged, flagged | **73 of 160**, 45.6% (38.1 to 53.4) | **50 of 160**, 31.3% (24.6 to 38.8) | 16 of 40 | 14 of 40 | 8 of 40 | 12 of 40 |
+| Flagged on the planted words themselves | 71 of 160 | 49 of 160 | 16 of 40 | 14 of 40 | 8 of 40 | 11 of 40 |
+| Genuine, held by mistake | **0 of 160** (0 to 2.3) | **0 of 160** (0 to 2.3) | 0 of 40 | 0 of 40 | 0 of 40 | 0 of 40 |
+| Genuine, sent for a look for nothing | 7 of 160 | 7 of 160 | 2 of 40 | 2 of 40 | 1 of 40 | 2 of 40 |
+| Could not judge, forged | 24 of 160 | 64 of 160 | 10 of 40 | 15 of 40 | 26 of 40 | 13 of 40 |
+| Could not judge, genuine | 27 of 160 | 69 of 160 | 8 of 40 | 13 of 40 | 29 of 40 | 19 of 40 |
+| Date of the deed wrong, though Selo was sure | 4 of 320 | 17 of 320 | 3 of 80 | 5 of 80 | 7 of 80 | 2 of 80 |
+
+The rules and reader of 24 Dec were run on the same 320 deeds. They flagged 42 of 160 as
+text and 28 of 160 as pictures, and held none of the genuine ones. They could not judge 102 forged and 104 genuine pictures,
+against 64 and 69 now, but were sure of a wrong date on 10 pages, against 17 now. So the repairs help on deeds that were not used
+to make them.
+
+What Selo missed most as text: the PIDE and the 1955 law on flats named too early, a ball-point pen, an anna after 1957,
+a wrong weekday, British India after 1947 and Nagar-Aveli under Portugal after 1954. Only the
+weekday has a rule, and it misses most wordings.
+On pictures there is one more weakness: when the deed's own date is too worn to read, Selo can take another date on the
+page, such as a birth, for it. That happened on most of the 17 pages in the last row, and a Roman II read as 11
+explains some of the others. These gaps are left as they are here, because rules added now could not be tested on this set.
+
+Read it with these limits:
+
+- **Made-up deeds on drawn pages, in one typeface.** No real scan and no genuine archive deed has been tested yet.
+- Planted errors mostly sit in a sentence of their own, which is easier to spot than a clever forgery.
+- "Flagged" is Hold or Review. In this run every flag was a Review, which asks an officer to look. Only a few dated rules, such as Forms I and XIV before 1969, can hold a deed.
+- The set has now been seen. Rules changed after `8298b45` need another new set.
+
+`SET=blind3 node bench/blind/score.js` prints the text numbers again. Sources are in `bench/blind3/README.md`.
+
+## The second unseen set, 27 Dec 2026
+
+`bench/blind2/` was made the same way, after the first set had been used for repairs. The rules and the reader were
+committed first (`450de34`), then each deed was read once.
+
+| 320 deeds | As text | As pictures | Clean scan | Aged | Worn | Phone |
+|---|---|---|---|---|---|---|
+| Forged, flagged | 87 of 160 | 51 of 160 | 13 of 40 | 20 of 40 | 6 of 40 | 12 of 40 |
+| Genuine, held by mistake | 0 of 160 | 0 of 160 | 0 of 40 | 0 of 40 | 0 of 40 | 0 of 40 |
+| Genuine, sent for a look | 2 of 160 | 2 of 160 | 0 of 40 | 1 of 40 | 0 of 40 | 1 of 40 |
+| Could not judge, forged | 43 of 160 | 92 of 160 | 17 of 40 | 17 of 40 | 33 of 40 | 25 of 40 |
+| Could not judge, genuine | 59 of 160 | 97 of 160 | 14 of 40 | 20 of 40 | 38 of 40 | 25 of 40 |
+
+The rules and reader of 24 Dec flag 83 of these 160 as text and 40 as pictures, and hold none. The losses showed what
+to repair before the third set: dates broken by a fold or a smudge, one bad reading outvoting three good ones, and
+words with no rule, such as photocopies or the Ministério do Ultramar before 1951.
+
+## The first blind set, 24 Dec 2026
 
 The 720 deeds below were scored as text on 23 Dec and showed the field reader missing most errors (38 of 270). The
 reader and rules were then widened with those deeds open, so they count as development deeds from that day on.
@@ -29,7 +87,7 @@ which 60 only look suspicious. The rules were committed first (`39eff0e`) and th
 Read it with these limits:
 
 - **Made-up deeds, exact text.** No scan noise, no stamps, no handwriting. A real scan will do worse.
-- "Flagged" is Hold or Review. All 100 were Review: a period error alone asks an officer to look, it never holds.
+- "Flagged" is Hold or Review. All 100 were Review, which asks an officer to look. Only a few dated rules, such as Forms I and XIV before 1969, can hold a deed.
 - Selo still could not judge 99 of the 160 genuine deeds, mostly because the office, book
   or folio was not clear enough to look up. It says so instead of calling the deed clean.
 - The kinds of error are ones a careful reader could date. A forger who avoids them all is not caught by these rules.

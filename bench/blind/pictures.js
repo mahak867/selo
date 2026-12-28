@@ -1,14 +1,14 @@
 /*
  * The blind set again, this time as pictures: each deed is typed on a sheet, aged and read by the real OCR.
  * The level of wear is dealt evenly within the forged and within the genuine deeds: clean, aged, worn, phone.
- * usage: node bench/blind/pictures.js part <i> <n>|score
+ * usage: [SET=blind2] node bench/blind/pictures.js part <i> <n>|score
  */
 'use strict';
 const fs = require('node:fs'), path = require('node:path'), sharp = require('sharp');
 sharp.concurrency(1);
 const { wearPage } = require('../heldout/wear.js'), { wilson } = require('../heldout/metrics.js');
-const SEED = 24122026, LEVELS = ['clean', 'aged', 'worn', 'phone'], WORK = path.join(__dirname, '.work');
-const set = JSON.parse(fs.readFileSync(path.join(__dirname, 'set.json')));
+const SEED = 24122026, LEVELS = ['clean', 'aged', 'worn', 'phone'], DIR = path.join(__dirname, '..', process.env.SET || 'blind'), WORK = path.join(DIR, '.work');
+const set = JSON.parse(fs.readFileSync(path.join(DIR, 'set.json')));
 const seen = {}, deal = set.map((d) => { const i = seen[d.label] = (seen[d.label] ?? -1) + 1; return LEVELS[(i + (i >> 2)) % 4]; });
 
 const COLS = 72, SIZE = 27, LEAD = 46, LEFT = 165, TOP = 150, STRENGTH = { clean: 0.95, aged: 0.82, worn: 0.6, phone: 0.85 };

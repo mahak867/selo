@@ -472,6 +472,7 @@
     { id: 'pin', check: 'postal codes', severity: 'high', before: RULES.pinCode, re: /\bpin\b(?: code)?(?: ?n\.? ?o?\.?)?[ ,.:-]{0,3}[1-9]\d{2} ?\d{3}\b/, title: 'Uses a PIN code before PIN codes existed', why: 'PIN codes began on 15 August 1972.' },
     // Without the word PIN a six-digit number could be a measure or a register number, so this only asks for a look.
     { id: 'pin', basis: 'pinLike', check: 'postal codes', severity: 'medium', before: RULES.pinCode, re: new RegExp('\\b(?:' + PLACE + ')[ ,.:()-]{1,4}403 ?\\d{3}(?= ?(?:[.,;)](?!\\d)|$))'), title: 'Has what looks like a PIN code', why: 'PIN codes began on 15 August 1972, and Goa\'s start with 403.' },
+    { id: 'pin', basis: 'pinLike', check: 'postal codes', severity: 'medium', before: RULES.pinCode, re: /\b(?:codigo|indice|numero de codigo) postal\b[^.;\d]{0,40}[1-9]\d{2} ?\d{3}\b|\b(?:bombaim|bombay)[ ,.:()-]{1,4}400 ?0\d{2}(?= ?(?:[.,;)](?!\d)|$))/, title: 'Has what looks like a PIN code', why: 'PIN codes began on 15 August 1972, and Bombay\'s start with 400.' },
     { id: 'ulpin', check: 'parcel numbers', severity: 'high', before: RULES.ulpin, re: /\bulpin\b/, title: 'Cites a ULPIN before ULPINs existed', why: 'The Unique Land Parcel Identification Number was announced in October 2020.' },
     { id: 'registration', check: 'laws and offices', severity: 'medium', before: RULES.registrationAct, re: /\bsub[ -]?registrar\b|\bsub[ -]?registador\b|\bindian registration act\b/, title: 'Names Indian registration before it applied in Goa', why: 'The Registration Act came into force in Goa on 1 November 1965, although it already applied in Bombay and the rest of India.' },
     { id: 'decree', check: 'laws and offices', severity: 'high', before: RULES.decree42565, re: /\bdecreto(?:[ -]lei)? (?:n[.o ]{0,3} ?)?42[. ]?565\b/, title: 'Cites Decree 42565 before it was issued', why: 'The land registration decree is dated 8 October 1959.' },
@@ -512,21 +513,28 @@
     ['2001-01-01', 'place names', 'Kolkata', /\bkolkata\b/, W + 'List_of_renamed_places_in_India'],
     ['2014-11-01', 'place names', 'Bengaluru', /\bbengaluru\b/, W + 'List_of_renamed_places_in_India'],
     ['1974-01-01', 'place names', 'Vadodara', /\bvadodara\b/, W + 'List_of_renamed_places_in_India'],
+    ['1971-12-02', 'place names', 'the United Arab Emirates', /\bemir\w+ arabes unidos\b|\bunited arab emirates\b/, W + '1971_in_the_United_Arab_Emirates'],
     // Goa's own offices and districts
-    ['1961-12-19', 'laws and offices', 'a union territory', /\bterritorio da uniao\b(?! indiana)|\bunion territory\b/, W + 'Goa,_Daman_and_Diu'],
-    ['1987-05-30', 'laws and offices', 'the State of Goa or its two districts', /\bestado de goa\b|\bstate of goa\b|\bgoa (?:norte|sul)\b|\b(?:north|south) goa\b/, W + 'North_Goa_district'],
-    ['2011-04-04', 'laws and offices', 'Dharbandora taluka', /\b(?:taluka|concelho) de dharbandor/, W + 'Dharbandora_taluka'],
+    ['1961-12-19', 'laws and offices', 'a union territory', /\bterritorio da uniao\b(?! indiana)|\bunion territory\b|\bterritorio d[aeo] uniao indiana de goa\b|\buniao territorial\b|\bterritorio (?:de|da) goa,? damao e diu\b|\bgoa,? damao e diu,? (?:administrad[oa] pel[ao]|territorio d[ae]) uniao\b/, W + 'Goa,_Daman_and_Diu'],
+    ['1987-05-30', 'laws and offices', 'the State of Goa or its two districts', /\bestado de goa\b|\bstate of goa\b|\bgoa[ -](?:norte|sul)\b|\b(?:north|south) goa\b|\bdistrito do (?:norte|sul) de goa\b|\bgoa\b[^.;]{0,30}\b(?:elevad[oa]|elevacao|passou|passar) a (?:categoria de )?estado\b|\bgoa (?:ser|foi|fora|sendo) (?:elevad[oa] a|feit[oa]) (?:categoria de )?estado\b/, W + 'North_Goa_district'],
+    ['2011-04-04', 'laws and offices', 'Dharbandora taluka', /\b(?:taluka|concelho|julgado) (?:de|of) dh?arbandor/, W + 'Dharbandora_taluka'],
     ['1961-12-19', 'laws and offices', 'a village panchayat', /\bpanchayats?\b|\bpanchaiat\b/, W + 'Comunidades_of_Goa'],
     ['1961-12-19', 'laws and offices', 'an Indian office for Goa', /\b(?:lieutenant|lt\.?|tenente)[ -]governador? (?:de|of) goa\b|\b(?:lieutenant|lt\.?) governor of goa\b|\bchief minister of goa\b|\bministro[ -]chefe de goa\b|\b(?:deputy )?collector of goa\b|\b(?:goa legislative assembly|assembleia legislativa de goa)\b|\badministra(?:tion|cao) (?:of|de) goa, dama[no] (?:and|e) diu\b/, W + 'Goa,_Daman_and_Diu'],
     ['1950-01-26', 'laws and offices', 'the Supreme Court of India', /\bsupreme court of india\b|\bsupremo tribunal (?:da|de) india\b/, W + 'Supreme_Court_of_India'],
     ['1982-10-30', 'laws and offices', 'a Bombay High Court bench in Goa', new RegExp('\\b(?:high court of bombay|bombay high court|high court (?:de|em) bombaim|(?:tribunal superior|supremo tribunal|alto tribunal) de bombaim)' + IN_GOA), W + 'Bombay_High_Court'],
+    ['1982-10-30', 'laws and offices', 'a Bombay High Court bench in Goa', /\b(?:bancada|seccao|banco) (?:de|em) (?:goa|pangim|panaji) d[aeo] (?:high court|tribunal superior|alto tribunal)\b|\bhigh court,? (?:goa bench|bancada de (?:goa|pangim|panaji))\b|\b(?:goa|panaji|pangim|panjim) bench\b|\bbench (?:de|em|at|of) (?:goa|panaji|pangim|panjim)\b/, W + 'Bombay_High_Court'],
     ['1963-12-01', 'laws and offices', 'the Judicial Commissioner', /\bcomissario judicial\b|\bjudicial commissioner\b/, 'https://www.latestlaws.com/mobile/app/bare-acts/51283'],
+    // The office was the Ministério das Colónias until 1951, and the Ministério da Marinha e Ultramar before 1911.
+    ['1951-01-01', 'laws and offices', 'the Ministry for Overseas (Ultramar)', /\bminist(?:erio|ro) d[eo] ultramar\b/, 'https://pt.wikipedia.org/wiki/Ministério_do_Ultramar'],
     // Laws
     ['1963-01-26', 'laws and offices', 'the Transfer of Property Act', /\btransfer of property act\b|\blei d[ae] transferencia d[ae] propriedades?\b/, 'https://www.latestlaws.com/mobile/app/bare-acts/102986'],
     ['1969-09-04', 'laws and offices', 'the Land Revenue Code', /\bland revenue code\b|\bcodigo d[aeo]s? (?:receitas? prediai?s?|receitas? d[aeo]s? terras?|rendas? d[aeo]s? terras?|contribuicao predial de goa)\b/, LRC],
     ['1964-01-01', 'laws and offices', 'the Agricultural Tenancy Act', /\bagricultural tenancy\b|\btenancy act\b/, W + 'Comunidades_of_Goa'],
     ['1976-01-01', 'laws and offices', 'the Mundkars Act', /\bmundkars? (?:\(protection|protection|act)\b|\blei d[eo]s? mund[ck]ar(?:es|s)?\b/, 'https://www.casemine.com/act/in/5a9ccc5b4a9326534781217b'],
     ['1975-11-04', 'laws and offices', 'the Town and Country Planning Act', /\btown and country planning\b/, 'https://prsindia.org/files/bills_acts/acts_states/goa/1975/1975GOA21.pdf'],
+    ['1986-12-01', 'laws and offices', 'the Regional Plan for Goa', /\bregional plan (?:for|of|de|para) goa\b|\bplano regional (?:de|para) goa\b/, 'https://www.rgplan.com/articles/Regional%20Plan%20of%20GOA%202001%20A.D..pdf'],
+    ['1991-02-01', 'laws and offices', 'the Coastal Regulation Zone', /\bcoastal (?:regulation )?zone\b|\bzona (?:de )?regula\w+ costeir\w+\b|\bcrz\b/, W + 'Coastal_Regulation_Zone'],
+    ['1966-11-26', 'laws and offices', 'the 1966 Civil Code', /\bdecreto[ -]lei (?:n\.? ?o?\.? ?)?47[. ]?344\b|\b(?:novo codigo civil|codigo civil de 1966)\b/, W + 'Portuguese_Civil_Code'],
     ['1940-05-07', 'laws and offices', 'marriage under the 1940 Concordat', /\b(?:casad|casament|canonic|matrimoni)[^.;]{0,120}\bconcordata\b(?! de 18)/, W + 'Concordat_of_1940'],
     ['1961-04-15', 'laws and offices', 'the 1961 Code of Comunidades', /\bdiploma legislativo (?:n\.? ?o?\.? ?)?2\.?070\b/, W + 'Comunidades_of_Goa'],
     // Land records
@@ -536,33 +544,41 @@
     ['2009-01-01', 'identity papers', 'Aadhaar', /\baadh?aa?r\b|\badhar card\b|\buidai\b/, W + 'Aadhaar'],
     ['1972-01-01', 'identity papers', 'a PAN', /\bpan (?:card|n[.o]|no|numero|number)|\b(?:cartao|numero|n\.? ?o?) (?:de |do )?pan\b|\bpermanent account number\b|\b[a-z]{5}\d{4}[a-z]\b/, W + 'Permanent_account_number'],
     ['2006-06-01', 'identity papers', 'the citizen card', /\bcartao d[eo] cidadao\b/, W + 'Citizen_Card_(Portugal)'],
+    ['1993-01-01', 'identity papers', 'a voter card', /\b(?:voter|elector)s?'?s?(?: photo)? (?:id|identity|card)\b|\b(?:cart(?:ao|oes)|bilhetes?)(?: [a-z]+){0,2} d[eo]s? eleitor(?:es)?\b|\belection commission\b|\bcomissao eleitoral d[ae] india\b|\bcart(?:ao|oes) epic\b|\bepic (?:n\.? ?o?\.? ?)?[a-z]{3}\d{7}\b/, 'https://theprint.in/india/thought-not-practicable-when-mooted-it-took-three-decades-for-voter-id-cards-to-become-reality/1997578/'],
+    ['2005-08-01', 'identity papers', 'Overseas Citizenship of India', /\boverseas citizen(?:ship)?\b|\boci card\b|\bcartao oci\b/, 'https://mea.gov.in/overseas-citizenship-of-india-scheme.htm'],
+    ['2016-03-25', 'laws and offices', 'the Real Estate Regulation Act', /\brera\b(?= (?:goa|registration|registo|n))|\breal estate \(?regulation\b/, W + 'Real_Estate_(Regulation_and_Development)_Act,_2016'],
     ['2017-07-01', 'identity papers', 'GST', /\bgst(?:in)?\b/, W + 'Goods_and_Services_Tax_(India)'],
     // Money and banks
     ['2010-07-15', 'currency', 'the rupee sign', /₹/, W + 'Indian_rupee_sign'],
+    ['1987-01-01', 'currency', 'a 500-rupee note of the Reserve Bank', /\bnotas? de (?:rs\.? ?500|500 rupias|quinhentas rupias) (?:d[aeo]|emitidas? pel[ao]) (?:reserve bank|banco d[ea] reserva)\b|\bde quinhentas rupias do reserve bank\b/, W + 'Indian_500-rupee_note'],
     ['1957-04-01', 'currency', 'paise', /\bpaise\b|\bpaisas?\b/, W + 'History_of_the_rupee'],
-    ['1999-01-01', 'currency', 'the euro', /\beuros?\b|€/, W + 'Euro'],
+    ['1999-01-01', 'currency', 'the euro', /\beuros?\b|€ ?[1-9]\d[\d.,]*(?!\S)|\d,\d\d ?€|\d{3} ?€/, W + 'Euro'],
     ['1935-04-01', 'currency', 'the Reserve Bank of India', /\breserve bank of india\b|\bbanco d[ea] reserva da india\b/, W + 'Reserve_Bank_of_India'],
     ['1955-07-01', 'institutions', 'the State Bank of India', /\bstate bank\b|\bbanco d[eo] estado da india\b/, W + 'State_Bank_of_India'],
     ['1956-09-01', 'institutions', 'the Life Insurance Corporation', /\blife insurance corporation\b/, W + 'Life_Insurance_Corporation'],
     ['1993-01-01', 'institutions', 'a bank founded in the 1990s', /\b(?:hdfc|icici|axis|indusind)(?: bank)?\b|\bbanco (?:hdfc|icici|axis)\b/, W + 'List_of_banks_in_India'],
     // Buildings and services in Goa
-    ['1955-01-01', 'institutions', 'Dabolim airport', /\baeroporto d[eo] (?:dabolim|goa|mormugao)\b|\b(?:estrada|caminho|terrenos?|vedacao|pista|muro|limite) (?:d[aeo]s? |para o )(?:novo )?aeroporto\b|\bdabolim airport\b|\btransportes aereos da india portuguesa\b/, W + 'Dabolim_Airport'],
-    ['1970-01-01', 'institutions', 'the Mandovi bridge', /\bponte (?:nova )?(?:sobre|do|no) (?:o )?(?:rio )?mandovi\b|\bmandovi bridge\b/, W + 'Mandovi_Bridge'],
+    ['1955-01-01', 'institutions', 'Dabolim airport', /\baeroporto d[eo] (?:dabolim|goa|mormugao)\b|\b(?:estrada|caminho|terrenos?|vedacao|pista|muro|limite) (?:d[aeo]s? |para o )(?:novo )?aeroporto\b|\bdabolim airport\b|\b(?:aerogare|aerodromo|pista de aterr\w+|campo de aviacao) d[eo] dabolim\b|\btransportes aereos da india portuguesa\b/, W + 'Dabolim_Airport'],
+    ['1970-01-01', 'institutions', 'the Mandovi bridge', /\bponte\b(?! de (?:barcas|madeira|embarque))[^.;]{0,30}\b(?:sobre|do|no) (?:o )?(?:rio )?mandovi\b|\bmandovi bridge\b|\bponte nehru\b/, W + 'Mandovi_Bridge'],
     ['1983-01-01', 'institutions', 'the Zuari bridge', /\bponte (?:nova )?(?:sobre|do|no) (?:o )?(?:rio )?zuarim?\b|\bzuari bridge\b/, W + 'Timeline_of_Goan_history'],
     ['1984-12-01', 'institutions', 'Goa University', /\buniversidade de goa\b|\bgoa university\b/, W + 'Goa_University'],
     ['1980-01-01', 'institutions', 'Kadamba Transport', /\bkadamba transport\b/, W + 'Kadamba_Transport_Corporation'],
-    ['1990-07-19', 'institutions', 'the Konkan Railway', /\bkonkan railway\b|\bcaminho de ferro (?:do|de) (?:konkan|concao)\b/, W + 'Konkan_Railway_Corporation'],
+    ['1990-07-19', 'institutions', 'the Konkan Railway', /\bkonkan railway\b|\b(?:caminho de ferro|linha ferrea|ferrovia) d[eo] (?:konkan|concao|concan)\b/, W + 'Konkan_Railway_Corporation'],
+    ['1995-01-21', 'institutions', 'Saint Joseph Vaz, who was beatified in 1995', /\b(?:sao|santo|s\.|beato|saint|st\.?|blessed) (?:jose|joseph) vaz\b/, W + 'Joseph_Vaz'],
     ['1970-02-01', 'institutions', 'Kala Academy', /\bkala academy\b|\bacademia kala\b/, W + 'Timeline_of_Goan_history'],
     ['1966-01-01', 'institutions', 'the National Institute of Oceanography', /\binstitut[eo] (?:of|nacional de) ocean/, W + 'Timeline_of_Goan_history'],
     // Technology
     ['1971-01-01', 'technology', 'an e-mail address', /\be-?mails?\b|\bcorreio eletronico\b|\bcorreio electronico\b|\b[\w.]+@[\w-]+\.[a-z]{2,}\b/, W + 'History_of_email'],
     ['1989-01-01', 'technology', 'the web', /\bwww\.|\bhttps?:|\bwebsite\b|\binternet\b/, W + 'History_of_the_World_Wide_Web'],
     ['1973-04-03', 'technology', 'a mobile phone', /\btelemovel\b|\btelefone movel\b|\btelefone celular\b|\bmobile (?:no|number|phone)\b/, W + 'Mobile_phone'],
+    ['1973-01-01', 'technology', 'GPS', /\bg\.?p\.?s\b|\bwgs[ -]?84\b|\bglobal positioning\b|\bposicionamento (?:global|por satelites?)\b|\bsinais de satelites?\b|\b(?:coordenadas|medid[oa]s?|levantad[oa]s?|medicao|levantamento)[^.;]{0,40}\bsatelites?\b/, W + 'Global_Positioning_System'],
+    ['1949-01-01', 'technology', 'a Xerox copy', /\bxerox\b|\bxero(?:copia|grafi)\w*/, W + 'Xerox_914'],
     ['1994-01-01', 'technology', 'a QR code', /\bqr\b|\bcodigo qr\b/, W + 'QR_code']
   ];
 
   // ---------- Dates that cannot be ----------
   var MONTHS = ['janeiro', 'fevereiro', 'marco', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+  var ROMAN = ['i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii', 'ix', 'x', 'xi', 'xii'];
   var UNITS = { um: 1, primeiro: 1, dois: 2, tres: 3, quatro: 4, cinco: 5, seis: 6, sete: 7, oito: 8, nove: 9, dez: 10, onze: 11, doze: 12, treze: 13, catorze: 14, quatorze: 14, quinze: 15, dezasseis: 16, dezesseis: 16, dezassete: 17, dezessete: 17, dezoito: 18, dezanove: 19, dezenove: 19, vinte: 20, trinta: 30, quarenta: 40, cinquenta: 50, cincoenta: 50, sessenta: 60, setenta: 70, oitenta: 80, noventa: 90, cem: 100, cento: 100, duzentos: 200, trezentos: 300, quatrocentos: 400, quinhentos: 500, seiscentos: 600, setecentos: 700, oitocentos: 800, novecentos: 900, mil: 1000 };
   var NUM = '(?:' + Object.keys(UNITS).sort(function (a, b) { return b.length - a.length; }).join('|') + ')', NUMS = NUM + '(?:(?:,? e |,? )' + NUM + ')*';
   function count(s) {
@@ -582,16 +598,23 @@
     var out = [], m, flat = o.flat, year = +d.slice(0, 4);
     function at(a, b) { return evidence('original', o, a, b); }
     function add(id, title, why, a, b, basis) { if (!out.some(function (f) { return f.id === id; })) out.push(finding(id, 'dates', 'medium', title, why, [at(a, b)], basis)); }
-    FULL.lastIndex = 0;
-    while ((m = FULL.exec(flat))) {
-      var day = count(m[1]), mon = MONTHS.indexOf(m[2]) + 1, y = count(m[3].trim()), a = m.index, b = a + m[0].trimEnd().length;
+    // Dates in words, then dates in figures such as 6-9-1946 or 10-XI-1964.
+    var found = [];
+    for (FULL.lastIndex = 0; (m = FULL.exec(flat));) found.push([count(m[1]), MONTHS.indexOf(m[2]) + 1, count(m[3].trim()), m.index, m.index + m[0].trimEnd().length]);
+    for (var figures = /(?<![\w\/.-])(\d{1,2})([-\/.])(\d{1,2}|[ivx]{1,4})\2(\d{4})(?![\w\/-])/g; (m = figures.exec(flat));) {
+      var mm = /\d/.test(m[3]) ? +m[3] : ROMAN.indexOf(m[3]) + 1;
+      if (mm >= 1 && mm <= 12) found.push([+m[1], mm, +m[4], m.index, m.index + m[0].length]);
+    }
+    found.sort(function (p, q) { return p[3] - q[3]; });
+    for (var n = 0; n < found.length; n++) {
+      var day = found[n][0], mon = found[n][1], y = found[n][2], a = found[n][3], b = found[n][4];
       if (y < 1700 || y > 2100 || !day) continue;
       if (day > days(y, mon) && day <= 31) { add('calendar', 'Gives a day that never existed', 'That month had only ' + days(y, mon) + ' days.', a, b, 'calendar'); continue; }
       if (day > 31) continue;
       var when = iso(y, mon, day), before = lead(flat, a, 160);
-      var born = /\bnascid[oa]s?\b[^,;]{0,60}$|\bnasceu\b[^,;]{0,60}$/.exec(before);
+      var born = /\b(?:nascid[oa]s?|nasceu|veio ao mundo)\b[^,;]{0,60}$/.exec(before);
       if (born) {
-        var age = (Date.parse(d) - Date.parse(when)) / 31557600000, says = /\b(?:de|com) (\d{1,2}|[a-z]+(?: e [a-z]+)?) anos\b/.exec(before.slice(-120));
+        var age = (Date.parse(d) - Date.parse(when)) / 31557600000, says = /\b(?:de|com|tem|conta|completou) (?:hoje )?(\d{1,2}|[a-z]+(?: e [a-z]+)?) anos\b/.exec(before.slice(-120));
         if (age < 0) add('birth', 'Someone was born after the deed was signed', 'The deed is dated ' + d + ' but gives a birth on ' + when + '.', a, b, 'calendar');
         else if (age < 14 && !/\b(?:menor|menores|filh[oa]s?|neto|neta|representad\w*|tutor\w*|pupil\w*)\b/.test(before + tail(flat, b, 80))) add('birth', 'Someone who signed was a child on the day of the deed', 'Born on ' + when + ', that person was ' + Math.floor(age) + ' when the deed was made on ' + d + '.', a, b, 'calendar');
         else if (says && Math.abs((UNITS[says[1].split(' ')[0]] || +says[1] ? count(says[1]) : age) - age) > 2.5) add('birth', 'An age does not fit the date of birth', 'Born on ' + when + ', that person was ' + Math.floor(age) + ' on ' + d + ', not ' + count(says[1]) + '.', a, b, 'calendar');
@@ -685,12 +708,12 @@
       out.push(finding('monarchy', 'laws and offices', 'medium', 'Names the monarchy after the Republic',
         'Portugal became a republic on 5 October 1910, but this ' + year + ' deed refers to the crown.', [at(crown)]));
     }
-    var governor = d >= '1962-06-13' && see(/\bgovernador[ -]geral do estado da india\b/);
+    var governor = d >= '1962-06-13' && see(/\b(?:governador|governo|secretaria do governo|encarregado do governo)(?:[ -]geral)? d[oe] estado (?:portugues )?da india\b|\bestado portugues da india\b|\bboletim oficial do estado da india\b|\b(?:guarnicao|tropa|autoridades?|administracao) portuguesas?\b[^.;]{0,30}\b(?:india|goa)\b/);
     // Recalling an old order of his is normal. An order of his dated after 1961 is not.
     var around = governor && lead(o.flat, governor.index, 160) + tail(o.flat, governor.index, 120);
     var late = governor && /\b19(?:6[2-9]|[7-9]\d)\b|\bnovecentos e (?:sessenta e (?!um\b)|setenta|oitenta|noventa)/.test(tail(o.flat, governor.index, 120));
-    if (governor && (late || !/\b(?:entao|antig[oa]|extint[oa]|ex-?|portaria|decreto|diploma|despacho|concedid\w*|alvara|em 1\.?\d{3}|de 1\.?\d{3}|mil \w+centos)\b/.test(around))) {
-      out.push(finding('governor', 'laws and offices', 'medium', 'Names the Portuguese governor after Portuguese rule ended',
+    if (governor && (late || !/\b(?:entao|outrora|antig[oa]s?|extint[oa]s?|findo|finda|cessou|cessad[oa]|terminou|anterior\w*|ex-?|ate (?:1\.?9|dezembro)|tempo d[oae]|epoca|portaria|decreto|diploma|despacho|concedid\w*|alvara|em 1\.?\d{3}|de 1\.?\d{3}|mil \w+centos)\b/.test(around))) {
+      out.push(finding('governor', 'laws and offices', 'medium', /governador/.test(governor[0]) ? 'Names the Portuguese governor after Portuguese rule ended' : 'Names an office of the Portuguese state after Portuguese rule ended',
         'Portuguese rule in Goa ended in December 1961. The deed is dated ' + d + '.', [at(governor)], 'indianStateLike'));
     }
     var spelt = d < '2008-07-21' && newSpelling(o);
@@ -884,15 +907,25 @@
       if (inc.verdict === 'replaced') findings.push(sealReplaced(deed, inc, cite));
     }
 
-    if (!date) skip('Period words and death records', 'the date was not read clearly', true);
-    else {
-      people.forEach(function (p) { var f = civilFinding(p.value, date, ctx, mark(p.start, p.end)); if (f) findings.push(f); });
+    // The words are checked against the deed's day. Where that is not sure but its limits are, only what is wrong on both counts.
+    var limits = !date && read.between, days = date ? [date] : limits ? [limits.from, limits.to] : [];
+    function wrongWords(text) {
+      var lists = days.map(function (d) { return anachronisms({ date: d, original: text, translation: '' }); });
+      return lists.length < 2 ? lists[0] : lists[1].filter(function (f) { return f.id !== 'later' && lists[0].some(function (g) { return g.id === f.id; }); }).map(function (f) {
+        if (f.severity === 'high') f.severity = 'medium';
+        f.explanation = f.explanation.replace('The deed is dated ' + limits.to, 'The exact date was not read clearly, but it is no later than ' + limits.to);
+        return f;
+      });
+    }
+    if (!date) skip('Period words and death records', limits ? 'the exact date was not read clearly, so only words wrong for every date it could be were checked' : 'the date was not read clearly', true);
+    if (days.length) {
+      if (date) people.forEach(function (p) { var f = civilFinding(p.value, date, ctx, mark(p.start, p.end)); if (f) findings.push(f); });
       var again = {};
-      read.others.forEach(function (t) { anachronisms({ date: date, original: t, translation: '' }).forEach(function (f) { (again[f.title] = again[f.title] || []).push(f); }); });
+      read.others.forEach(function (t) { wrongWords(t).forEach(function (f) { (again[f.title] = again[f.title] || []).push(f); }); });
       // Notes that give a later date of their own are left out, and the officer is told.
       var notes = read.notes || [], body = notes.reduce(function (t, n) { return t.slice(0, n.start) + new Array(n.end - n.start + 1).join(' ') + t.slice(n.end); }, read.text);
       if (notes.length) skip('Later notes', 'a note dated ' + notes[0].date + ' was left out, because it is newer than the deed');
-      var here = anachronisms({ date: date, original: body, translation: '' });
+      var here = wrongWords(body);
       here.forEach(function (f) {
         f.evidence = f.evidence.map(function (e) { return mark(e.start, e.end); });
         // Portuguese form names sit in the deed's own sentences. Anything else may be a later stamp.
@@ -905,7 +938,7 @@
         if (again[title].length >= 2 && !here.some(function (g) { return g.id === again[title][0].id; })) unread.push({ title: title, evidence: [] });
       });
       // A form is named but its number was not readable.
-      var form = date < RULES.landRevenueFormsFrom && !here.some(function (g) { return g.id === 'forms'; }) && !unread.length && /\bformul\w+/.exec(flatten(read.text).flat);
+      var form = days[days.length - 1] < RULES.landRevenueFormsFrom && !here.some(function (g) { return g.id === 'forms'; }) && !unread.length && /\bformul\w+/.exec(flatten(read.text).flat);
       if (form && !/^ (?:n[.o]{0,3} )?(?:[a-hj-km-z]|x|vi{0,3}|\d+)\b/.test(flatten(read.text).flat.slice(form.index + form[0].length))) {
         var ev = evidence('scan', flatten(read.text), form.index, form.index + form[0].length);
         unread.push({ title: 'Names a form whose number was not readable', evidence: [mark(ev.start, ev.end)] });
