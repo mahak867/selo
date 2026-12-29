@@ -68,6 +68,8 @@ function deed(s, x, y, w, o) {
   s.addText('Selo', { placeholder: 'title' });
   s.addText("A guard for Goa's land records", { placeholder: 'sub' });
   T(s, 'Selo reads an old Portuguese-era deed, finds what does not fit its date, and tells the officer before the land record changes.', { x: M, y: 3.05, w: 4.95, h: 1.35, fontSize: 20, color: WHITE });
+  T(s, [{ text: 'Watch the 72 second film', options: { bold: true, fontSize: 16, color: WHITE, hyperlink: { url: 'https://selo-chi.vercel.app/film' }, breakLine: true } },
+    { text: 'selo-chi.vercel.app/film', options: { fontSize: 14, color: LINE, hyperlink: { url: 'https://selo-chi.vercel.app/film' } } }], { x: M, y: 4.55, w: 4.95, h: 0.58, valign: 'middle' });
   T(s, [{ text: 'Zero Trust Issues', options: { bold: true, fontSize: 18, color: WHITE, breakLine: true } },
     { text: 'Mahak Fahad Koradan (lead), Annika Meril,', options: { fontSize: 14, color: LINE, breakLine: true } },
     { text: 'Roshini Ramkrishnan, Kanish Karthikeyan', options: { fontSize: 14, color: LINE, breakLine: true } },
@@ -149,7 +151,7 @@ function deed(s, x, y, w, o) {
   const qx = M + lw + 0.3, qw = W - lw - 0.3;
   box(s, qx, y2, qw, h2, TINT);
   img(s, 'a_qr.png', qx + 0.12, y2 + 0.12, 1.12, 1.12, 'QR code to the guided demo');
-  T(s, [{ text: 'Try the guided demo', options: { bold: true, fontSize: 16, breakLine: true } }, { text: 'selo-chi.vercel.app/?tour=1', options: { fontSize: 14, color: COBALT, hyperlink: { url: 'https://selo-chi.vercel.app/?tour=1' }, breakLine: true } }, { text: 'Typed pages only so far', options: { fontSize: 14, bold: true } }], { x: qx + 1.38, y: y2, w: qw - 1.45, h: h2, valign: 'middle' });
+  T(s, [{ text: 'Try the guided demo', options: { bold: true, fontSize: 16, breakLine: true } }, { text: 'selo-chi.vercel.app/?tour=1', options: { fontSize: 14, color: COBALT, hyperlink: { url: 'https://selo-chi.vercel.app/?tour=1' }, breakLine: true } }, { text: 'Watch the 72 second film', options: { fontSize: 14, color: COBALT, bold: true, hyperlink: { url: 'https://selo-chi.vercel.app/film' }, breakLine: true } }, { text: 'Typed pages only so far', options: { fontSize: 14 } }], { x: qx + 1.38, y: y2, w: qw - 1.45, h: h2, valign: 'middle' });
 }
 
 // 5 Innovation --------------------------------------------------------------------------------
@@ -174,7 +176,8 @@ function deed(s, x, y, w, o) {
   s.addTable([[hd(''), hd("Goa's own alerts"), hd('8 similar projects'), hd('Selo', { c: WHITE, f: COBALT })],
     ...rows.map((r) => [cell(r[0], { b: true }), cell(r[1], { c: MUTE }), cell(r[2], { c: MUTE }), cell(r[3], { b: true, f: TINT })])],
     { x: M, y: 4.2, w: W, colW: [4.1, 2.3, 2.6, 3.133], rowH: [0.42, 0.42, 0.42, 0.42, 0.42], margin: [0.04, 0.1, 0.04, 0.1], objectName: 'Comparison table' });
-  T(s, [{ text: 'A careful forger avoids late words. ', options: { bold: true } }, { text: 'So Selo also checks the book index, death records and page seals.' }], { x: M, y: 6.42, w: W, h: 0.34, fontSize: 15, valign: 'middle' });
+  T(s, [{ text: 'A careful forger avoids late words. ', options: { bold: true } }, { text: 'So Selo also checks the book index, death records and page seals.' }], { x: M, y: 6.42, w: 8.9, h: 0.34, fontSize: 15, valign: 'middle' });
+  T(s, [{ text: 'Try a year: ', options: { bold: true } }, { text: 'selo-chi.vercel.app/#/years', options: { color: COBALT, hyperlink: { url: 'https://selo-chi.vercel.app/#/years' } } }], { x: M + 8.9, y: 6.42, w: W - 8.9, h: 0.34, fontSize: 14, align: 'right', valign: 'middle' });
 }
 
 // 6 Users and impact --------------------------------------------------------------------------
