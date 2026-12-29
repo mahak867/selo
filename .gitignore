@@ -7,3 +7,4 @@ tools/deck/*.pptx
 tools/deck/*.pdf
 tools/deck/qr.png
 *.mp4
+!media/selo-film.mp4

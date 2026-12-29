@@ -1,0 +1,7 @@
+/* Only what film.html adds to styles.css */
+.film { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 14px; background: #14213D; }
+.film:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; }
+.film-next { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0; }
+.film-text { margin: 0; padding-left: 22px; max-width: 74ch; }
+.film-text li { margin: 0 0 10px; padding-left: 4px; }
+@media (max-width: 640px) { .film { border-radius: 10px; } .film-next .btn { width: 100%; text-align: center; min-height: 44px; } }
