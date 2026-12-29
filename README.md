@@ -2,9 +2,11 @@
 
 Selo reads a Portuguese-era deed, finds what does not fit its date, and tells the owner and the officer before the land changes hands. It also seals archive pages in a log, so a page swapped later shows.
 
-**[Take the guided tour](https://selo-chi.vercel.app/?tour=1)** (fourteen steps, about two and a half minutes, no sign-in)
+[![Tests](https://github.com/mahak867/selo/actions/workflows/ci.yml/badge.svg)](https://github.com/mahak867/selo/actions/workflows/ci.yml)
 
-![The Selo home page: a made-up 1960 deed with five phrases marked and a Hold verdict beside the reasons](docs/home.png)
+**[Take the guided tour](https://selo-chi.vercel.app/?tour=1)** (fourteen steps, about two and a half minutes, no sign-in) · **[Watch the 72 second film](https://selo-chi.vercel.app/film)** (captions, no sound)
+
+[![A made-up deed dated 1960 with three words marked that do not belong to that year. Opens the film.](docs/film.jpg)](https://selo-chi.vercel.app/film)
 
 **Selo flags, holds and explains. People decide title.**
 
@@ -12,12 +14,36 @@ Selo reads a Portuguese-era deed, finds what does not fit its date, and tells th
 
 > Every person, firm, deed, notice and record in this repository is fictional and synthetic. Village and taluka names are real places in Goa. Selo is not used by the Government of Goa; it is built to plug into the state's own mutation notice feed.
 
+## Try it in two minutes
+
+1. **[Change the year](https://selo-chi.vercel.app/#/years).** Move one deed from 1900 to 2010 and see which words stop fitting. Then play the forger and mend them.
+2. **[Read a worn page](https://selo-chi.vercel.app/#/scan).** Pick "Forged deed, worn page". Selo reads the picture on the server and marks each phrase it objects to.
+3. **[Try to rewrite the archive](https://selo-chi.vercel.app/#/ledger).** Press "Try the rewrite" as an insider who holds the signing key, and see the old seal give it away.
+
+![The Selo home page: a made-up 1960 deed with five phrases marked and a Hold verdict beside the reasons](docs/home.png)
+
+## How it fits together
+
+```mermaid
+flowchart LR
+  N[Public mutation notice] --> W[Watch: is this owner's land watched?]
+  W --> M[Message to the owner]
+  D[Typed deed, as a picture or text] --> V[Verify: do the words fit the date?]
+  A[(Book index, page seals, death records)] --> V
+  V --> Q[Desk: hold, review or proceed]
+  W --> Q
+  Q --> O[Draft objection for the owner to sign]
+```
+
+The checks are dated rules, each with a source, not a trained model's guess. The same rules run in the browser and on the server.
+
 ## What it does
 
 | Part | What it does |
 |---|---|
 | **Watch** | Reads public mutation notices (Form XIII) and matches them to an owner's watchlist, using ULPIN where it exists and village plus survey number otherwise. Messages the owner with the notice and hearing date. |
 | **Verify** | Reads a picture of a typed Portuguese deed, then checks it against the archive and its date. For the sample case it checks a deed's Portuguese original and certified translation: archive book index, seal ledger, civil death records, Goa's currency history, place names, laws and offices, and land revenue code forms (published 1969, in effect from 1 March 1971). Every finding points to the words it is about and shows its source, confidence and possible innocent explanations. |
+| **Try a year** | Shows one deed against every year from 1900 to 2010, with the words that do not belong to each, and lets a visitor mend them as a forger would. |
 | **Desk** | Officer queue sorted by risk with a Hold, Review or Proceed verdict. Holding is one click; releasing a held mutation needs a second, different officer. Every action is logged. |
 | **Seal ledger** | Append-only Merkle log (RFC 6962 shapes) of archive page fingerprints, a signed tree head per sealing day, inclusion proofs per page and consistency proofs between heads. |
 | **Objection** | Drafts the owner's objection to the Mamlatdar with the medium and high findings and their evidence, ready for the owner to sign and file. |
@@ -62,4 +88,4 @@ Vercel runs `npm run build`: every test must pass, then only the files listed in
 
 ## Sources and credits
 
-[docs/SOURCES.md](docs/SOURCES.md) lists where each fact comes from, and [docs/CREDITS.md](docs/CREDITS.md) the open-source parts and their licences. `tools/deck/build.js` builds the Round 1 deck.
+[docs/SOURCES.md](docs/SOURCES.md) lists where each fact comes from, and [docs/CREDITS.md](docs/CREDITS.md) the open-source parts and their licences. `tools/deck/build.js` builds the Round 1 deck and `tools/video/build.py` the film.

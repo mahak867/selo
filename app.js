@@ -83,7 +83,8 @@
         h('h1', null, ['A guard for Goa\'s ', h('span', { class: 'marker', text: 'land records' })]),
         h('p', { class: 'lede', text: 'Goa\'s land-grab cases ran on forged Portuguese-era deeds, swapped archive pages and owners abroad who never saw the notice. Selo watches for those owners, checks old deeds the way an expert would, and seals archive pages so a swap shows.' }),
         h('p', { class: 'principle', text: 'Selo flags, holds and explains. People decide title.' }),
-        h('p', { class: 'hero-cta' }, [h('button', { type: 'button', class: 'btn big', 'data-tour-start': '', text: 'Start the guided demo' }), h('button', { type: 'button', class: 'btn big ghost', 'data-tour-start': 'auto', text: 'Play it for me' }), h('span', { class: 'sd', text: ' About two and a half minutes, fourteen steps.' })])
+        h('p', { class: 'hero-cta' }, [h('button', { type: 'button', class: 'btn big', 'data-tour-start': '', text: 'Start the guided demo' }), h('button', { type: 'button', class: 'btn big ghost', 'data-tour-start': 'auto', text: 'Play it for me' }), h('span', { class: 'sd', text: ' About two and a half minutes, fourteen steps.' })]),
+        h('p', { class: 'hero-film' }, h('a', { href: '/film', text: 'Watch the 72 second film' }))
       ]), markedDeed()]),
       h('ol', { class: 'steps' }, steps.map(function (s) {
         return h('li', null, h('a', { href: s[3], class: 'step' }, [h('span', { class: 'num', text: s[0] }), h('span', { class: 'st', text: s[1] }), h('span', { class: 'sd', text: s[2] })]));
