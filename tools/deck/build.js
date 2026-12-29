@@ -90,7 +90,7 @@ function deed(s, x, y, w, o) {
     { text: 'Sources: ' }, { text: 'ThePrint, 29 Dec 2025', options: { hyperlink: { url: 'https://theprint.in/the-fineprint/rs-1500-crore-counting-how-ancestral-lands-were-grabbed-in-goa-one-fake-heir-at-a-time/2809717' } } },
     { text: ' (figures); ' }, { text: 'Jadhav Commission report', options: { hyperlink: { url: jadhav } } }, { text: ", evidence of witness 1, laid in the Goa Assembly. The forgery claims are allegations, not court findings." }],
     'Figures are as reported by ThePrint on 29 Dec 2025 from the Enforcement Directorate and the police Special Investigation Team, and may have moved since. The three steps are what witness 1, who said she spoke as a whistle-blower and not as an advocate, told the commission on oath; they are her evidence, not findings of the commission. The attachments and FIRs are official actions; guilt is alleged. ThePrint also reports a Dubai owner whose mother died in 1988, while a 1996 sale deed allegedly moved her plot.');
-  const st = [['179', 'plots with old papers one accused allegedly admitted altering'], ['Rs 1,500 crore+', 'of property attached by the Enforcement Directorate'], ['51 FIRs', 'by the police investigation team, with 100+ people charged']];
+  const st = [['179', 'plots whose old papers one accused allegedly admitted altering'], ['Rs 1,500 crore+', 'of property attached by the Enforcement Directorate'], ['51 FIRs', 'by the police investigation team, with 100+ people charged']];
   const cw = (W - 0.6) / 3;
   st.forEach(([a, b], i) => { const x = M + i * (cw + 0.3); T(s, a, { x, y: 1.74, w: cw, h: 0.75, fontSize: 40, bold: true, color: i === 1 ? RED : COBALT, valign: 'middle' }); T(s, b, { x, y: 2.5, w: cw - 0.2, h: 0.6, fontSize: 15 }); });
   T(s, 'How it is done, as one witness told a state inquiry on oath', { x: M, y: 3.38, w: W, h: 0.36, fontSize: 18, bold: true });
@@ -110,7 +110,7 @@ function deed(s, x, y, w, o) {
     'Selo flags, holds and explains. People decide title. The step it joins is rule 10 of the Goa, Daman and Diu Land Revenue (Record of Rights and Register of Cultivators) Rules, 1969: the Mamlatdar scrutinises the report within seven days and issues notice in Form X; objections are decided under rule 11 and the entry is certified under rule 13. Until an order says otherwise, Selo only advises that officer. Today the Mamlatdar alone examines a mutation and decides objections, so the two-officer hold would need a government order. A seal cannot tell whether a page was already false when it was sealed; it protects the page from that day on.');
   const cw = (W - 0.3) / 2, ch = 2.02;
   const c = [['LuBell', 'Watch', 'Drafts an alert to the owner, wherever they live, when a transfer is filed.', 'a_alert_line.png', 1158 / 252, 'Alert drafted for a fictional owner abroad'],
-    ['LuScanSearch', 'Check', "Marks each word that does not fit the deed's date, and says why.", 'a_check_lines.png', 590 / 147, 'Deed lines with the words that do not fit boxed'],
+    ['LuScanSearch', 'Check', "Marks words our dated rules find out of place, and says why.", 'a_check_lines.png', 590 / 147, 'Deed lines with the words that do not fit boxed'],
     ['LuHand', 'Hold', 'We propose that one officer can hold a file and two must release it.', 'a_desk_row.png', 462 / 132, 'Officer desk with one file on hold'],
     ['LuStamp', 'Seal', 'Fingerprints each stored scan. It cannot vouch for a page faked before.', null, 0, '']];
   c.forEach(([ic, h, t, im, r, alt], i) => { const x = M + (i % 2) * (cw + 0.3), y = 1.78 + (i >> 1) * (ch + 0.22);
@@ -147,7 +147,7 @@ function deed(s, x, y, w, o) {
   s.addTable([[hd('Words alone, 320 made-up deeds'), hd('Forged, sent for a look'), hd('Genuine, sent for a look')],
     [rw('From typed text'), ...TRIAL.text.map((v) => num(v))], [rw('From pictures'), ...TRIAL.picture.map((v) => num(v))]],
   { x: M + 0.2, y: y2 + 0.08, w: lw - 0.4, colW: [2.75, 2.3, 2.3], rowH: [0.3, 0.38, 0.38], margin: [0, 0.08, 0, 0.08], objectName: 'Trial results' });
-  T(s, 'None was held; that takes a finding like 1 or 4. Words miss most, so Selo also checks records.', { x: M + 0.28, y: y2 + 1.17, w: lw - 0.4, h: 0.28, fontSize: 13.5, bold: true, color: WHITE, valign: 'middle' });
+  T(s, 'No deed was held: that takes a finding like 1 or 4. Words miss most, so Selo checks records too.', { x: M + 0.28, y: y2 + 1.17, w: lw - 0.4, h: 0.28, fontSize: 13.5, bold: true, color: WHITE, valign: 'middle' });
   const qx = M + lw + 0.3, qw = W - lw - 0.3;
   box(s, qx, y2, qw, h2, TINT);
   img(s, 'a_qr.png', qx + 0.12, y2 + 0.12, 1.12, 1.12, 'QR code to the guided demo');
@@ -165,7 +165,7 @@ function deed(s, x, y, w, o) {
   s.addText('This deed says 1960', { shape: pres.ShapeType.roundRect, rectRadius: 0.06, x: X(1960) - 1.05, y: 1.94, w: 2.1, h: 0.4, fill: { color: COBALT }, line: { type: 'none' }, color: WHITE, bold: true, fontSize: 15, align: 'center', valign: 'middle', margin: 0, objectName: 'Deed date' });
   s.addShape(pres.ShapeType.line, { x: X(1960), y: 2.34, w: 0, h: ay - 2.34, line: { color: COBALT, width: 2 }, objectName: 'Deed date pointer' });
   s.addShape(pres.ShapeType.ellipse, { x: X(1960) - 0.1, y: ay - 0.1, w: 0.2, h: 0.2, fill: { color: COBALT }, line: { type: 'none' }, objectName: 'Deed date dot' });
-  T(s, 'Words from after its date give it away', { x: X(1965) + 0.15, y: 1.94, w: 4.6, h: 0.4, fontSize: 17, bold: true, color: RED, valign: 'middle' });
+  T(s, 'Words from after its date do not fit', { x: X(1965) + 0.15, y: 1.94, w: 4.6, h: 0.4, fontSize: 17, bold: true, color: RED, valign: 'middle' });
   [[1969, 'Land code forms', 'Forms I and XIV, as in our sample'], [1987, '"State of Goa"', 'Goa became a state that year'], [1995, '"Mumbai"', 'the city was Bombay before']].forEach(([yr, a, b], i) => { const w = 2.6, cx = X(yr); s.addShape(pres.ShapeType.ellipse, { x: cx - 0.1, y: ay - 0.1, w: 0.2, h: 0.2, fill: { color: RED }, line: { type: 'none' }, objectName: `Year ${yr}` });
     T(s, [{ text: `${yr}  `, options: { bold: true, color: RED, fontSize: 15 } }, { text: a, options: { bold: true, fontSize: 15, breakLine: true } }, { text: b, options: { fontSize: 14 } }], { x: Math.min(cx - w / 2, ax + aw - w), y: i === 2 ? ay - 0.76 : ay + 0.2, w, h: 0.6, align: 'center' }); });
   T(s, [{ text: 'Over 60 dated rules,', options: { bold: true, fontSize: 15, breakLine: true } }, { text: 'each with its source', options: { fontSize: 14 } }], { x: ax, y: ay + 0.2, w: 2.3, h: 0.6 });
