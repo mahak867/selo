@@ -130,7 +130,7 @@ FILM = [
     (5.0, screen('m3', 'The words pass. The forgery still does not.', 'The index, the page seal and the death record disagree.', TOP, crop(1040, 650, 700)), 0),
     (2.6, screen('scan1', 'It also reads a picture of a typed page.', 'Four sample pages are ready to try.', crop(727, 463.5, 1300)), 1),
     (5.2, screen('scan2', 'Every finding points to the words it came from.', 'Open any finding to see its source and exceptions.', crop(727, 400, 1300), crop(727, 330, 1240)), 1),
-    (4.0, screen('watch', 'An owner in Lisbon hears before the hearing in Goa.', 'The notice itself is posted to a house in Benaulim.', crop(727, 330, 1300), crop(1078, 330, 640)), 1),
+    (4.0, screen('watch', 'Selo drafts an alert for the owner in Lisbon.', 'The paper notice goes to a house in Benaulim. Sending alerts is planned.', crop(727, 330, 1300), crop(1078, 330, 640)), 1),
     (4.4, screen('desk', 'One officer can hold a sale. Letting it go takes two.', 'Selo flags and explains. People decide.', crop(727, 480, 1300), crop(727, 500, 1200)), 1),
     (4.4, screen('seal', 'Swap a sealed page and the old seal gives it away.', 'Even when the insider holds the signing key.', crop(727, 370, 1260)), 1),
     (7.6, card([(210, 'What we measured', SANS, 38, GOLD),

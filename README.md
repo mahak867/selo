@@ -50,7 +50,7 @@ The checks are dated rules, each with a source, not a trained model's guess. The
 
 ## Demo scenario
 
-Lydia Menezes lives in Lisbon. Sunvista Realty LLP files a mutation on her plot in Benaulim, Salcete, relying on a 1960 deed in Livro 77, folio 33. Selo alerts her, finds 7 problems in the deed (the index lists a different deed at that folio, the page first appears in 2024 although Livro 77 was sealed in 2019, a death is recorded in the seller's name in 1952, money is stated in rupias after the escudo switch, the capital is called Panaji, it cites Forms I and XIV years before the land code existed, and the translation enlarges the area tenfold). The officer holds the mutation, an insider's attempt to rewrite the 2019 seal fails the consistency check, and Lydia's objection is drafted.
+Lydia Menezes lives in Lisbon. Sunvista Realty LLP files a mutation on her plot in Benaulim, Salcete, relying on a 1960 deed in Livro 77, folio 33. Selo drafts an alert for her, finds 7 problems in the deed (the index lists a different deed at that folio, the page first appears in 2024 although Livro 77 was sealed in 2019, a death is recorded in the seller's name in 1952, money is stated in rupias after the escudo switch, the capital is called Panaji, it cites Forms I and XIV years before the land code existed, and the translation enlarges the area tenfold). The officer holds the mutation, an insider's attempt to rewrite the 2019 seal fails the consistency check, and Lydia's objection is drafted.
 
 ## How it was tested
 
