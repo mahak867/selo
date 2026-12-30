@@ -261,7 +261,7 @@ function deed(s, x, y, w, o) {
   [['Minute 1', 'The judge changes a sample deed: a year, a word or a page.'], ['Minute 2', 'Selo says what it finds, or that it finds nothing. A swapped page holds the file.'], ['Minute 3', 'The judge, as one officer, tries to release it alone. Selo refuses.']].forEach(([a, b], i) => { const x = M + 2.45 + i * (dw + 0.05);
     chip(s, a, x, 4.76, 1.05, COBALT, { fs: 13, h: 0.32 }); T(s, b, { x, y: 5.14, w: dw - 0.2, h: 0.9, fontSize: 15, color: WHITE }); });
   const cw = (W - 0.6) / 3;
-  [['Faint or handwritten? ', 'An officer types it in.'], ['Genuine deed flagged? ', 'Two officers clear it.'], ['Late? ', 'WhatsApp goes first, then pictures.']].forEach(([h, t], i) => T(s, [{ text: h, options: { bold: true, color: COBALT } }, { text: t }], { x: M + i * (cw + 0.3), y: 6.3, w: cw + 0.2, h: 0.4, fontSize: 15, valign: 'middle' }));
+  [['Faint or handwritten? ', 'An officer types it in.'], ['Genuine deed flagged? ', 'Two officers clear it.'], ['Running late? ', 'We drop WhatsApp, then pictures.']].forEach(([h, t], i) => T(s, [{ text: h, options: { bold: true, color: COBALT } }, { text: t }], { x: M + i * (cw + 0.3), y: 6.3, w: cw + 0.2, h: 0.4, fontSize: 15, valign: 'middle' }));
 }
 
 // 9 Team --------------------------------------------------------------------------------------
