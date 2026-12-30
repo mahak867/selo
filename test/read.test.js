@@ -368,3 +368,23 @@ test('other wordings of things a paper of 1938 cannot name', () => {
   }
   for (const x of ['Requereu ao Ministério das Colónias.', 'Atravessa a ponte de barcas sobre o Mandovi.']) assert.deepEqual(check(FORMS['a notary deed']([1938, 'trinta e oito'], x)).findings.map((g) => g.id), [], x);
 });
+
+test('the opening a notary writes gives the date in words and in figures', () => {
+  const { dates } = require('../read/extract.js');
+  const own = (t) => (dates({ text: t })[0] || {});
+  // The wordings of real deeds, with invented days.
+  for (const [t, want] of [
+    ['SAIBAM quantos esta escritura virem que, aos 17 (dezessete) dias do mês de maio de mil novecentos e cinquenta e um (1951), nesta cidade', '1951-05-17'],
+    ['no ano do Nascimento de Nosso Senhor Jesus Cristo de mil novecentos e quarenta e quatro (1.944), aos nove (9) dias do mês de março, nesta cidade', '1944-03-09'],
+    ['virem que, no ano de 1.956, aos 21 dias do mês de agosto, nesta cidade', '1956-08-21'],
+    ['Aos oito dias do mes de julho do ano de mil novecentos e setenta e dois (8/7/1972), nesta cidade', '1972-07-08']
+  ]) assert.equal(own(t).value, want, t);
+  // Words and figures that disagree leave the date to a person.
+  for (const t of ['virem que, aos 17 (dezoito) dias do mês de maio de mil novecentos e cinquenta e um (1951), nesta cidade', 'virem que, aos 17 (dezessete) dias do mês de maio de mil novecentos e cinquenta e um (1957), nesta cidade']) assert.ok(!own(t).value, t);
+});
+
+test('a deed whose own opening is unread is never dated by another date on the page', () => {
+  const t = 'SAIBAM quantos esta escritura virem que, no ano de #### aos ## dias, nesta cidade, compareceram partes entre si, como outorgante Rui Vaz e como outorgada a Fazenda. Livro 12, folha 40. A lei foi publicada no Diario Oficial de 4 de junho de 1950. ' + REST;
+  const f = fields(asWords(t));
+  assert.ok(!f.date || !f.date.sure, JSON.stringify(f.date));
+});

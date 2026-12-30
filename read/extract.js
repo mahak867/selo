@@ -196,6 +196,98 @@ function mend(text) {
   return { text: out, map };
 }
 
+// The formula that opens a notary's deed, as real deeds write it: "aos dez (10) dias do mês de Julho", with the year after
+// it or before it, figures repeated in brackets, and stray marks and dots in between. The words and the figures check each
+// other: where both can be read and they differ, that part is lost and the date goes to a person.
+const LINK = /^(?:d[aeo]?|do|corrente|m[eao]s|mez|ano|anno|era|crista|graca|nascimento|nosso|senhor|jesus|cristo|presente|d[ao].{2,4}de)$/;
+const links = (t) => LINK.test(t) || t.length === 3 && ['mes', 'mez', 'ano'].some((k) => apart(k, t) <= 1);
+const realYear = (v) => v >= 1700 && v < 2100;
+function formulas(text) {
+  const w = all(text, /\p{L}+|\d+(?:\.\d{3})*/gu).map((m) => ({ t: plain(m[0]), at: m.index, end: m.index + m[0].length, figure: /^\d/.test(m[0]) ? +m[0].replace(/\./g, '') : null }));
+  const far = (a, b) => w[b].at - w[a].end > 14, stray = (x) => x.figure === null && x.t.length <= 2 && x.t !== 'um' && x.t !== 'e';
+  // Two readings of one number. `null` when neither was read, 0 when they disagree.
+  const agree = (a, b) => a && b ? (a === b ? a : 0) : a || b || null;
+  // The year in words from "mil". `cut` when a word of it is missing or damaged.
+  const inWords = (from) => {
+    let said = numberFrom(text, from);
+    if (!said || said.cut || said.value % 100 === 0 || /^\W*(?:\S{1,2}\W+)?e\s/iu.test(text.slice(said.end))) {
+      const worn = wornYear(text, from);
+      // "mil | novecentos e quarenta (1940), aos dez": a bracket or a comma says that no word is missing.
+      if (worn && worn.cut && worn.value % 100 && /^\s*(?:[^\s\p{L}]{1,2}\s+)?[(,]/u.test(text.slice(worn.end))) worn.cut = false;
+      if (worn) said = worn; else if (said) said.cut = true;
+    }
+    return said && realYear(said.value) && said.value % 100 ? { ...said, cut: !!said.cut || broken(text, said) } : null;
+  };
+  // Words that broke off after "mil novecentos e cinquenta e" still have to fit the figures.
+  const match = (said, figure) => !said ? figure : !said.cut ? agree(said.value, figure) : !figure ? 0 : said.value === figure - figure % 10 || said.value === figure ? figure : 0;
+  const yearAt = (i) => {
+    const x = w[i];
+    if (!x) return null;
+    if (x.figure !== null) {
+      if (!realYear(x.figure) || x.figure < 1000) return null;
+      const said = w[i + 1] && !far(i, i + 1) && w[i + 1].t === 'mil' ? inWords(w[i + 1].at) : null;
+      return { value: match(said, x.figure), twice: !!said, end: said ? said.end : x.end, parts: [[x.at, x.end], said && !said.cut && [w[i + 1].at, said.end]] };
+    }
+    if (x.t !== 'mil') return null;
+    const said = inWords(x.at);
+    if (!said) return null;
+    let j = i; while (w[j] && w[j].at < said.end) j++;
+    let k = j; while (k < j + (said.cut ? 4 : 2) && w[k] && w[k].figure === null && !far(k - 1, k) && (said.cut ? w[k].t.length < 6 : stray(w[k]))) k++;
+    const figure = w[k] && w[k].figure !== null && !far(k - 1, k) && realYear(w[k].figure) ? w[k].figure : null;
+    return { value: match(said, figure), twice: !!figure, end: figure ? w[k].end : said.end, parts: [!said.cut && [x.at, said.end], figure && [w[k].at, w[k].end]] };
+  };
+  const out = [];
+  w.forEach((x, k) => {
+    if (!/^(?:dias?|dlas|dins)$/.test(x.t)) return;
+    let m = k + 1, marks = 0;
+    while (w[m] && m < k + 8 && !far(m - 1, m) && !MONTHS.includes(w[m].t) && (links(w[m].t) || w[m].t.length <= 4 && w[m - 1].t === 'do' && w[m + 1] && w[m + 1].t === 'de' || stray(w[m]) && ++marks <= 3)) m++;
+    const month = w[m] ? MONTHS.indexOf(w[m].t) + 1 : 0;
+    if (!month || m === k + 1) return;
+    // The day, back from "dias".
+    let i = k - 1, figure = null, said = null, first = k, skipped = 0, dayAt = [];
+    for (; i >= 0 && i > k - 9 && !far(i, i + 1); i--) {
+      const y = w[i];
+      if (y.figure !== null) { if (figure !== null) break; figure = y.figure; first = i; if (figure >= 1 && figure <= 31) dayAt.push([y.at, y.end]); continue; }
+      if (isNumber(y.t)) {
+        if (said !== null) break;
+        let j = i; while (j > 0 && !far(j - 1, j) && !/[,;.]/.test(text.slice(w[j - 1].end, w[j].at)) && (isNumber(w[j - 1].t) || w[j - 1].t === 'e' && j > 1 && isNumber(w[j - 2].t))) j--;
+        said = number(w.slice(j, i + 1).map((z) => z.t).join(' ')) || 0; dayAt.push([w[j].at, w[i].end]); first = i = j; continue;
+      }
+      // "de zoito": the word came apart at the end of a line.
+      const whole = i > 0 && said === null && figure === null && w[i - 1].t.length > 1 && TEENS.includes(w[i - 1].t + y.t) ? w[i - 1].t + y.t : null;
+      if (whole) { said = NUMBERS[whole]; dayAt.push([w[i - 1].at, y.end]); first = --i; continue; }
+      if (!stray(y) || /^(?:ao|no|em)$/.test(y.t) || ++skipped > 2) break;
+    }
+    const twice = said && said === figure;
+    const real = (v) => v >= 1 && v <= 31 ? v : null, day = said === 0 || said > 31 ? 0 : agree(said, real(figure));
+    // The year after the month, past "(02) do ano de", or else just before the day.
+    let j = m + 1, end = w[m].end, year = null, start = w[first].at, clash = false;
+    if (w[j] && w[j].figure !== null && w[j].figure <= 12 && !far(m, j) && /^\s*\(/.test(text.slice(w[m].end, w[j].at + 1))) { clash = w[j].figure !== month && w[j].figure > 0; j++; }
+    marks = 0;
+    while (w[j] && j < m + 14 && !far(j - 1, j) && w[j].t !== 'mil' && w[j].figure === null && (links(w[j].t) || stray(w[j]) && ++marks <= 3)) j++;
+    if (w[j] && !far(j - 1, j)) year = yearAt(j);
+    if (year) { end = Math.max(end, year.end); } else {
+      for (let b = first - 1; b >= 0 && b > first - 16; b--) {
+        const got = w[b].t === 'mil' || w[b].figure !== null && w[b].figure >= 1000 ? yearAt(b) : null;
+        if (!got) continue;
+        const gap = all(text.slice(got.end, start), /[\p{L}\d]+/gu).map((g) => g[0]);
+        if (gap.length > 4 || gap.some((g) => g.length > 3 && !/^\d/.test(g))) break;
+        // "(1956)" stands after its words, so the words may still come.
+        if (w[b].figure !== null && w.slice(Math.max(0, b - 9), b).some((z) => z.t === 'mil')) continue;
+        year = got;
+        const ano = all(text.slice(Math.max(0, w[b].at - 110), w[b].at), /(?<!\p{L})ann?o(?!\p{L})/giu).pop();
+        start = ano ? Math.max(0, w[b].at - 110) + ano.index : w[b].at;
+        break;
+      }
+    }
+    out.push({ start, end, month: w[m].at, parts: year && [dayAt, [[w[m].at, w[m].end]], year.parts.filter(Boolean)], value: year && year.value && day && !clash ? isoDate(year.value, month, day) : null, checked: !!(twice && year && year.twice), year: year && year.value ? year.value : 0, lost: day === 0 || clash || !!year && !year.value });
+  });
+  return out;
+}
+
+// A year that ends on a ten, with rubbish after it, may have lost its last word.
+const broken = (text, year) => year.value % 10 === 0 && /\p{L}/u.test(text[year.end - 1]) && /^\s+(?!\p{L}{3}|\(|[ao]s?\s|e[mu]?\s|n[ao]\s|[àé]\s)\S/u.test(text.slice(year.end));
+
 // Every date on the page: day, month and year in either order, in words or figures.
 function dates(doc) {
   const { text, map } = mend(doc.text), out = [];
@@ -228,14 +320,23 @@ function dates(doc) {
       }
     }
     // "mil novecentos e trinta P— AA": what follows is not the end of a sentence, so the last word may be lost.
-    if (year && !year.cut && year.value % 10 === 0 && /\p{L}/u.test(text[year.end - 1]) && /^\s+(?!\p{L}{3}|\(|[ao]s?\s|e[mu]?\s|n[ao]\s|[àé]\s)\S/u.test(text.slice(year.end))) year.cut = true;
+    if (year && !year.cut && broken(text, year)) year.cut = true;
     // A year in words that ends at the century has probably lost its last words.
-    const y = year && !year.cut && !(year.value % 100 === 0 && /\p{L}/u.test(text[year.end - 1])) ? year.value : 0;
+    const y = year && realYear(year.value) && !year.cut && !(year.value % 100 === 0 && /\p{L}/u.test(text[year.end - 1])) ? year.value : 0;
     const lead = /(?<!\p{L})(?:aos?|no\s+dia|em|dia)\s*$/iu.exec(text.slice(0, start));
     const value = day.value >= 1 && day.value <= 31 ? isoDate(y, month, day.value) : null;
     // "mil novecentos e trinta e ..." still says the thirties.
     const ten = year && !y && year.value % 10 === 0 && year.value % 100 && year.value > 1700 && year.value < 2100 ? year.value : 0;
-    out.push({ start: lead ? lead.index : start, end, value, opens: !!lead || start !== day.start, from: value || (y ? y + '-01-01' : ten ? ten + '-01-01' : null), to: value || (y ? y + '-12-31' : ten ? ten + 9 + '-12-31' : null) });
+    out.push({ month: m.index, start: lead ? lead.index : start, end, value, opens: !!lead || start !== day.start, from: value || (y ? y + '-01-01' : ten ? ten + '-01-01' : null), to: value || (y ? y + '-12-31' : ten ? ten + 9 + '-12-31' : null) });
+  }
+  for (const f of formulas(text)) {
+    const same = out.find((d) => d.month === f.month);
+    if (same && same.value && same.value === f.value) { same.parts = f.parts; same.checked = f.checked; continue; }
+    if (same && same.value && !f.value && !f.lost) continue;
+    const lead = /(?<!\p{L})(?:aos?|no\s+dia|em|dia)[\s.,-]*$/iu.exec(text.slice(0, f.start)), y = f.year;
+    const got = { month: f.month, checked: f.checked, parts: f.parts, start: lead ? lead.index : f.start, end: f.end, value: f.value, opens: true, from: f.value || (y ? y + '-01-01' : null), to: f.value || (y ? y + '-12-31' : null) };
+    if (!same) out.push(got);
+    else if (f.value || f.lost) Object.assign(same, f.value && same.value ? { ...got, value: null } : got);
   }
   // "15-X-1936": the month in Roman figures, as offices often wrote it.
   for (const m of all(text, /(?<![\p{L}\d/.-])(\d{1,2})\s?[/.-]\s?(VIII|VII|VI|IV|IX|V|XII|XI|X|III|II|I)\s?[/.-]\s?(\d{4})(?![\d/-])/gu)) {
@@ -247,7 +348,8 @@ function dates(doc) {
   for (const m of all(text, /(?<![\p{L}\d])hoje\s?,?\s(?:\d{1,2}|[\p{L}]+(?:\se\s[\p{L}]+)?)\sde\s(?:\S{1,10}\s)?de\s(1[89]\d\d)(?!\d)/giu)) {
     if (!out.some((d) => d.start < m.index + m[0].length && d.end > m.index)) out.push({ start: m.index + 5, end: m.index + m[0].length, value: null, opens: false, from: m[1] + '-01-01', to: m[1] + '-12-31' });
   }
-  return out.map((d) => ({ ...d, start: map[d.start], end: map[d.end - 1] + 1 })).sort((a, b) => a.start - b.start);
+  const home = ([a, b]) => [map[a], map[b - 1] + 1];
+  return out.map((d) => ({ ...d, ...(d.parts && { parts: d.parts.map((p) => p.map(home)) }), start: map[d.start], end: map[d.end - 1] + 1 })).sort((a, b) => a.start - b.start);
 }
 
 const NUMBER_SIGN = /^(?:n[úu]mero|num\.|n\s?[.,]?\s?[ºo°*"'”]?\s?\.?)\s*(?=[\p{L}\d])/iu;
@@ -316,7 +418,10 @@ function people(doc) {
 }
 
 // Which of several values is this deed's own? `alone` is false when that is not certain, and then a person must say.
-const pick = (doc, f, alone) => ({ ...at(doc, f.start, f.end, f.value), alone });
+const pick = (doc, f, alone) => ({ ...at(doc, f.start, f.end, f.value), ...(f.parts && f.value && { confidence: clear(doc, f.parts), checked: !!f.checked }), alone });
+// How clearly a date was read: the weakest of its day, month and year, not of the marks and pious words around them.
+// Where a part is given in words and in figures that agree, the clearer of the two counts.
+const clear = (doc, parts) => Math.min(...parts.map((p) => Math.max(...p.map(([a, b]) => Math.min(...wordsAt(doc.spans, a, b).filter((w) => w.end - w.start > 1 || /[\p{L}\d]/u.test(doc.text.slice(w.start, w.end))).map((w) => w.confidence))))));
 const kinds = (found) => new Set(found.map((f) => f.same || f.value)).size;
 function own(doc, found, opening) {
   if (!found.length) return null;
@@ -345,10 +450,11 @@ function closes(text, start) {
 // ---------- Which date is the deed's own ----------
 const NOTE = /(?<!\p{L})(?:averbamento|averbad[oa]|[àa]\s+margem|nota\s+(?:marginal|posterior|[àa]\s+margem)|carimbo|apostila|anota[çc][ãa]o|cota\s+(?:marginal|posterior)|visto\s+em|apresentad[oa]\s+(?:em|no|na|ao)|certid[ãa]o\s+passada|extra[ií]d[ao]|fotoc[óo]pia|c[óo]pia\s+(?:passada|extra[ií]da|autenticada)|est[áa]\s+conforme|[ée]\s+(?:p[úu]blica-forma|c[óo]pia|certid[ãa]o)|certifico|certified|stamp|endorse\w*|registered)(?!\p{L})/giu;
 // Words that say a date belongs to something else the deed mentions.
-const OTHER = /\b(?:nascid\w*|nasceu|nascimento|falec\w*|obito|morte|baptiz\w*|batiz\w*|casad[oa]s? (?:em|no|aos?|desde)|casamento|decreto\w*|lei|portaria|diploma|alvara|codigo|act|regulation|concordata|desde|ate|vencimento|vencer\w*|vencivel|prazo|termo|partir|contar|registad\w*|inscri\w*|descri\w*|averbad\w*|matriz|adquiri\w*|comprad\w*|comprou|havid\w*|houve\w*|herd\w*|sentenca|despacho|deliberacao|acta|bilhete|cedula|passaporte|emitid\w*|passad[oa] (?:em|pel\w)|datad[oa]|sessao|anterior\w*|ultim[oa]|prestac\w*|recibo de|carta de|planta|medicao|levantad\w*|falecid\w*|obras?|constru\w*|pagar\w*|entregar\w*|obrig\w*|venc\w*|posse|inventario|arquiv\w*|processo)\b/;
+const OTHER = /\b(?:nascid\w*|nasceu|nascimento|falec\w*|obito|morte|baptiz\w*|batiz\w*|casad[oa]s? (?:em|no|aos?|desde)|casamento|decreto\w*|lei|publicad\w*|diario oficial|portaria|diploma|alvara|codigo|act|regulation|concordata|desde|ate|vencimento|vencer\w*|vencivel|prazo|termo|partir|contar|registad\w*|inscri\w*|descri\w*|averbad\w*|matriz|adquiri\w*|comprad\w*|comprou|havid\w*|houve\w*|herd\w*|sentenca|despacho|deliberacao|acta|bilhete|cedula|passaporte|emitid\w*|passad[oa] (?:em|pel\w)|datad[oa]|sessao|anterior\w*|ultim[oa]|prestac\w*|recibo de|carta de|planta|medicao|levantad\w*|falecid\w*|obras?|constru\w*|pagar\w*|entregar\w*|obrig\w*|venc\w*|posse|inventario|arquiv\w*|processo)\b/;
 const AHEAD = /\b(?:ate|vencimento|vencer\w*|vencivel|prazo|termo|terminar\w*|findar\w*|pagar\w*|pagav\w*|entregar\w*|prestac\w*)\b/;
 const THIS = /\b(?:hoje|nesta data|data de hoje|presente|esta (?:escritura|declaracao|procuracao)|este (?:contrato|recibo|testamento|instrumento|auto|documento|titulo))\b/;
 
+const PUBLIC = /(?<!\p{L})sa[ií]bam(?!\p{L})|(?<!\p{L})quantos\s+(?:est[eao]|vir)/iu;
 function ownDate(doc, found, opening) {
   if (!found.length) return null;
   const text = doc.text, notes = all(text, NOTE);
@@ -379,7 +485,7 @@ function ownDate(doc, found, opening) {
     if (/\b(?:hoje,?|data:?|com a data de)$/.test(c.trim()) && !RECITES.test(c)) score += 3;
     // Every deed gives its own date near the top, so the first date there counts for something unless it belongs to something else.
     if (f === front && !RECITES.test(c) && !OTHER.test(c)) score += 1;
-    if (/^[,:.]? ?(?:nesta|neste|na cidade|na vila|na minha|no meu|no cartorio|no primeiro cartorio|no segundo cartorio|perante|diante de mim|compar|eu,|em casa|pelas|lugar)/.test(after)) score += 2;
+    if (/^[,:.]? ?(?:nesta|neste|nesse|nessa|na cidade|na vila|na minha|no meu|no cartorio|no primeiro cartorio|no segundo cartorio|perante|diante de mim|compar|eu,|em casa|pelas|lugar)/.test(after)) score += 2;
     // "..., no dia 27 de Agosto de 1969, diante de mim" is the day of the deed; "em 29 de Abril faleceu" is a death.
     if (/^[,:.]? ?(?:diante|perante|ante) (?:de )?mim/.test(after) && f.opens) { score += 4; } else if (/^[,:.]? ?(?:faleceu|nasceu|casou|morreu)/.test(after) || /\b(?:casad|nascid|falecid)[oa]s? ?$|\b(?:morreu|faleceu|titulo de|ditou)(?: em)? ?$/.test(c)) score -= 4;
     if (RECITES.test(c) && !THIS.test(c)) score -= 4; else if (OTHER.test(c) && !THIS.test(c) && !closes) score -= 3;
@@ -392,7 +498,10 @@ function ownDate(doc, found, opening) {
   const between = span(good.filter((f) => f.score >= top - 1), scored);
   // Two dates that both look like the deed's own, such as an opening and a closing that disagree, need a person.
   const rivals = good.filter((f) => f.value !== best[0].value && f.score >= (f.value === null ? top : top - 1));
-  return { ...pick(doc, best[0], !rivals.length), between };
+  // "Saibam quantos esta escritura virem que, aos ...": such a deed gives its date before the parties appear. A date that
+  // only turns up later is one the deed quotes, and its own could not be read.
+  const lost = PUBLIC.test(text) && best[0].start > opening && !best[0].opens && !scored.some((f) => f.start < opening && f.value);
+  return { ...pick(doc, best[0], !rivals.length && !lost), ...(lost ? {} : { between }) };
 }
 
 // The first and last day the deed can have, from every date that may be its own. A deed is newer than the past dates it
@@ -454,9 +563,13 @@ function vote(readings) {
   }
   // The clearest reading can lose the date that the others all have.
   if (!out.date || !out.date.sure) {
-    const said = readings.map((r) => r.date).filter((g) => g && g.value);
+    let said = readings.map((r) => r.date).filter((g) => g && g.value);
+    // A day and a year each written in words and in figures that agree have checked themselves, so two such readings are
+    // enough, however faint, against a date that a third took from elsewhere on the page and was not certain of.
+    const proof = said.filter((g) => g.checked && g.alone), checked = proof.length >= 2 && proof.every((g) => g.value === proof[0].value);
+    if (checked) said = said.filter((g) => g.alone);
     const top = said.map((g) => ({ g, same: said.filter((h) => h.value === g.value && h.alone) })).sort((a, b) => b.same.length - a.same.length)[0];
-    if (top && top.same.length >= (best.date && best.date.value ? 3 : 2) && said.length - top.same.length <= (top.same.length > 2 ? 1 : 0) && Math.max(...top.same.map((g) => g.confidence)) >= SURE) {
+    if (top && top.same.length >= (best.date && best.date.value && !checked ? 3 : 2) && said.length - top.same.length <= (top.same.length > 2 ? 1 : 0) && (checked && top.g.value === proof[0].value || Math.max(...top.same.map((g) => g.confidence)) >= SURE)) {
       const boxes = top.g.boxes, on = best.spans.filter((w) => boxes.some((b) => touch(w.box, b)));
       const start = on.length ? on[0].start : 0, end = on.length ? on[on.length - 1].end : 0;
       out.date = { ...top.g, start, end, quote: best.text.slice(start, end) || top.g.quote, sure: true };
