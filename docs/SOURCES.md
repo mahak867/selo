@@ -58,5 +58,6 @@ Opened on 24 Dec 2026. The Commission items are what a witness told the inquiry,
 | Hackathon places on slide 9 | Stated by Mahak, not checked elsewhere |
 | 30+ public repositories | GitHub's own search of mahak867's public repositories showed 34 on 27 Dec 2026 |
 | Trial figures on slide 4, as text and as pictures | `docs/BENCHMARK.md`. Made-up deeds and drawn pictures, not real scans |
+| Nine genuine typed deeds, none held, 1 sent for a look, no date read right (slide 4) | `docs/REAL_PAPER.md`, with a link to every page. Opened on 30 Dec 2026 |
 | 15 published cases, 11 raised and 4 missed on paper (slide 6) | `docs/REAL_CASES.md`, with a source for each case. Allegations, and Selo was not run on them |
 | Two 1996 deeds with a computerised map that sale deeds only had after 2010 (slide 5) | Same report as the first row, paragraph 81, a witness's answer. Opened on 29 Dec 2026 |

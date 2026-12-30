@@ -42,7 +42,7 @@ explains some of the others. These gaps are left as they are here, because rules
 
 Read it with these limits:
 
-- **Made-up deeds on drawn pages, in one typeface.** No real scan and no genuine archive deed has been tested yet.
+- **Made-up deeds on drawn pages, in one typeface.** Real scans go worse: see [nine genuine typed deeds from Brazil](REAL_PAPER.md). No genuine Goa deed has been tested yet.
 - Planted errors mostly sit in a sentence of their own, which is easier to spot than a clever forgery.
 - "Flagged" is Hold or Review. In this run every flag was a Review, which asks an officer to look. Only a few dated rules, such as Forms I and XIV before 1969, can hold a deed.
 - The set has now been seen. Rules changed after `8298b45` need another new set.
