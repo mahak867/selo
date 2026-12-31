@@ -50,3 +50,37 @@ Written down before Selo read any page:
   before its time. Not counted: rules about Goa, India or Portugal.
 
 The pages are linked and not copied here, because no open licence is stated. Names are left out on purpose.
+
+# Eight more, after a repair to the date reading
+
+After the first test the date reading was repaired, using the nine deeds above as practice pages: it now follows a date written
+in words and figures the way a notary writes it. On those nine it then read 4 dates right and none wrong. That is practice, not proof.
+
+So the reader was fixed (`f2e8dd7`), the rules below were written down, and Selo read eight deeds it had never seen, once each,
+on 30 Dec 2026. Nothing was changed afterwards and none was left out.
+
+| | Reader before the repair | Repaired reader |
+|---|---|---|
+| Date read right | **4 of 8** | **4 of 8** |
+| Date wrong, and Selo was sure of it | 0 of 8 | 0 of 8 |
+| Date unsure | 4 of 8 | 4 of 8 |
+
+With the repaired reader 6 of the 8 were not judged, 2 were sent for a look and none was held. Both flags came from the spelling
+rule about Portugal and Goa, which does not apply to Brazil.
+
+**The repair shows no gain on papers it had not seen.** Each reader got one date that the other left unsure. The eight were easier
+than the first nine: five are printed and from 2006 or later. The earlier reader was run on the same stored readings, for comparison only.
+
+| Date on the deed | Kind | Source | Date as read | Selo said |
+|---|---|---|---|---|
+| 1950-06-27 | Gift, typed | [PDF, page 2](https://www.saopaulo.sp.leg.br/iah/fulltext/justificativa/JPL0114-1952.pdf) | right | Sent for a look |
+| 1948-11-03 | Gift, typed, cover page of the official copy | [PDF, page 2](https://www.saopaulo.sp.leg.br/iah/fulltext/justificativa/JPL0303-1952.pdf) | unsure (guessed right) | Not judged |
+| 1945-04-14 | Gift, typed | [PDF, page 2](https://www.saopaulo.sp.leg.br/iah/fulltext/justificativa/JPL0439-1951.pdf) | unsure (guessed 1915) | Not judged |
+| 2020-12-02 | Printed, Minas Gerais | [PDF, page 1](https://transparencia.mpmg.mp.br/download/bens_imoveis/sedes_proprias/regiao_central/candeias/escritura__candeias.pdf) | unsure (guessed right) | Not judged |
+| 2014-09-23 | Gift, printed, Bahia | [PDF, page 1](https://www7.tjba.jus.br/secao/licitacao/esclarecimentos/13527/Escritura.rio.real.pdf) | unsure | Not judged |
+| 2014-09-12 | Gift, printed, Bahia | [PDF, page 2](https://www7.tjba.jus.br/secao/licitacao/esclarecimentos/13527/lei.scritura.canarana.pdf) | right | Not judged |
+| 2012-07-06 | Gift, printed, Minas Gerais | [PDF, page 2](https://transparencia.mpmg.mp.br/download/bens_imoveis/sedes_proprias/regiao_triangulo_e_alto_paranaiba/patos_de_minas/escritura__patos_de_minas.pdf) | right | Not judged |
+| 2006-10-04 | Exchange, printed, Goias | [PDF, page 6](https://goias.gov.br/seguranca/wp-content/uploads/sites/56/2013/06/ESCRITURA-C-014.pdf) | right | Sent for a look |
+
+They were chosen by the same rule as the first nine. Known gaps, left as they are: a year written "dois mil e quatorze" is not
+understood, and a second date on the page can still make the deed's own date unsure.

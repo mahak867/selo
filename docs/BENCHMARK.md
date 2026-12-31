@@ -42,12 +42,17 @@ explains some of the others. These gaps are left as they are here, because rules
 
 Read it with these limits:
 
-- **Made-up deeds on drawn pages, in one typeface.** Real scans go worse: see [nine genuine typed deeds from Brazil](REAL_PAPER.md). No genuine Goa deed has been tested yet.
+- **Made-up deeds on drawn pages, in one typeface.** Real scans go worse: see [seventeen genuine deeds from Brazil](REAL_PAPER.md). No genuine Goa deed has been tested yet.
 - Planted errors mostly sit in a sentence of their own, which is easier to spot than a clever forgery.
 - "Flagged" is Hold or Review. In this run every flag was a Review, which asks an officer to look. Only a few dated rules, such as Forms I and XIV before 1969, can hold a deed.
 - The set has now been seen. Rules changed after `8298b45` need another new set.
 
 `SET=blind3 node bench/blind/score.js` prints the text numbers again. Sources are in `bench/blind3/README.md`.
+
+**After the date repair of 30 Dec 2026.** The same 320 pictures were read again with the repaired reader. The set had been seen
+by then, so this only checks that nothing got worse. Dates right went from 196 to 201, sure and wrong stayed at 17, and unsure
+went from 107 to 102. Forged deeds flagged went from 50 to 52 of 160. Genuine ones sent for a look stayed at 7, and none was held.
+The text figures did not change. The table above stays as the unseen result.
 
 ## The second unseen set, 27 Dec 2026
 
